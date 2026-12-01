@@ -207,11 +207,13 @@ Use a disposable checkout for reproduction: some checks write diagnostic files.
   $1/16$ and the lower end of the bracket for the sharp quantile factor
   ([record](results/paper-statements-20261120/README.md)); the upper end, and
   with it the whole sharp-factor theorem, is Lean-checked since 21 November
-  ([record](results/quantile-factor-upper-20261121/README.md)). Two of the four
+  ([record](results/quantile-factor-upper-20261121/README.md)). Three of the four
   pilot-feedback separations, Lean-proved inside their research packages, are
-  in the audited library too
-  ([record](results/pilot-feedback-20261120/README.md)); the other two need
-  their integer certificates split before CI can check them.
+  in the audited library too: the precommitted and one-update classes
+  ([record](results/pilot-feedback-20261120/README.md)) and, since 21 November,
+  one update at a stopping time
+  ([record](results/stopping-update-20261121/README.md)). The fourth, with two
+  such updates, needs its integer certificate split before CI can check it.
   Since 21 November 2026 Lean also checks the impossibility half of
   Proposition `prop:bounded`, states the explicit constants $15/(256\sqrt2)$,
   $1/256$ and $28\rho$ as exact targets, and checks both corollaries of the
