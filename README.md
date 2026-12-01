@@ -125,7 +125,7 @@ Current material:
 | Path | What it holds | Start with |
 |---|---|---|
 | [paper/](paper/README.md) | The manuscripts. Version 6 is the current paper; the others are its preserved sources | [paper/README.md](paper/README.md) |
-| [lean/](lean/README.md) | The Lean 4 formalization, about 1,350 modules | [lean/README.md](lean/README.md) |
+| [lean/](lean/README.md) | The Lean 4 formalization, about 1,800 modules | [lean/README.md](lean/README.md) |
 | [docs/](docs/README.md) | Guides: results and scope, verification commands, work plan, and one note for each result | [docs/README.md](docs/README.md) |
 | [tools/](tools/README.md) | Audit scripts that check exact statements and axioms, their tests, and the manuscript generators | [tools/README.md](tools/README.md) |
 | [results/](results/README.md) | Evidence records of audits and experiments. A record describes one checkpoint and is not edited afterwards | [results/README.md](results/README.md) |
