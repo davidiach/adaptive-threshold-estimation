@@ -3,6 +3,7 @@ import dataclasses
 import io
 import math
 import sys
+import tempfile
 import threading
 import unittest
 from fractions import Fraction
@@ -601,6 +602,39 @@ class CommandLineTests(unittest.TestCase):
 
     def test_read_rates(self):
         self.assertEqual(read_rates("0.1, 0.2\n# note\n0.3 0.4;0.5"), [0.1, 0.2, 0.3, 0.4, 0.5])
+
+    def test_rates_file_is_read_as_utf8_with_or_without_a_byte_order_mark(self):
+        # Windows Notepad and Excel's "CSV UTF-8" start a file with a byte-order
+        # mark, which was read as part of the first number. The platform's default
+        # encoding also failed on a UTF-8 comment under some Windows code pages.
+        # Bytes that are not UTF-8, as in a comment saved in a legacy code page,
+        # are harmless there.
+        rates = b"0.9, 0.8\r\n0.55  # close call\r\n0.3\r\n"
+        files = {
+            "plain": rates,
+            "byte-order mark": b"\xef\xbb\xbf" + rates,
+            "UTF-8 comment": rates.replace(b"close call", "pr\u00e8s de 50/50 \u2014 \u2248".encode("utf-8")),
+            "legacy comment": rates.replace(b"close call", "pr\u00e8s de 50/50".encode("cp1252")),
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "rates.txt"
+            for name, data in files.items():
+                with self.subTest(name), contextlib.redirect_stderr(io.StringIO()) as err:
+                    path.write_bytes(data)
+                    code, text = self.run_cli("--rates-file", str(path), "--budget", "64", "--runs", "2")
+                    self.assertEqual((code, err.getvalue()), (0, ""))
+                    self.assertIn("4 guessed items, 75% of them above 50/50", text)
+
+    def test_rates_file_bytes_that_are_not_utf8_cannot_join_a_number(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "rates.txt"
+            for data in (b"0.9\xff0.8\n", b"0.9 \xe9 0.8\n", "0.9, 0.8\n".encode("utf-16")):
+                with self.subTest(data=data), contextlib.redirect_stderr(io.StringIO()) as err:
+                    path.write_bytes(data)
+                    code, text = self.run_cli("--rates-file", str(path), "--budget", "64", "--runs", "2")
+                    self.assertEqual(code, 2)
+                    self.assertIn("error: could not convert string to float", err.getvalue())
+                    self.assertEqual(text, "")
 
 
 if __name__ == "__main__":
