@@ -42,3 +42,29 @@ it was written for. Do not edit or delete earlier entries; the guard flags a
 removed line.
 
 ## Entries
+
+## 2026-12-02 — Move the workflows' GitHub actions to their Node.js 24 releases
+
+- Why: every job that ran on `main` carried GitHub's warning that
+  `actions/checkout@v4` and `actions/setup-python@v5` target the deprecated
+  Node.js 20 runtime and are forced to run on Node.js 24. Each `uses:` line
+  now names the first major release of the same action whose `action.yml`
+  declares `node24`: `checkout@v5`, `setup-python@v6`, `upload-artifact@v6`,
+  and `cache/restore@v5` and `cache/save@v5`, which the Lean jobs use. Only
+  the version after `@` changes. No step, command, input or condition is
+  added, removed or reordered, and every input the workflows pass exists in
+  the new releases, so the workflows run the same checks.
+- Changes:
+  - `ci .github/workflows/checks.yml - uses: actions/checkout@v4@c2eff3955427`
+  - `ci .github/workflows/checks.yml - uses: actions/setup-python@v5@688d0cb3a86c`
+  - `ci .github/workflows/checks.yml - uses: actions/upload-artifact@v4@8309a592d21c`
+  - `ci .github/workflows/checks.yml uses: actions/cache/restore@v4@1413bbba546a`
+  - `ci .github/workflows/checks.yml uses: actions/cache/save@v4@99d61a8a0e96`
+  - `ci .github/workflows/experiment-persistence.yml - uses: actions/checkout@v4@c2eff3955427`
+  - `ci .github/workflows/experiment-persistence.yml - uses: actions/setup-python@v5@688d0cb3a86c`
+  - `ci .github/workflows/manuscript.yml - uses: actions/checkout@v4@c2eff3955427`
+  - `ci .github/workflows/manuscript.yml - uses: actions/setup-python@v5@688d0cb3a86c`
+  - `ci .github/workflows/manuscript.yml - uses: actions/upload-artifact@v4@8309a592d21c`
+  - `ci .github/workflows/toolkit.yml - uses: actions/checkout@v4@c2eff3955427`
+  - `ci .github/workflows/toolkit.yml - uses: actions/setup-python@v5@688d0cb3a86c`
+  - `ci .github/workflows/trust-anchors.yml - uses: actions/checkout@v4@c2eff3955427`
