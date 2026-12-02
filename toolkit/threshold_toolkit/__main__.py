@@ -188,7 +188,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif args.rates is not None:
             population = GuessedRates(read_rates(args.rates))
         else:
-            with open(args.rates_file) as f:
+            # Read UTF-8 on every platform, not the platform's default encoding,
+            # and drop the byte-order mark that Windows editors and Excel put
+            # first. A byte that is not UTF-8 becomes U+FFFD: harmless in a
+            # comment, and anywhere else it makes its number unreadable.
+            with open(args.rates_file, encoding="utf-8-sig", errors="replace") as f:
                 population = GuessedRates(read_rates(f.read()))
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)

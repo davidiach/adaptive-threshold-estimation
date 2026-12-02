@@ -65,8 +65,8 @@ Tell the calculator roughly what the items' success rates look like. There are
 three ways:
 
 - `--rates 0.9,0.8,0.55,0.3` lists guessed rates, one per typical item;
-- `--rates-file rates.txt` reads them from a file (commas, spaces or new lines;
-  `#` starts a comment);
+- `--rates-file rates.txt` reads them from a UTF-8 text file (commas, spaces or
+  new lines; `#` starts a comment; a leading byte-order mark is ignored);
 - `--evenly-spread` means rates anywhere from 0% to 100%, equally likely.
 
 Then give either the flips you can afford (`--budget`) or the accuracy you need
