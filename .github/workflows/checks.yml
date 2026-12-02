@@ -18,7 +18,7 @@ jobs:
       entropy: ${{ steps.select.outputs.entropy-tail-upper }}
       stopping: ${{ steps.select.outputs.stopping-program }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # The PR checkout is the proposed merge. Compare its tree to its base,
           # or on main compare the entire push to the previous tip.
@@ -32,8 +32,8 @@ jobs:
   research-evidence:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
@@ -86,8 +86,8 @@ jobs:
   numerical-evidence:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
@@ -328,8 +328,8 @@ jobs:
     # on 21 November 2026; a run that restores the module cache takes about 41.
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install Lean tool manager
@@ -372,7 +372,7 @@ jobs:
       - name: Restore compiled project modules
         id: build-cache
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             lean/.lake/build
@@ -525,7 +525,7 @@ jobs:
         run: python tools/verify_rare_above_two.py --sequential
       - name: Verify the registered quantile-comparison target
         run: python tools/verify_quantile_comparison.py --sequential
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: lean-verification
@@ -576,7 +576,7 @@ jobs:
             .runtime/global-selection-certificates/
       - name: Save compiled project modules
         if: success() && steps.build-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             lean/.lake/build
@@ -588,8 +588,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install Lean tool manager
@@ -632,7 +632,7 @@ jobs:
       - name: Restore compiled project modules
         id: build-cache
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             lean/.lake/build
@@ -645,7 +645,7 @@ jobs:
         run: python tools/verify_project_axioms.py --replay-main-theorem --jobs 3
       - name: Save compiled project modules
         if: success() && steps.build-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             lean/.lake/build
@@ -657,8 +657,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install Lean tool manager
@@ -701,7 +701,7 @@ jobs:
       - name: Restore compiled project modules
         id: build-cache
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             lean/.lake/build
@@ -1080,7 +1080,7 @@ jobs:
         run: |
           python tools/verify_entropy_tail_components.py
           python tools/verify_entropy_tail_assembly.py --cached-dependencies
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: entropy-tail-verification
@@ -1093,7 +1093,7 @@ jobs:
             .runtime/closed-quantile/
       - name: Save compiled project modules
         if: success() && steps.build-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             lean/.lake/build
@@ -1105,8 +1105,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install Lean tool manager
@@ -1149,7 +1149,7 @@ jobs:
       - name: Restore compiled project modules
         id: build-cache
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: |
             lean/.lake/build
@@ -1189,7 +1189,7 @@ jobs:
       # compiled once, natively, by the audit itself.
       - name: Build dependencies and audit supporting entropy-tail lower lemmas
         run: python tools/verify_entropy_tail_lower_components.py --cached-dependencies --build-dependencies
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: stopping-program-verification
@@ -1214,7 +1214,7 @@ jobs:
             .runtime/entropy-tail-lower-components/
       - name: Save compiled project modules
         if: success() && steps.build-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: |
             lean/.lake/build
