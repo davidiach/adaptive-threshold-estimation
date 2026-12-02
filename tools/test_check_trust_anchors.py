@@ -206,6 +206,39 @@ class GuardTest(unittest.TestCase):
                              {".github/workflows/checks.yml": skipped})
         self.assertEqual([a.detail for a in found], ["added: if: false"])
 
+    def test_added_lines_that_end_a_script_early_or_narrow_the_triggers_are_flagged(self):
+        # Each of these only adds a line, so no command is removed. They used to
+        # pass: the step still "ran", or the workflow simply stopped being started.
+        base = WORKFLOW.format(timeout=60, step="Audit X", tail="").replace(
+            "on: [pull_request]\n", "on:\n  pull_request:\n  push:\n    branches: [main]\n").replace(
+            "        run: python tools/verify_y.py\n",
+            "        run: |\n          python tools/verify_y.py\n          python tools/verify_z.py\n")
+        first = "          python tools/verify_y.py\n"
+        trigger = "  pull_request:\n"
+        step = "      - name: Other\n"
+        path = ".github/workflows/checks.yml"
+        self.repo.commit({path: base}, "base")
+        for at, added in ((first, "exit 0"), (first, "exit"), (first, "test -f skip && exit 0"),
+                          (first, "if true; then exit 0; fi"),
+                          (first, "set +e"), (first, "set +eu"), (first, "set +o errexit"),
+                          (first, "set +o pipefail"),
+                          (trigger, "paths: ['docs/**']"), (trigger, "paths-ignore:"),
+                          (trigger, "branches: [release]"), (trigger, "branches-ignore: [main]"),
+                          (trigger, "tags-ignore:"), (trigger, "types: [labeled]"),
+                          (step, "shell: bash {0}")):
+            with self.subTest(added=added):
+                indent = " " * {first: 10, trigger: 4, step: 8}[at]
+                found = self.anchors({path: base}, {path: base.replace(at, at + indent + added + "\n")})
+                self.assertEqual([(a.kind, a.detail) for a in found], [("ci", "added: " + added)])
+        for at, added in ((first, "exit 1"), (first, 'exit "$status"'), (first, "echo leaving before exit"),
+                          (first, "echo 'exit 0 would hide a failure'"), (first, "set -euo pipefail"),
+                          (first, "set +x"), (first, "python tools/verify_w.py"),
+                          (trigger, "workflow_dispatch:"), (step, "working-directory: lean")):
+            with self.subTest(harmless=added):
+                indent = " " * {first: 10, trigger: 2, step: 8}[at]
+                found = self.anchors({path: base}, {path: base.replace(at, at + indent + added + "\n")})
+                self.assertEqual(found, [])
+
     def test_lean_statement_files(self):
         spec = "def LowerStatement : Prop := True\n"
         found = self.anchors({"lean/ThresholdHC/X/Specification.lean": spec},

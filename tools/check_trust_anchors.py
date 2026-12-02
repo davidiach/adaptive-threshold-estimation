@@ -16,7 +16,8 @@ commits and lists every trust anchor that the newer one changes or removes:
              tools/, and the Python files in .github/; tests excluded), an
              entry removed from a list of names it checks, or a deleted file;
   ci         a command removed from a workflow, or an added line that skips a
-             step or lets a failing one pass;
+             step, lets a failing one pass, ends a script early with success,
+             overrides the shell or narrows the events that start a workflow;
   log        a line removed from the checker-change log.
 
 Additions are not listed: a new pin, restated statement, lock entry or audit
@@ -74,8 +75,15 @@ WORDS = re.compile(r"[\w.*?\[\]/-]+")
 EXAMPLE_START = re.compile(r"(?m)^(?=[ \t]*example\b)")
 THEOREM_AT_END = re.compile(r":=\s*@?(\S+)\s*$")
 LEAN_STATEMENT = re.compile(r"(?:Specification|Statements?\d*|Targets?|Audit|\w+Spec|\w+Target)\.lean")
-# An added workflow line that skips a step or lets a failing one pass.
-CI_ESCAPE = re.compile(r"^-?\s*if:|continue-on-error|\|\|\s*(?:true|:|exit\s+0)\b")
+# An added workflow line that skips a step or lets a failing one pass. Later
+# alternatives: a script that exits early with success or stops failing on an
+# error; a shell override, which can drop the fail-fast flags; and a trigger
+# filter, which narrows when the workflow runs at all.
+CI_ESCAPE = re.compile(r"^-?\s*if:|continue-on-error|\|\|\s*(?:true|:|exit\s+0)\b"
+                       r"|(?:^|[;&|]\s*|\b(?:run:|then|else|do)\s+)exit(?:\s+0)?\s*(?:;|$)"
+                       r"|(?<![\w-])set\s+\+(?:[A-Za-z]*e[A-Za-z]*\b|o\s+(?:errexit|pipefail)\b)"
+                       r"|^-?\s*shell:"
+                       r"|^-?\s*(?:paths|paths-ignore|branches|branches-ignore|tags|tags-ignore|types):")
 # Workflow lines that do not change what is checked.
 CI_LABEL = re.compile(r"^-?\s*(?:name|timeout-minutes):")
 # A key as report() prints it, in backticks; other backticked text is prose.
