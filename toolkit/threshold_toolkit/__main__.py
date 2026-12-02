@@ -34,6 +34,13 @@ def _error(x: float) -> str:
     return f"{x:.3g} (about {points:g} percentage points)"
 
 
+def _times(x: float) -> str:
+    # Two significant figures. '.2g' alone switches to exponent notation from
+    # 100 up ("1e+02x smaller"), so print the rounded value in full there.
+    rounded = float(f"{x:.2g}")
+    return f"{rounded:,.0f}" if rounded >= 100 else f"{rounded:g}"
+
+
 def _usage(sim: Simulation) -> str:
     return (f"{_flips(sim.mean_flips)} on average; 90% of runs used at most "
             f"{_flips(sim.flips_p90)}, 99% at most {_flips(sim.flips_p99)}")
@@ -82,10 +89,10 @@ def _budget_report(population: Population, budget: float, runs: int, seed: int,
         lines.append("  The simple plan has zero calculated error on this guess.")
     elif simple.error_on_guess <= sim.rms_error:
         ratio = sim.rms_error / simple.error_on_guess
-        lines.append(f"  On your guess, the simple plan's typical error is {ratio:.2g}x smaller.")
+        lines.append(f"  On your guess, the simple plan's typical error is {_times(ratio)}x smaller.")
     else:
         lines.append(f"  On your guess, the proven method's typical error is "
-                     f"{simple.error_on_guess / sim.rms_error:.2g}x smaller.")
+                     f"{_times(simple.error_on_guess / sim.rms_error)}x smaller.")
     ceiling = (f"{plan.proven_ceiling:.3g} (difficulty x 512)"
                + (", too loose to be useful here" if plan.proven_ceiling >= 1 else ""))
     lines += [
@@ -126,7 +133,7 @@ def _target_report(population: Population, target: float, runs: int, seed: int,
     found, hit = plan.recommended, plan.first_simulated_hit
     print(f"  * {_confidence(confidence)} confidence across every budget the search could try.")
     if found is not None:
-        versus = f", {found.budget / simple.flips:.2g}x the simple plan" if simple else ""
+        versus = f", {_times(found.budget / simple.flips)}x the simple plan" if simple else ""
         print(f"  -> confirmed at {_flips(found.budget)} flips{versus}: the upper bound meets the target.")
     elif hit is not None:
         print(f"  -> simulated error met the target at {_flips(hit.budget)} flips, but the "

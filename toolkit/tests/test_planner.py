@@ -19,7 +19,7 @@ from threshold_toolkit.planner import (EvenlySpread, GuessedRates, Population, _
                                        _kl_upper_root, _majority_plan, _odd_flip_counts,
                                        _simulate_run, binomial_tail, difficulty, floor_budget,
                                        majority_plan_for_budget, majority_plan_for_target,
-                                       plan_target, rms_upper_bound, simulate)
+                                       plan_budget, plan_target, rms_upper_bound, simulate)
 
 
 def exact_positive_probability(p, cap):
@@ -599,6 +599,26 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("about 100 percentage points", text)
         self.assertNotIn("e+02", text)
+
+    def test_large_ratios_are_not_written_as_exponents(self):
+        # `--rates 0.99 --budget 20000 --runs 20` printed "1e+02x smaller": two
+        # significant figures with '.2g' switch to exponent notation from 100 up.
+        plan = plan_budget(GuessedRates([0.99]), 2000, 20, 0, 0.95)
+        for simple, proven, line in (
+                (0.000365, 0.0377, "the simple plan's typical error is 100x smaller."),
+                (0.00002, 0.0377, "the simple plan's typical error is 1,900x smaller."),
+                (0.5, 0.0041, "the proven method's typical error is 120x smaller."),
+                (0.0591, 0.277, "the simple plan's typical error is 4.7x smaller."),
+                (0.004, 0.396, "the simple plan's typical error is 99x smaller.")):
+            changed = dataclasses.replace(
+                plan, majority=dataclasses.replace(plan.majority, error_on_guess=simple),
+                simulation=dataclasses.replace(plan.simulation, rms_error=proven))
+            with self.subTest(simple=simple, proven=proven), \
+                    patch("threshold_toolkit.__main__.plan_budget", return_value=changed):
+                code, text = self.run_cli("--rates", "0.99", "--budget", "2000", "--runs", "20")
+                self.assertEqual(code, 0)
+                self.assertIn(line, text)
+                self.assertNotIn("e+", text)
 
     def test_read_rates(self):
         self.assertEqual(read_rates("0.1, 0.2\n# note\n0.3 0.4;0.5"), [0.1, 0.2, 0.3, 0.4, 0.5])
