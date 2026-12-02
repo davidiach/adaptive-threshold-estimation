@@ -68,3 +68,18 @@ removed line.
   - `ci .github/workflows/toolkit.yml - uses: actions/checkout@v4@c2eff3955427`
   - `ci .github/workflows/toolkit.yml - uses: actions/setup-python@v5@688d0cb3a86c`
   - `ci .github/workflows/trust-anchors.yml - uses: actions/checkout@v4@c2eff3955427`
+
+## 2026-12-02 — Flag added workflow lines that end a script early or narrow the triggers
+
+- Why: the guard lists an added workflow line that skips a step or lets a
+  failing one pass, but it knew only `if:`, `continue-on-error` and `|| true`.
+  Lines that do the same by being added on their own went unlisted: `exit 0`
+  or `exit` as a command inside a script, after which the remaining commands
+  never run; `set +e` and its variants, after which a failing command no
+  longer fails the step; a `shell:` override, which can drop the fail-fast
+  flags; and a trigger filter such as `paths:`, after which the workflow is no
+  longer started. The pattern keeps its three alternatives unchanged and adds
+  four, so the guard lists more added lines and nothing it listed before
+  passes. Workflow files that a change adds are still not judged.
+- Changes:
+  - `code tools/check_trust_anchors.py CI_ESCAPE@f6da9bc2868d`
