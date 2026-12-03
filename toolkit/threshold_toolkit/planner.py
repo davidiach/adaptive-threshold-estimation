@@ -115,7 +115,7 @@ class GuessedRates(Population):
         self.gaps = np.abs(rates - 0.5)
 
     def describe(self) -> str:
-        return f"{self.rates.size:,} guessed items"
+        return f"{self.rates.size:,} guessed item{'' if self.rates.size == 1 else 's'}"
 
     def share_within(self, h: float) -> float:
         return float(np.mean(self.gaps <= h))
