@@ -83,3 +83,19 @@ removed line.
   passes. Workflow files that a change adds are still not judged.
 - Changes:
   - `code tools/check_trust_anchors.py CI_ESCAPE@f6da9bc2868d`
+
+## 2026-12-10 — Preserve checks across main pushes and on Windows
+
+- Why: give each main push its own concurrency group so a later push cannot
+  cancel pending proof checks. Pull requests still share a group per ref.
+  On Windows, coordinate state readers with atomic replacement to keep status
+  checks from interfering with publication. Resolve the kernel checker through
+  the pinned Lake environment and split long build commands into batches so
+  Windows can build and replay the same module set.
+- Changes:
+  - `ci .github/workflows/checks.yml group: checks-${{ github.workflow }}-${{ github.ref }}@36d8ee93d7ed`
+  - `code tools/run_real_guarded.py atomic_json@5f1b990a193a`
+  - `code tools/run_real_guarded.py load_state@16e8286b38c7`
+  - `code tools/run_real_guarded.py advance@3ae3483c1f66`
+  - `code tools/verify_project_axioms.py kernel_checker@65f36646fd5b`
+  - `code tools/verify_project_axioms.py main@0f96f3df65b9`

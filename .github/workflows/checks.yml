@@ -5,7 +5,8 @@ on:
   pull_request:
   workflow_dispatch:
 concurrency:
-  group: checks-${{ github.workflow }}-${{ github.ref }}
+  # Each push audits its own diff. A later push must leave that run queued.
+  group: checks-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 permissions:
   contents: read

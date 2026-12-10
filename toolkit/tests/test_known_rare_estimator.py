@@ -10,6 +10,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from threshold_toolkit.confidence_amplification import MedianSchedule, run_capped_median
+from threshold_toolkit.known_law_confidence import known_law_ladder
 from threshold_toolkit.known_law_oracle import FiniteGapOracle, SplitIntegrals
 from threshold_toolkit.known_rare_estimator import (
     CAP_LIMIT_FLOOR,
@@ -249,6 +250,39 @@ class RareEstimatorTests(unittest.TestCase):
         self.assertTrue(
             all(n <= schedule.per_block_cap for n in result.per_block_flips)
         )
+
+    def test_known_law_confidence_with_large_computed_fractions(self):
+        law = FiniteGapOracle(FiniteGapLaw(
+            [("0.414213", "0.03"), ("0.427593", "0.05"), ("0.476627", "0.92")]
+        ))
+        paid = 0
+
+        def factory(rng):
+            draw = rng.randrange(100)
+            if draw < 3:
+                gap = 414213
+            elif draw < 8:
+                gap = 427593
+            else:
+                gap = 476627
+            rate = 500000 + (gap if rng.randrange(100) < 6 else -gap)
+
+            def flip():
+                nonlocal paid
+                paid += 1
+                return int(rng.randrange(1000000) < rate)
+
+            return flip
+
+        budget = 2**25 - 4
+        ladder = known_law_ladder(law, factory, rho="1/4", delta="1/4", seed=0)
+        state = ladder.advance_to(budget)
+        self.assertEqual(paid, state.flips)
+        self.assertGreater(state.flips, 0)
+        self.assertLessEqual(state.flips, budget)
+        self.assertTrue(state.interval.contains(F(3, 50)))
+        self.assertEqual(ladder.advance_to(budget), state)
+        self.assertEqual(paid, state.flips)
 
     def test_timeout_between_paired_flips(self):
         from threshold_toolkit.confidence_amplification import _run_block

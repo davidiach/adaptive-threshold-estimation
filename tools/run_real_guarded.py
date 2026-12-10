@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from copy import deepcopy
+import errno
 import hashlib
 import json
 import os
@@ -17,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 import zipfile
 
@@ -59,6 +61,37 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@contextmanager
+def state_access(run):
+    """Keep cooperating Windows readers clear of the atomic replacement."""
+    if os.name != "nt":
+        yield
+        return
+    import msvcrt
+
+    # Byte zero protects the whole advance. Byte one protects only state.json
+    # so status can read between publications while that advance is running.
+    with (run / "writer.lock").open("r+b") as stream:
+        stream.seek(1)
+        while True:
+            try:
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError as exc:
+                if exc.errno != errno.EACCES:
+                    raise
+                time.sleep(0.01)
+        try:
+            yield
+        finally:
+            msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def read_state(run):
+    with state_access(run):
+        return read_json(run / "state.json")
+
+
 def sync_directory(path):
     # Windows has no portable directory-fsync equivalent in Python. File flushes
     # and replace still protect against process interruption; see the audit doc.
@@ -71,6 +104,7 @@ def sync_directory(path):
 
 
 def atomic_json(path, value):
+    """Publish a run's state with an atomic replacement."""
     payload = (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
     temporary = None
     try:
@@ -79,7 +113,8 @@ def atomic_json(path, value):
             stream.write(payload)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
+        with state_access(path.parent):
+            os.replace(temporary, path)
         sync_directory(path.parent)
     finally:
         if temporary is not None:
@@ -145,7 +180,7 @@ def check_files(root, hashes):
 
 
 def load_state(run):
-    state = read_json(run / "state.json")
+    state = read_state(run)
     require(state.get("schema") == 1 and set(state.get("inputs", {})) == set(INPUTS), "Invalid run identity.")
     stages = state.get("stages", {})
     require(isinstance(stages, dict) and set(stages) <= set(STAGES), "Invalid stage ledger.")
@@ -289,7 +324,7 @@ def advance(run, stage, *, n=None):
             # still blocks held-out retries. Never replace a committed snapshot
             # after a post-replace directory-fsync error.
             try:
-                current = read_json(run / "state.json")
+                current = read_state(run)
                 if current["stages"][stage]["status"] == "running":
                     current["stages"][stage]["status"] = "interrupted"
                     atomic_json(run / "state.json", current)
