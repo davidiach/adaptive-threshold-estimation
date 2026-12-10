@@ -251,6 +251,26 @@ class ControllerTransitionTests(unittest.TestCase):
                     controller.advance_to(12)
                 self.assertEqual(closed, [True])
 
+    def test_interrupt_during_stage_bookkeeping_blocks_second_spend(self):
+        for kind, module in (("rms", "budget_ladders"), ("confidence", "confidence_ladders")):
+            with self.subTest(kind=kind):
+                reads = []
+
+                def coins(rng):
+                    def flip():
+                        reads.append(0)
+                        return 0
+                    return flip
+
+                controller = make_controller(kind, coins)
+                with patch(f"threshold_toolkit.{module}.StageRun", side_effect=KeyboardInterrupt):
+                    with self.assertRaises(KeyboardInterrupt):
+                        controller.advance_to(4)
+                self.assertEqual(len(reads), 4)
+                with self.assertRaisesRegex(RuntimeError, "invalidated"):
+                    controller.advance_to(4)
+                self.assertEqual(len(reads), 4)
+
     def test_terminal_pilot_and_probe_do_no_work_with_more_authorization(self):
         for kind in ("pilot", "singleton", "tail"):
             with self.subTest(kind=kind):

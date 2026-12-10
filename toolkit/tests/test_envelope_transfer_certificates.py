@@ -21,6 +21,19 @@ class EnvelopeTransferTests(unittest.TestCase):
         return [self.envelope(), self.envelope(cdf=(F(1),)), self.rounding(),
                 ec.TransferRequest(F(1, 32), F(1, 16), F(3, 2), F(1, 128))]
 
+    def test_negative_cost_for_zero_band_is_rejected_before_kernel(self):
+        request = self.envelope(cdf=(F(1), F(1, 8), F(0)))
+        certificate = ec.produce(request)
+        costs = certificate["output"]["band_costs"]
+        self.assertNotIn("2", costs)
+        costs["2"] = "0"
+        ec.proof_source(request, certificate)
+        costs["2"] = "-1"
+        with patch.object(ec.subprocess, "run") as run:
+            with self.assertRaisesRegex(ec.VerificationError, "Band costs must be nonnegative"):
+                ec.verify(request, certificate, lean_dir=Path("lean"))
+            run.assert_not_called()
+
     def test_envelope_domain(self):
         for cdf in [(), [1], (F(1, 2),), (1, -1), (1, 0, 1), (1, 2), (1,) * 18,
                     (True,), (1.0,), ("1; axiom bad : False",)]:

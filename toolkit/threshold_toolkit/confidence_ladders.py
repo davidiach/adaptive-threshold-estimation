@@ -29,6 +29,12 @@ def stage_delta(delta: Exact, index: int) -> Fraction:
     stage(index)
     return d / ((index+1)*(index+2))
 
+
+def _interval_rational(value: Exact) -> Fraction:
+    # Exact interval arithmetic can produce fractions larger than the input limit.
+    return value if isinstance(value, Fraction) else _exact(value)
+
+
 @dataclass(frozen=True)
 class ClosedInterval:
     """Exact closed interval. lower > upper explicitly represents the empty set."""
@@ -36,8 +42,8 @@ class ClosedInterval:
     upper: Fraction
 
     def __post_init__(self):
-        object.__setattr__(self, 'lower', _exact(self.lower))
-        object.__setattr__(self, 'upper', _exact(self.upper))
+        object.__setattr__(self, 'lower', _interval_rational(self.lower))
+        object.__setattr__(self, 'upper', _interval_rational(self.upper))
 
     @property
     def empty(self) -> bool:
@@ -48,7 +54,7 @@ class ClosedInterval:
         return max(Fraction(0), self.upper-self.lower)
 
     def contains(self, value: Exact) -> bool:
-        q = _exact(value)
+        q = _interval_rational(value)
         return self.lower <= q <= self.upper
 
     def intersect(self, other: 'ClosedInterval') -> 'ClosedInterval':
@@ -104,7 +110,7 @@ class ConfidenceLadder:
     def advance_to(self, total_budget: int) -> ConfidenceState:
         n = _budget(total_budget)
         if self._failed:
-            raise RuntimeError('A callback failed; this ladder is invalidated.')
+            raise RuntimeError('A stage failed; this ladder is invalidated.')
         if n < self._authorized:
             raise ValueError('Cumulative authorized budget cannot decrease.')
         self._authorized = n
@@ -119,13 +125,13 @@ class ConfidenceLadder:
                     if not isinstance(output, ClosedInterval):
                         raise TypeError('Interval program must return a ClosedInterval.')
                     self._interval = self._interval.intersect(output)
+                self._spent += d
+                self._flips += used
+                self._reserved += s.flip_cap
+                self._runs.append(StageRun(s.index, used, made, timed_out))
             except BaseException:
                 self._failed = True
                 raise
-            self._spent += d
-            self._flips += used
-            self._reserved += s.flip_cap
-            self._runs.append(StageRun(s.index, used, made, timed_out))
         assert self._flips <= self._reserved <= n
         return ConfidenceState(n, self._reserved, self._flips, self._interval,
                                self._spent, self.delta-self._spent, tuple(self._runs))

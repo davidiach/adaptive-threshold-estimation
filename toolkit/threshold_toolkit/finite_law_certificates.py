@@ -104,6 +104,20 @@ def produce(request: Request) -> dict[str, Any]:
     return certificate
 
 
+def _band_costs_output(bands: Any, allowed: set[str]) -> dict[str, str]:
+    if type(bands) is not dict or any(type(k) is not str or k not in allowed for k in bands):
+        raise VerificationError("Unknown or malformed band label.")
+    costs = {}
+    for band, raw_cost in bands.items():
+        if type(raw_cost) is not str:
+            raise VerificationError("Band costs must be exact rational strings.")
+        cost = dc._exact(raw_cost, dc.MAX_ENDPOINT_BITS)
+        if cost < 0:
+            raise VerificationError("Band costs must be nonnegative.")
+        costs[band] = str(cost)
+    return costs
+
+
 def _output(request: Request, certificate: Any) -> dict:
     if type(certificate) is not dict or set(certificate) != {"schema", "request", "output"}:
         raise VerificationError("Unexpected certificate fields.")
@@ -136,12 +150,9 @@ def _output(request: Request, certificate: Any) -> dict:
         return result
     if type(out["core"]) is not list or len(out["core"]) != len(request.atoms):
         raise VerificationError("Expected one core fraction per atom.")
-    bands = out["band_costs"]
     allowed = {str(band_index(d)) for d, _ in request.atoms}
-    if type(bands) is not dict or any(type(k) is not str or k not in allowed for k in bands):
-        raise VerificationError("Unknown or malformed band label.")
     return dict(core=[number(s) for s in out["core"]],
-                band_costs={k: number(v) for k, v in bands.items()},
+                band_costs=_band_costs_output(out["band_costs"], allowed),
                 **{k: number(out[k]) for k in fields - {"core", "band_costs"}})
 
 
