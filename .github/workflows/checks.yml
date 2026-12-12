@@ -77,6 +77,10 @@ jobs:
           python tools/verify_quantile_price_bounds.py
           python tools/verify_optimal_quantile_factor.py
           python tools/verify_finite_cap_rate.py
+      - name: Check the walk certificates and numerical risk identities
+        run: |
+          python research/2026-12-12-walk/verify.py
+          python research/2026-12-12-walk/risk.py
       - name: Replay the exact hard-budget RMS fallback audits
         run: python research/2026-10-30-hard-budget-rms/verify.py
       - name: Replay the exact confidence-transfer and sequential-coverage audits
