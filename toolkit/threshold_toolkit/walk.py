@@ -1,6 +1,6 @@
 """Estimate a threshold share with one flip at a time and no gap information.
 
-See research/2026-12-12-walk for the paper proof. The walk uses exact
+See research/2026-12-12-{walk,balance} for the written proofs. The walk uses exact
 integer draws for its stopping decisions. Returned scores and the running
 moments use floating point. The Python and the new proof are not Lean-checked.
 """
@@ -27,8 +27,24 @@ class WalkEstimate(Estimate):
     """
 
 
+def _original(n, balance, at_cap):
+    if at_cap:
+        # Average out the last stop draw (a surviving call scores zero).
+        return n * balance / (2 * (n*n + balance*balance))
+    return n / (2 * balance)
+
+
+def _balance(n, balance, at_cap):
+    return balance / 4
+
+
+def _blend(n, balance, at_cap):
+    # Only for a natural stop, which always has a nonzero balance.
+    return (n / balance + balance) / 6
+
+
 def _walk(flip: Callable, rng: random.Random, cap: Optional[int],
-          remaining: Optional[int]) -> Tuple[Optional[float], int]:
+          remaining: Optional[int], score: Callable = _original) -> Tuple[Optional[float], int]:
     """Centered score and cost. None means a genuinely unfinished call."""
     draw = block_flipper(flip, False)
     n = balance = 0
@@ -38,10 +54,9 @@ def _walk(flip: Callable, rng: random.Random, cap: Optional[int],
         square = balance * balance
         total = n * n + square
         if n == cap:
-            # Average out the last stop draw (a surviving call scores zero).
-            return n * balance / (2 * total), n
+            return score(n, balance, True), n
         if square and rng.randrange(total) < square:
-            return n / (2 * balance), n
+            return score(n, balance, False), n
     # Reaching the global budget alone is NOT an item cap. A completed
     # call on the last flip already returned above and must be retained.
     return None, n
@@ -77,17 +92,57 @@ def walk_estimate(new_item: Callable[[], Callable], budget: float, *,
     items with no mass at 1/2. Neither omega nor the gap law is an input.
     The finite item cap creates bias even for the raw average.
     """
+    return _average(new_item, budget, seed, rng, balanced=False)
+
+
+def balance_estimate(new_item: Callable[[], Callable], budget: float, *,
+                     seed: Optional[int] = None,
+                     rng: Optional[random.Random] = None) -> WalkEstimate:
+    """Hard-budget walk with RMS at most 0.507 times the modulus (paper proof).
+
+    The sampling contract and diagnostics are those of walk_estimate. Below
+    51 flips use one scaled flip per item. Otherwise score a completed walk
+    by a quarter of its final heads minus tails, including at the item cap.
+    The estimate may be biased. No gap information is used.
+    """
+    return _average(new_item, budget, seed, rng, balanced=True)
+
+
+def unbiased_balance(flip: Callable, *, seed: Optional[int] = None,
+                     rng: Optional[random.Random] = None) -> Tuple[float, int]:
+    """One unbounded, unclipped score and its work under the unbiased_walk contract.
+
+    With I = E[1/gap] finite, mean work is I and variance is at most I/6.
+    Do not clip or interrupt the walk. Use balance_estimate for a hard cap.
+    """
+    if rng is None:
+        rng = random.Random(seed)
+    centered, flips = _walk(flip, rng, None, None, _blend)
+    assert centered is not None
+    return 0.5 + centered, flips
+
+
+def _average(new_item, budget, seed, rng, *, balanced):
     if not math.isfinite(budget) or budget < 1:
         raise ValueError("budget must be finite and at least 1 flip")
     if rng is None:
         rng = random.Random(seed)
     limit = math.floor(budget)
-    cap = max(1, limit // 8)
+    if balanced and limit < 51:
+        cap = 1
+        scale = math.sqrt(limit) / 13
+
+        def scorer(n, balance, at_cap):
+            return scale * balance
+    elif balanced:
+        cap, scorer = (limit + 10) // 15, _balance
+    else:
+        cap, scorer = max(1, limit // 8), _original
     used = items = completed = 0
     mean = m2 = 0.0
     while used < limit:
         items += 1
-        score, cost = _walk(new_item(), rng, cap, limit - used)
+        score, cost = _walk(new_item(), rng, cap, limit - used, scorer)
         used += cost
         if score is None:
             break

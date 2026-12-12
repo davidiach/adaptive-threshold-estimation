@@ -159,6 +159,24 @@ Here $r_\mu(B,\delta)$ is the minimax uniform error radius at failure probabilit
 The sharp lower constant for $B\ge1$ is settled. The Lean-checked sides
 are a factor $72$ apart.
 
+**Balance scores and the cost of a hard cap (written proof, 12 December 2026).**
+The [second walk note](../research/2026-12-12-balance/balance.pdf) gives
+a single rule for all $\mu,q$ with RMS at most $0.507\,\omega_\mu(B^{-1/2})$
+and exactly $\lfloor B\rfloor$ flips. This improves the upper-to-lower
+ratio to $3.042$. When $I=\mathbb E[1/D]<\infty$ a separate unbiased score
+has mean work $I$ and variance at most $I/6$ for every sign law. Its
+coefficient is optimal among fixed affine combinations of the two uncapped
+walk scores.
+
+For the ordinary model with hidden coin magnitudes, the smallest universal
+hard-budget upper coefficient lies in $(0.500513,0.507]$, even allowing the
+rule to depend on the gap law. For every real $B\ge1$ there is a two-point
+gap law with strictly smaller minimax RMS under expected work than under a
+hard cap. For $B>4$ the two risks can lie strictly below and above $\omega/2$,
+respectively. This leaves the optimal universal expected-work coefficient
+for known laws in $[1/2,0.507]$. [Rational certificates, code and benchmarks](../research/2026-12-12-balance/README.md)
+accompany the proof. Neither walk note has a Lean audit.
+
 **A hard-budget walk (paper proof, 12 December 2026).** Under the same
 positive-gap and iid assumptions, the [walk note](../research/2026-12-12-walk/walk.pdf)
 gives one rule for all $\mu,q$, with exactly $\lfloor B\rfloor$ flips and
@@ -169,7 +187,7 @@ so the product of the separate suprema is at most $I^2/4$. At each fixed
 population with finite $I$, the raw capped MSE times $B$ tends to the
 uncapped variance times $I$.
 
-The smallest upper coefficient allowing a separate rule for each law lies
+The first note places the upper coefficient allowing a separate rule for each law
 in $[1/2,1/\sqrt3]$ by [oracle sharpness](#magnitude-oracle-lower-bounds)
 and the walk. With **one family fixed before the law**, page 7 rules out
 coefficients through $0.50000355$ for expected budgets and $0.500521$ for
@@ -1591,8 +1609,8 @@ false for the fixed quadratic law and gives no arbitrary-law replacement.
 
 ## Hard observation caps for the RMS rates
 
-The [walk note](../research/2026-12-12-walk/README.md) gives a direct
-$1/\sqrt3$ upper coefficient for the ordinary hard-cap problem on paper.
+The [balance note](../research/2026-12-12-balance/README.md) gives a direct
+$0.507$ upper coefficient for the ordinary hard-cap problem on paper.
 The reduction below remains the Lean-checked route, including for rare events.
 
 The original results charge a uniform *expected* budget, so a single run may use

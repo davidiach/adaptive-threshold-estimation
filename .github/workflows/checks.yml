@@ -81,6 +81,9 @@ jobs:
         run: |
           python research/2026-12-12-walk/verify.py
           python research/2026-12-12-walk/risk.py
+          python research/2026-12-12-balance/upper.py
+          python research/2026-12-12-balance/lower.py
+          python research/2026-12-12-balance/raw_risk.py
       - name: Replay the exact hard-budget RMS fallback audits
         run: python research/2026-10-30-hard-budget-rms/verify.py
       - name: Replay the exact confidence-transfer and sequential-coverage audits

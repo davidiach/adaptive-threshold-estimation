@@ -1,0 +1,418 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,left=.94in,right=.94in,top=.95in,bottom=.93in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,xcolor,booktabs,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{123445}
+\definecolor{accent}{HTML}{006C69}
+\definecolor{pale}{HTML}{EBF5F3}
+\hypersetup{colorlinks=true,urlcolor=accent,pdftitle={The cost of a hard flip budget}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{accent}ADAPTIVE THRESHOLD ESTIMATION}
+\fancyhead[R]{\sffamily\small\color{ink}12 DECEMBER 2026}
+\fancyfoot[L]{\sffamily\small\color{ink}Research note \enspace / \enspace Written proof, no Lean audit}
+\fancyfoot[R]{\sffamily\small\color{accent}\thepage\quad / \quad 8}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\heading}[1]{{\LARGE\sffamily\bfseries\color{ink}#1}\par\medskip}
+\newcommand{\lead}[1]{\textbf{\color{accent}#1}\enspace}
+\newcommand{\panel}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{10pt}%
+\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\par\endgroup\smallskip}
+\begin{document}
+\heading{The cost of a hard flip budget}
+A coin has heads probability $p=1/2+SD$. Each fresh coin independently
+draws a gap $D\sim\mu$ on $(0,1/2]$ and a sign with arbitrary measurable
+probability $q(D)$ of $S=+1$. Its flips are conditionally iid. We may
+revisit coins, observe flips and use independent randomness. We seek
+$\theta=\Pr(S=+1)$. For real $B\ge1$ put
+\[
+  \omega=\E\min\{1,1/(D\sqrt B)\},\qquad I=\E[1/D].
+\]
+Write $R_h$ and $R_e$ for minimax RMS error at a known $\mu$, taking
+the worst case over $q$. Work is bounded by $B$ on every path or in
+expectation for every $q$, respectively. Knowing $\mu$ still leaves each
+coin's magnitude hidden.
+
+\panel{\lead{Theorem 1} One rule independent of $\mu,q$ spends exactly
+$\lfloor B\rfloor$ flips and attains RMS at most $0.507\,\omega$.
+For $I<\infty$ a separate unbiased score has mean work $I$ and variance
+at most $I/6$ uniformly over $q$.
+
+\lead{Theorem 2} For each $B\ge1$ a two-point law has $R_e<R_h$.
+For $B>4$ the law can be chosen so that
+\[
+ R_e < \omega/2 < R_h .
+\]
+For every $B\ge6$ we can force $R_h>0.500001\,\omega$ in this separation.
+A separate five-flip example gives $R_h>0.500513\,\omega$.}
+
+\lead{How close is this?} Let $C_h=\sup_{B,\mu}R_h/\omega$. Theorems 1
+and 2 put $0.500513<C_h\le0.507$. The upper endpoint is within $1.30\%$
+of the optimum even allowing a different rule for each law. The same
+interval contains the best coefficient for a single family chosen before
+$\mu$. For this latter question the
+\href{https://github.com/davidiach/adaptive-threshold-estimation/blob/855154c13241615e3e1400cf602acf107036240b/research/2026-12-12-walk/walk.pdf}{first walk note},
+p.~7, gives a slightly stronger lower bound of $0.500521$.
+
+\lead{What changes} The first walk paid a reciprocal of the final
+heads-minus-tails count. Paying a quarter of that count instead preserves
+the conditional mean and cuts noise near a tie. Combining the scores
+improves the uncapped product bound from $I^2/4$ to $I^2/6$. For the
+lower bound, a rare informative coin rewards spending much more than
+$B$ flips on a few paths. The cap precludes that strategy.
+
+\lead{Where the cap starts to matter for the modulus} For $B\le4$,
+$\omega=1$. The midpoint always attains $\omega/2$, and the two all-equal
+signs at a vanishing gap force hard-budget RMS tending to at least $1/2$
+by convergence of the finite tape laws. Thus the worst hard coefficient
+at fixed $B$ exceeds $1/2$ precisely for $B>4$. Even below this threshold
+an individual law may benefit from expected work. At $B=3.99$, p.~6
+gives $R_h>1.029 R_e$.
+
+\lead{Status} AI-assisted written proof with exact rational certificates
+in \texttt{upper.py} and \texttt{lower.py}. No Lean audit or independent
+specialist review. The constants compare error guarantees.
+
+\newpage
+\heading{Two scores for a single stopped walk}
+Fix $p$, $\delta=p-1/2$, $d=|\delta|>0$. Let $s_n$ be heads minus tails.
+Stop at $T$ by drawing after each flip with hazard $s_n^2/(n^2+s_n^2)$.
+Let $C=T\wedge N$, $g_n=\Pr(T>n)$, $c=\E C=\sum_{n<N}g_n$, and define
+\[
+  U_N=\frac{T}{2s_T}\mathbf1_{\{T\le N\}},\qquad V_N=\frac{s_C}{4}.
+\]
+\lead{Survivors} As on p.~2 of the first note, the mass still running
+with $k$ heads at depth $n$ is
+$w_{nk}=2^{-n}\binom nk^2p^k(1-p)^{n-k}$.
+Indeed the two predecessor masses after the flip sum to
+$w_{nk}(1+s_n^2/n^2)$, proving the induction. Thus
+$\sum_k w_{nk}=g_n$ and $\sum_k (2k-n)w_{nk}=n\delta g_{n-1}$
+by writing $s_n/n=(k/n)^2-(1-k/n)^2$.
+Averaging $(1/2+\sqrt{p(1-p)}\cos t)^n$ over uniform $t$ on $[0,2\pi]$
+gives $g_n$ by expanding $2^{-n}|\sqrt{1-p}+\sqrt p\,e^{it}|^{2n}$.
+Hence for $0\le z\le1$, by summing and integrating with $\tan(t/2)$,
+\[
+ G(z)=\sum_{n\ge0}g_nz^n=(1-z+d^2z^2)^{-1/2},\qquad \E T=1/d.
+\]
+Differentiation gives $(n+1)g_{n+1}=(n+1/2)g_n-nd^2g_{n-1}$, $g_1=1/2$.
+
+\lead{Moments} Stopping mass at $(n,k)$ equals $w_{nk}s_n^2/n^2$.
+Multiplying by the score gives $\E U_N=\delta c/2=\E V_N$, the latter
+by summing mean increments. Squaring the stopped sum gives
+\[
+ 16\E V_N^2=c+4\delta\sum_{n=1}^{N-1}n\delta g_{n-1}=3c-4Ng_N
+\]
+by telescoping the recurrence. Also $8\E U_NV_N=\E[T\mathbf1_{T\le N}]
+=c-Ng_N$. Squaring $U_N$ cancels the hazard factor off ties, so
+$4\E U_N^2=\sum_{n=1}^N(g_n-\tau_n)$ with
+$\tau_n=\sum_{2k=n}w_{nk}$.
+
+\lead{Optimal fixed blend} Since $g_n\le(1-d^2)^n$, take $N\to\infty$
+by domination by powers of $T$. For $Z=\alpha U_\infty+(1-\alpha)V_\infty$,
+\[
+ \E Z^2=\frac{3-2\alpha+3\alpha^2}{16d}
+    -\frac{\alpha^2}{4}\left(1+\sum_{n\ge1}\tau_n\right).
+\]
+The coefficient is sharp for each real $\alpha$. Take one gap $d\downarrow0$
+and fair signs. With $b_j=4^{-j}\binom{2j}{j}$, $\tau_{2j}=b_j^2(1-4d^2)^j$,
+so the sum is $O(\log(1/d))$ by $b_j^2\le1/(j+1)$ (induction).
+The unique minimum is $1/6$ at $\alpha=1/3$. Return $1/2+(T/s_T+s_T)/6$
+unclipped. Integrating gives the unbiased result, including separate suprema.
+
+\newpage
+\heading{Spend every flip, retain complete calls}
+Write $m=\lfloor B\rfloor$, $P=m+1$. For $m\ge51$ set
+$N=\lfloor(m+10)/15\rfloor$. For each fresh coin run the walk from p.~2
+up to $C=T\wedge N$. Record $V_N=s_C/4$, even at the cap. Include every
+call completed by flip $m$ and omit any unfinished call. Add $1/2$ to the
+mean and clip to $[0,1]$. A natural stop on the last flip counts.
+
+\lead{The random denominator} Take iid complete cost--score pairs $(C_i,Z_i)$
+with $1\le C_i\le N$, $Z_i=V_{N,i}$ and $K$ the number fitting. A hypothetical next
+complete call is used only to define $K$. Its cost is never charged beyond
+the remaining budget.
+Then $K\ge2$. For the mean $\bar Z_K$ and sample variance $s_K^2$ with divisor $K-1$,
+\[
+ \E\bar Z_K=\E Z_1,\qquad
+ \Var\bar Z_K=\E[s_K^2/K]\le\frac{\E C_1\Var Z_1}{P-2N}. \tag{1}
+\]
+Indeed the average of any integrable kernel on singletons or ordered
+distinct pairs among the first $K$ has its original expectation. In the
+telescoping sum from one or two terms to $K$, each increment multiplied
+by $\mathbf1_{\{K\ge k\}}$ at step $k$ averages to zero by symmetry of
+that event in the first $k$ calls. Indeed $\{K\ge k\}$ means precisely
+$\sum_{i\le k} C_i\le m$, so after multiplication by its indicator the
+expectations of all ordered tuples of a given size agree. Apply this to $Z_i$ and $Z_iZ_j$,
+using that $\bar Z_K^2$ minus the pair average is $s_K^2/K$. Each included
+$i$ has $\sum_{j\le K,j\ne i}C_j\ge P-2N$ since the next cost would overflow.
+Replacing $\bar Z_K$ by $\E Z_1$ can only increase the sum of squared
+deviations. Thus $(P-2N)s_K^2/K$ is bounded by the ordered-pair average of
+$(Z_i-\E Z_1)^2 C_j$, proving (1).
+
+\lead{A scalar test for all mixtures} At gap $d$ put $A=dc$, $H=dNg_N$,
+$F=1-A$, $L=37/80$, $V=5/12$. The absolute conditional bias is $F/2$
+and the conditional second moment is $v=(3c-4Ng_N)/16$. With $\beta=3/10$,
+\[
+ \sqrt{\E c\,\E v}\le \E[(\beta c+v/\beta)/2]=\E[Lc-VNg_N].
+\]
+Here outer expectations mix gaps. By (1), clipping and the triangle
+inequality for the Euclidean norm, RMS is bounded by
+\[
+ \left\|\E\left(\frac F2,\frac{Lc-VNg_N}{\sqrt{P-2N}}\right)\right\|_2
+ \le \E\left\|\left(\frac F2,\frac{Lc-VNg_N}{\sqrt{P-2N}}\right)\right\|_2 .
+\]
+It suffices to bound the norm at each gap by $0.507\min(1,1/(d\sqrt P))$.
+Since $P>B$, this is sufficient for the stated modulus. Set $k=P/N$,
+$u=d\sqrt N$, $y=u^2$. The two squared ratios to bound by $0.507^2$ are
+\[
+ D=\frac{F^2}4+\frac{(Lc-VNg_N)^2}{N(k-2)},\quad
+ R=kyD=\frac{kyF^2}4+\frac{k}{k-2}(LA-VH)^2. \tag{2}
+\]
+Each is convex in $k>2$, so only interval endpoints need checking.
+
+\newpage
+\heading{An exact certificate for the cap schedule}
+\lead{Small budgets} For $1\le m\le50$ take $m$ independent coins and
+one flip $X=\pm1$ per coin. Average $bX$ for $b=\sqrt m/13$, add $1/2$
+and clip. The squared norm at each gap is bounded by
+$(1/2-2bd)^2+b^2/m\le1/4+1/169<0.507^2$.
+For $B>4$ also multiply by $Bd^2$. The positive maximum of
+$d(1/2-2bd)$ is at most $1/(32b)$ by completing the square. A negative
+endpoint has magnitude at most this much since $b\le3/5$ and
+$b(b-1/2)\le1/16$. The resulting bound is
+\[
+ (m+1)\left(\frac{169}{1024m}+\frac1{676}\right)<0.507^2
+ \qquad(4\le m\le50).
+\]
+
+\lead{Polynomial checks} To prove $p\ge0$ on $[a,b]$,
+\texttt{upper.py} checks nonnegative coefficients of
+$(1+x)^r p((a+bx)/(1+x))$, $r\ge\deg p$, bisecting the interval if
+needed. This covers $x\ge0$ and the endpoint by continuity. For a
+rectangle, transform in one variable at a common degree and check every
+coefficient in the other variable. Arithmetic is rational throughout.
+
+\lead{Caps 4 through 47} Expanding $G$ on p.~2 and $G/(1-z)$ gives
+\[
+ g_N=\sum_{j\le N/2} a_j d^{2j},\quad
+ c=\sum_{j\le N/2}\frac{2(N-2j)}{2j+1} a_j d^{2j},\quad
+ a_j=(-1)^jb_{N-j}\binom{N-j}j .
+\]
+Use $k=\max(52,15N-9)/N$ and $(15N+5)/N$ from the rounding rule.
+The script checks both differences $0.507^2-D$ and $0.507^2-R$ as
+polynomials on $0\le d\le1/2$ at both endpoints for every such $N$.
+
+\lead{All larger caps} Take $M=48$, $N\ge M$, and the two wider endpoints
+$k=15-9/M,15+5/M$. Write $h=\sqrt N b_N$, $\ell=0.562$, $r=0.565$.
+Then $\ell<h<r$ since $N b_N^2$ increases and $(N+1/3)b_N^2$ decreases
+by the consecutive ratio, with the bounds checked at $M$.
+
+For $y\ge4$, $F=d\sum_{n\ge N}g_n\le e^{-y}$ by the cosine representation
+on p.~2, since its base is at most $1-d^2$. Set $J_k=kL^2/(k-2)<0.507^2$.
+As $0\le VH\le LA$, we have $R\le kyF^2/4+J_k(1-F)^2\le J_k$.
+Indeed $kyF\le4k/50<4J_k(2-1/50)\le4J_k(2-F)$ since $e^4>50$.
+Here $ky>1$ so $D\le R$.
+
+\newpage
+\heading{One polynomial comparison for every depth}
+It remains to treat $0\le u\le2$ for $N\ge48$. Put $t=1/N$. The
+normalized cost $c/(2Nb_N)$ is an alternating polynomial in $y$ with
+constant term one. By p.~4 its absolute term ratio from $j$ to $j+1$ is
+\[
+ \frac{y}{j+1}\frac{2j+1}{2j+3}
+ \frac{(1-(2j+1)t)(1-(2j+2)t)}{1-(j+1/2)t}.
+\]
+Up to termination the last factor lies in $[0,1]$. Hence truncation
+after degree 17 is a lower bound when $y\le4$. Call the truncation
+$C_{17}(t,y)$. On $[0,1/48]\times[0,4]$ the bivariate check verifies
+\[
+ \prod_{j=0}^{16}(1-(j+1/2)t)
+ \big[C_{17}(t,y)-C_{17}(0,y)\big]\ge0 .
+\]
+The product is positive. In particular
+\[
+ A\ge a(u)=2\ell u\sum_{j=0}^{17}\frac{(-u^2)^j}{(2j+1)j!}.
+\]
+The script checks $0\le a\le1$. For $g_N/b_N$ the ratio is
+$y(1-2jt)(1-(2j+1)t)/[(j+1)(1-(j+1/2)t)]$.
+On $0\le u\le23/20$, truncate after degree three in $y$.
+The quadratic coefficient is at least
+$(1-1/M)(1-2/M)(1-3/M)/2>0.43$. The first and third have magnitude
+at most $1$ and $1/6$. Thus $H\ge h_0(u)$, where
+\[
+ h_0=\ell u(1-y+0.43y^2-y^3/6)\quad (u\le23/20),
+ \qquad h_0=0\quad (u>23/20).
+\]
+
+\lead{Resolved ratio} The script checks $0\le Vh_0\le La$.
+Replace $H$ by $h_0$ in (2), which only increases $R$. By convexity
+in $A\in[a,1]$ use the endpoints. At $1$ the result is at most $J_k$.
+At $a$ the script verifies $ky(1-a)^2/4+k(La-Vh_0)^2/(k-2)\le0.507^2$
+on both pieces.
+
+\lead{Unresolved ratio} For $ky\ge1$, $D\le R$. Otherwise $u<0.3$.
+We have $c\le2Nb_N$ by the cosine expansion (only even powers of the
+cosine contribute), and $g_N/b_N\ge1-y$ by the series. The script checks
+\[
+ (1-a)^2/4+[2rL-\ell V(1-y)]^2/(k-2)\le0.507^2
+ \qquad(0\le u\le0.3).
+\]
+This completes Theorem 1.
+
+\newpage
+\heading{Why five flips cannot attain one half}
+Take a two-point law with rare gap $d$ of mass $\epsilon$ and common tiny
+gap $d_0$. Use a prior on just two sign functions, all plus or all minus,
+with equal probability. Then the target is either one or zero. Fix the
+private seed and pad any early stop to $m$ flips. A lower bound for all
+such deterministic rules also holds after randomization.
+
+\lead{Exact recursion} Relative to a fair tape, a coin with $n$ flips and
+$j$ heads has likelihood under the plus hypothesis
+\[
+ f(n,j)=(1-\epsilon)(1+2d_0)^j(1-2d_0)^{n-j}
+            +\epsilon(1+2d)^j(1-2d)^{n-j}.
+\]
+Under minus, replace $j$ by $n-j$. Use $0^0=1$. At a leaf let $a,b$
+be the respective products over coins. Adaptation adds no factors since
+each choice is determined by the past. The optimal estimate is $a/(a+b)$
+and the minimum prior-weighted loss density is $ab/[2(a+b)]$.
+
+The state is the multiset of pairs $(n,j)$. At each step select any
+existing pair or a new $(0,0)$ and minimize the average of the two successor
+values with that pair replaced by $(n+1,j)$ or $(n+1,j+1)$. The average
+uses fair probabilities because the leaf values include the likelihoods.
+All continuations are available from each instance of a state, so backward
+induction covers arbitrary history-dependent rules. The value at the
+empty state is a lower bound on $R_h^2$.
+
+\panel{\lead{Finite witness} Set $B=(2449489/10^6)^2\in(5,6)$, $d=1/2$,
+$d_0=10^{-8}$ and $\epsilon=3/250$. Then $\omega=1-\epsilon+2\epsilon/\sqrt B$.
+With rational arithmetic, \texttt{lower.py} verifies that the value at
+five flips exceeds $(0.500513\,\omega)^2$. The square root of the value
+divided by $\omega$ is approximately $0.500513992$.}
+
+\lead{A 2.9\% separation} At $B=3.99$ use $d=1/2$, $d_0=10^{-8}$,
+$\epsilon=3/25$. The recursion gives $R_h>0.48767$. Use one coin until
+the first change of outcome or $n=11$ flips. Return the observed bit if unanimous,
+else $1/2$. By the coupling on p.~8, mean work is at most
+$(1-\epsilon)(3+n^2d_0)+\epsilon n<B$. With
+$\eta=(1-\epsilon)(2^{1-n}+nd_0)$ the bias and variance argument there
+gives $4R_e^2\le(1-\epsilon+\eta)^2+\epsilon+\eta$, so $R_e<0.47350$.
+Both comparisons are checked exactly. To remove rounding, take $B=4$,
+$\epsilon=2/25$ and $n=15$ with the same gaps. The same calculation gives
+$R_h>1.017 R_e$ at this integer budget.
+
+\lead{All $1\le B<6$} Keep $d=1/2$ and let $\epsilon\downarrow0$ with
+$d_0=\epsilon^2$. Both leaf densities equal $1+O(\epsilon)$ uniformly
+as $m\le5$. Since
+\[
+ \frac{ab}{2(a+b)}=\frac{a+b}{8}-\frac{(a-b)^2}{8(a+b)},
+\]
+integrating gives $R_h^2\ge1/4-O(\epsilon^2)$. For fixed $B>4$ the
+modulus $\omega=1-\epsilon(1-2/\sqrt B)$ falls linearly. This proves
+$R_h>\omega/2$ for small enough $\epsilon$. Page 8 treats expected work for both ranges.
+
+\newpage
+\heading{An obstruction at every large budget}
+For every real $B\ge6$ use the same normalized rare gap
+\[
+ x=9/8,\quad d=x/\sqrt B,\quad s=2d,\quad
+ \epsilon=1/20000,\quad \rho=10^{-12},\quad d_0=\rho/B.
+\]
+Then $\omega=1-\epsilon/9$. First replace the common coin by a fair coin.
+Under either global sign $\sigma$, let $L_i$ be the likelihood on coin $i$
+for gap $d$ and sign $\sigma$ against fair. It starts at one and multiplies
+by $1+\sigma sX$ on flip $X=\pm1$ of that coin. On the reference fair
+tape write $Y=\sum_i(L_i-1)^2$, summing over touched coins.
+
+\lead{The cost of adaptive search} For the next selected coin $i$,
+\[
+ \E_0[\Delta Y\mid\text{past}]
+ =s^2L_i^2\le s^2\big((6/5)Y+6\big).
+\]
+The bound holds for fresh coins too. Iterating over $m\le B$ steps,
+\[
+ \E_0Y\le5\big(\exp((6/5)4x^2)-1\big)<2250,\qquad
+ \E_0\sum_i(L_i-1)=0 .
+\]
+The latter sum has conditionally mean-zero increments. The likelihood of
+the mixture under $\sigma$ is $a_\sigma=\prod_i(1+\epsilon(L_i-1))$.
+Taylor's bound $-\log(1+t)\le-t+t^2/[2(1-\epsilon)^2]$ for $t\ge-\epsilon$
+yields
+\[
+ \E_0[-\log a_\sigma]\le
+ K=\frac{2250\,\epsilon^2}{2(1-\epsilon)^2}.
+\]
+This direction of the likelihood comparison lets the fair tape control
+both adaptive experiments at once.
+
+\lead{From likelihood to risk} With $a=a_+,b=a_-$, Jensen's inequality
+for $\log$ and $\E_0(a+b)=2$ imply
+\[
+ \log \E_0\frac{2ab}{a+b}
+ \ge \E_0\log a+\E_0\log b-\log \E_0[(a+b)/2]\ge-2K.
+\]
+By p.~6 the Bayes loss is at least $(1-2K)/4$. Couple the true common
+coins to fair coins using the same uniforms until the first discrepancy.
+Its probability is at most $md_0\le\rho$ even with revisits. Clipped
+squared loss is bounded by one, so
+\[
+ R_h^2\ge(1-2K)/4-\rho>(0.500001\,\omega)^2.
+\]
+This bound holds when the algorithm knows both gaps and their weights.
+The exact inequalities are checked in \texttt{lower.py}.
+
+\newpage
+\heading{What an expected budget buys}
+Consider the law on p.~7. Pick one coin and an independent uniform
+direction $\sigma=\pm1$. Multiply $L$ from one by $1+\sigma sX$
+at each flip. Stop when $L\le2/5$ or $L\ge M=10^7$. At the upper
+boundary return $1/2+\sigma/2$. Otherwise return $1/2$.
+
+\lead{Work} Under fair flips the mean log increment is $-\kappa$, where
+$\kappa=-\log(1-s^2)/2\ge2x^2/B$. The opposite rare sign gives at least
+this downward drift in magnitude. For a common coin the magnitude is
+at least $0.999\kappa$ since $s<0.92$ and the perturbation is at most
+$d_0\log((1+s)/(1-s))<4d_0$. Up to and including exit, $-\log L$ is
+bounded above by $\log(5/2)-\log(1-s)\le\log 5+2\kappa$.
+Summing drift to exit truncated at any finite time and taking limits gives
+\[
+ \E T/B\le\big(1.61/(2x^2)+2/6\big)/0.999<0.98.
+\]
+For the aligned rare sign, the log drift
+$[(1+s)\log(1+s)+(1-s)\log(1-s)]/2$ is at least $s^2/2$ by
+differentiation. The same argument with $\log L\le\log(2M)<17$
+gives $\E T<7B$. Total mean work is below $(0.98+7\epsilon)B<B$.
+
+\lead{Error} Under fair or opposite rare flips, $L$ is a nonnegative
+supermartingale, so upper exit has probability at most $1/M$.
+The common coin adds at most $d_0\E_0 T\le\rho$ by coupling.
+Under alignment, $1/L$ is a martingale and lower exit has probability
+at most $2/5$. These exit bounds follow by stopping at finite horizons
+then taking limits. Thus a rare coin pays its true sign with probability
+$r\in[0.3,0.5]$ including the direction draw, equal for either sign.
+All other nonzero centered payments together have probability at most
+$\eta=1/M+\rho$. For arbitrary $q$, absolute bias is at most
+$(1-\epsilon r+\eta)/2$ by separating the two sign means, and variance
+is at most $(\epsilon r+\eta)/4$. Hence
+\[
+ 4R_e^2\le1-0.3\epsilon+3\eta+(\epsilon/2+\eta)^2<\omega^2 .
+\]
+
+\lead{For $1\le B<6$} Use the unanimity rule on p.~6 with
+$n=1+\lceil2\log_2(1/\epsilon)\rceil$ and $d_0=\epsilon^2$.
+Fair mean work is at most $1+\sum_{j\ge1}2^{1-j}=3$.
+A common coin adds at most $n^2d_0$ in work by coupling all $n$ bits.
+Run with probability $r=\min(1,B/4)$, else return $1/2$. Mean work is
+at most $r(3+n^2d_0+\epsilon n)<B$ eventually. A rare coin pays its
+true sign with probability $r$ and $\eta\le2^{1-n}+nd_0=o(\epsilon)$.
+Thus $4R_e^2\le1-r\epsilon+o(\epsilon)<4R_h^2$ by p.~6. When $B>4$
+this also beats $\omega^2$ since $r=1>2(1-2/\sqrt B)$.
+\end{document}

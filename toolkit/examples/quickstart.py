@@ -1,4 +1,4 @@
-"""Plan a budget, then run three estimators on simulated items.
+"""Plan a budget, then run four estimators on simulated items.
 
 Here each item is a question with a hidden chance that a model answers it
 correctly. In real use, `new_question` would pick a question at random and
@@ -14,8 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from threshold_toolkit import (GuessedRates, estimate_fraction, majority_plan_for_target,
-                               majority_vote_estimate, walk_estimate)
+from threshold_toolkit import (GuessedRates, balance_estimate, estimate_fraction,
+                               majority_plan_for_target, majority_vote_estimate, walk_estimate)
 
 world = random.Random(7)
 hidden_rates = [world.betavariate(2, 1.5) for _ in range(500)]
@@ -37,7 +37,9 @@ print(f"      typical error at most {plan.worst_case_error:.3f} if the guess is 
 simple = majority_vote_estimate(new_question, plan.items, plan.flips_per_item)
 proven = estimate_fraction(new_question, plan.flips, seed=1)
 walk = walk_estimate(new_question, plan.flips, seed=2)
+balance = balance_estimate(new_question, plan.flips, seed=3)
 print(f"True share answered correctly more often than not: {truth:.3f}")
 print(f"Simple plan estimate:  {simple:.3f}  ({plan.flips:,} attempts)")
 print(f"Hard-budget walk:       {walk.estimate:.3f}  ({walk.flips:,} attempts)")
+print(f"Balance walk:           {balance.estimate:.3f}  ({balance.flips:,} attempts)")
 print(f"Proven method estimate: {proven.estimate:.3f}  ({proven.flips:,} attempts this run)")

@@ -1,8 +1,9 @@
 """Estimate the share of items whose success rate is above 50/50, and plan the budget.
 
 - `plan_budget` and `plan_target` say how accurate a budget can be for a guess
-  at the items' success rates. Use `plan_budget(...).walk_bound`
-  or `walk_budget` for the hard-budget walk.
+  at the items' success rates. Use `plan_budget(...).balance_bound`
+  or `balance_budget` for the balance walk.
+- `balance_estimate` and `unbiased_balance` give the sharper walk bounds.
 - `walk_estimate` spends a hard budget, one flip at a time. `unbiased_walk`
   gives an unclipped score for one item with unbounded cost.
 - `majority_vote_estimate` runs the simple plan on real items.
@@ -14,7 +15,7 @@
 """
 
 from .estimator import Estimate, estimate_fraction, majority_vote_estimate, two_success_average
-from .walk import WalkEstimate, unbiased_walk, walk_estimate
+from .walk import WalkEstimate, balance_estimate, unbiased_balance, unbiased_walk, walk_estimate
 from .rare_events import (EntropyBand, FiniteGapLaw, RareEventEvaluation,
                           RareEventProfile, RateBudget)
 
@@ -23,7 +24,8 @@ from .rare_events import (EntropyBand, FiniteGapLaw, RareEventEvaluation,
 _PLANNER_NAMES = {
     "BudgetPlan", "EvenlySpread", "GuessedRates", "MajorityPlan", "Population",
     "Simulation", "TargetPlan", "floor_budget", "majority_plan_for_budget",
-    "majority_plan_for_target", "plan_budget", "plan_target", "rms_upper_bound", "simulate", "walk_budget",
+    "majority_plan_for_target", "plan_budget", "plan_target", "rms_upper_bound", "simulate",
+    "balance_budget", "walk_budget",
 }
 
 
@@ -38,8 +40,9 @@ def __getattr__(name):
 __all__ = [
     "BudgetPlan", "EntropyBand", "Estimate", "EvenlySpread", "FiniteGapLaw", "GuessedRates",
     "MajorityPlan", "Population", "RareEventEvaluation", "RareEventProfile", "RateBudget",
-    "WalkEstimate", "unbiased_walk", "walk_estimate",
+    "WalkEstimate", "balance_estimate", "unbiased_balance", "unbiased_walk", "walk_estimate",
     "Simulation", "TargetPlan", "estimate_fraction", "floor_budget",
     "majority_plan_for_budget", "majority_plan_for_target", "majority_vote_estimate",
-    "plan_budget", "plan_target", "rms_upper_bound", "simulate", "walk_budget", "two_success_average",
+    "plan_budget", "plan_target", "rms_upper_bound", "simulate",
+    "balance_budget", "walk_budget", "two_success_average",
 ]
