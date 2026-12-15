@@ -56,6 +56,28 @@ jobs:
             git show "$HEAD:tools/check_trust_anchors.py" > "$guard"
           fi
           python3 -I "$guard" --base "$BASE" --head "$HEAD" --summary "$GITHUB_STEP_SUMMARY"
+  pr-comparison:
+    # This still runs where policy blocks pull_request_target. The PR can
+    # edit this workflow, so this is advisory. Keep the independent guard.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Fetch both parents of GitHub's PR merge and their history.
+          fetch-depth: 0
+          sparse-checkout: .github
+          persist-credentials: false
+      - name: Compare the PR with its base using the base checker
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          guard="$RUNNER_TEMP/check_trust_anchors.py"
+          git show "$BASE:tools/check_trust_anchors.py" > "$guard"
+          python3 -I "$guard" --base "$BASE" --head "$HEAD" --summary "$GITHUB_STEP_SUMMARY"
   self-test:
     # The regression tests of the copy in the change. Advisory for the verdict:
     # the guard job above is the one that judges.

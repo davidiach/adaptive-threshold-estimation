@@ -69,7 +69,7 @@ and [unknown-law](#full-arbitrary-law-all-budget-controller) audits.
 | Finite-law relative approximation | `python tools/verify_finite_selection_approximation.py`; `python -m unittest discover -s tools -p 'test_finite_selection_approximation.py' -v`; for the two component targets, `python tools/verify_selection_approximation.py` | Checks the 79-file specification/dependency lock, 12 exact statements and 93 transitive reports; writes fresh `.runtime/finite-selection/` evidence. The [scope](FINITE_SELECTION_APPROXIMATION.md) separates mathematical endpoints and extension counts from bit complexity and numerical/Python execution. |
 | Another Lean result | [Theorem-to-audit map](../lean/README.md#main-theorem-entry-points), [baseline and tier sequence](#lean-kernel-checks) | Run the affected result's exact-target/axiom audit, including affected downstream results when shared dependencies change. Check locks first. |
 | Verification logic or registration | Relevant audit plus its matching `test_*.py` module; `python -m unittest discover -s tools -p 'test_*.py' -v` for all guard tests | Tests exercise validation guards; they do not replace the mathematical kernel audits. Use a disposable checkout for audits that overwrite published files. |
-| A check's pins, restated statements, locks, code or CI lines | `python tools/check_trust_anchors.py --base origin/main --head HEAD`; `python -m unittest discover -s tools -p 'test_check_trust_anchors.py' -v` | Lists each changed or removed trust anchor and the key to record in the [checker-change log](process/CHECKER_CHANGES.md); new checks pass, a grown allowlist does not. CI runs the base branch's copy of the guard on every pull request and push to `main`. Reads git objects only. |
+| A check's pins, restated statements, locks, code or CI lines | `python tools/check_trust_anchors.py --base origin/main --head HEAD`; `python -m unittest discover -s tools -p 'test_check_trust_anchors.py' -v` | Lists each changed or removed trust anchor and the key to record in the [checker-change log](process/CHECKER_CHANGES.md); new checks pass, a grown allowlist does not. See [trust-anchor checks](#trust-anchor-checks) for the distinction between the PR comparison and the independent guard. |
 | Numerical checks and recorded benchmarks | [Integrity and numerical sequence](#integrity-numerics-and-unit-tests), [benchmark protocol](../benchmark/README.md) | Some commands write `results/`. Replaying stored samples is distinct from rerunning held-out experiments. |
 
 CI runs on pull requests and on pushes to `main`. In
@@ -84,12 +84,37 @@ every module whose source, imports or toolchain changed. Pushes to `main` and
 manual runs build every module from scratch. A from-scratch `lean-kernel` run
 took more than 90 minutes on 21 November 2026 (about 41 with the cache), so
 its limit is 150 minutes, the same as `lean-all-modules`.
-Three further workflows cover the [toolkit](../.github/workflows/toolkit.yml),
-the [v6 PDF](../.github/workflows/manuscript.yml) and
-[experiment persistence](../.github/workflows/experiment-persistence.yml).
+Other workflows cover the [toolkit](../.github/workflows/toolkit.yml),
+[v6 PDF](../.github/workflows/manuscript.yml),
+[experiment persistence](../.github/workflows/experiment-persistence.yml)
+and [documentation links](../.github/workflows/docs.yml).
 For complete integration coverage and ordering, follow those files. Run only the relevant checks
 for a focused local change; report exactly what ran. The detailed sections below
 retain the scope and limitations of each audit.
+
+### Trust-anchor checks
+
+The [trust-anchor workflow](../.github/workflows/trust-anchors.yml) runs
+three different checks. Read the job name alongside its outcome.
+
+| Job | What it checks |
+|---|---|
+| `pr-comparison` | On ordinary pull requests, extracts the checker from the base commit and compares the PR head to its merge base. This check is advisory because a PR can edit the workflow itself. |
+| `guard` | On pushes to `main`, uses the previous tip's checker. Where policy allows `pull_request_target`, the PR guard runs with both the workflow and checker from the base repository. A startup failure for this event means the independent guard did not run. |
+| `self-test` | Runs the regression tests against the proposed checker on pull requests and the merged checker on pushes to `main`. |
+
+For a local comparison, fetch the base branch and point `HEAD` at the
+commit under review. This Bash command reads the checker from `origin/main`
+and inspects the proposed changes as Git objects.
+
+```bash
+git fetch origin main
+(
+  set -eo pipefail
+  git show origin/main:tools/check_trust_anchors.py |
+    python3 -I - --base origin/main --head HEAD
+)
+```
 
 ## Setup
 

@@ -47,9 +47,10 @@ revert instruction. The frozen-source and held-out-data constraints remain in fo
   anchors are pinned digests, restated statements, lock entries, checker code
   and CI check lines. Run
   `python tools/check_trust_anchors.py --base origin/main --head HEAD`; it lists
-  each changed anchor and the key to record with your reason. CI judges a pull
-  request with the base branch's copy of this guard, so editing the guard does
-  not change the verdict on your own change.
+  each changed anchor and the key to record with your reason. To verify a
+  change with the base branch's checker, follow the
+  [trust-anchor checks](docs/VERIFY.md#trust-anchor-checks). The PR
+  comparison is advisory because a PR can edit its own workflow.
 - Preserve imported `inputs/`, sealed `research/` packages, published records in
   `results/`, `paper/rare-event/v2/`, `paper/rare-event/audit/`, and the
   hash-listed files of `paper/finite-gap-rare-events/` byte for byte.

@@ -99,3 +99,15 @@ removed line.
   - `code tools/run_real_guarded.py advance@3ae3483c1f66`
   - `code tools/verify_project_axioms.py kernel_checker@65f36646fd5b`
   - `code tools/verify_project_axioms.py main@0f96f3df65b9`
+
+## 2026-12-15 — Compare trust anchors on ordinary pull requests
+
+- Why: the repository's Actions policy blocks the separate
+  `pull_request_target` run before any job starts. Add an advisory
+  `pr-comparison` job to the read-only `pull_request` run. The new
+  condition applies only to this additional job. It compares both commits
+  with the base commit's checker, even if the change edits that checker.
+  A pull request can edit its workflow, so the independent guard and the
+  push check remain in place with their existing triggers and permissions.
+- Changes:
+  - `ci .github/workflows/trust-anchors.yml if: github.event_name == 'pull_request'@6328d811c831`
