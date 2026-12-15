@@ -1,0 +1,75 @@
+{
+  "modules": [
+    "ThresholdHC.Batches.Affinity",
+    "ThresholdHC.Batches.Allocation",
+    "ThresholdHC.Batches.BatchedRisk",
+    "ThresholdHC.Batches.Collision",
+    "ThresholdHC.Batches.Crossing",
+    "ThresholdHC.Batches.Posterior",
+    "ThresholdHC.Batches.Scale"
+  ],
+  "report": {
+    "modules": 7,
+    "constants": 148,
+    "theorems": 118,
+    "used": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "instances": [
+    [
+      "ThresholdHC.Batches.Bucket._sizeOf_inst",
+      "global",
+      "1000",
+      "data"
+    ]
+  ],
+  "definitions": {
+    "ThresholdHC.Batches.Bucket": "3065722504818863647:17039062227047269568",
+    "ThresholdHC.Batches.Bucket._sizeOf_1": "6847393054187693537:15969740847294207374",
+    "ThresholdHC.Batches.Bucket._sizeOf_inst": "14876539723495562036:13842327222958927010",
+    "ThresholdHC.Batches.Bucket.casesOn": "1755972632163169201:14540057319818032300",
+    "ThresholdHC.Batches.Bucket.ctorIdx": "16106828857731895344:12444049711524222306",
+    "ThresholdHC.Batches.Bucket.g": "17440748526679240826:12947415112487730486",
+    "ThresholdHC.Batches.Bucket.mass": "3670216032232227350:7266052822660081956",
+    "ThresholdHC.Batches.Bucket.mk._flat_ctor": "17039062227047269568:3324883086702554513",
+    "ThresholdHC.Batches.Bucket.mk.noConfusion": "5995336862907655406:11095413006521973734",
+    "ThresholdHC.Batches.Bucket.newWeight": "13778012223739221717:15651236018489192617",
+    "ThresholdHC.Batches.Bucket.noConfusion": "16544174952157138334:14031736981856578523",
+    "ThresholdHC.Batches.Bucket.noConfusionType": "3160732235247511498:3248171791361538956",
+    "ThresholdHC.Batches.Bucket.output": "9740234861083281732:2210186551261579050",
+    "ThresholdHC.Batches.Bucket.prob": "17440748526679240826:15805965763374544971",
+    "ThresholdHC.Batches.Bucket.recOn": "1755972632163169201:244966157864594348",
+    "ThresholdHC.Batches.Bucket.s": "9713724439598311178:16727119235965933632",
+    "ThresholdHC.Batches.Bucket.total": "1838254974244188364:4486783891014129514",
+    "ThresholdHC.Batches.Bucket.variance": "1838254974244188364:17575154299840388423",
+    "ThresholdHC.Batches.Bucket.w": "17440748526679240826:5046041851708327731",
+    "ThresholdHC.Batches.Scale.e": "315134888161699255:446054590102827173",
+    "ThresholdHC.Batches.Scale.n": "15983038414137778117:5489786953648305353",
+    "ThresholdHC.Batches.Scale.t": "15983038414137778117:5518589459937118715",
+    "ThresholdHC.Batches.Scale.v": "15983038414137778117:11969260961454020006",
+    "ThresholdHC.Batches.Scale.δ": "15687204093786460919:2760793161587287227",
+    "ThresholdHC.Batches.bucketCount": "15505396443480261680:4506165722106058610",
+    "ThresholdHC.Batches.evidence": "15593977917737429264:4014689060851875422",
+    "ThresholdHC.Batches.lightExposure": "1821055741859617165:5551277508882816871",
+    "ThresholdHC.Batches.like": "3885662865369981937:4791454827548854320"
+  },
+  "sha256": {
+    "research/2026-12-15-batches/lean/ThresholdHC/Batches/Affinity.lean": "3aac6f75e4a3b0368f5dadda4ea543c48d3c6a402adf4a9b8d98c99ab265fdf8",
+    "research/2026-12-15-batches/lean/ThresholdHC/Batches/Allocation.lean": "59ee4b33885fb34e26798db437694b592c3ac0ac486455db02e225e75d6cc942",
+    "research/2026-12-15-batches/lean/ThresholdHC/Batches/BatchedRisk.lean": "520a8b5b20c1bc310d2254f2837791f0f2f448a7f54a1513d325b1757e4e4035",
+    "research/2026-12-15-batches/lean/ThresholdHC/Batches/Collision.lean": "67ba48b85b97712c73ca711aa4ef1d8be6ab4beebf9e94718ce269418619a984",
+    "research/2026-12-15-batches/lean/ThresholdHC/Batches/Crossing.lean": "bc57571c754561b735189956d85d618ef879c11ab1eb2453f933c21fe89116dd",
+    "research/2026-12-15-batches/lean/ThresholdHC/Batches/Posterior.lean": "e218a3ad3cc1a7b7eeaa11c84025e4490f6ae299969d9522351f406cf9bb5c93",
+    "research/2026-12-15-batches/lean/ThresholdHC/Batches/Scale.lean": "a3800c1258362f8743226807c991ae2aa2b512d6b298b16ba3d33d715b8cbfe1",
+    "research/2026-12-15-batches/lean/Statements.lean": "318b835cc7ee0addf98c64e3fd49009f498a20d5b196074189f4e701df41b5b1",
+    "research/2026-12-15-batches/lean/verify_lean.py": "8b837542272f3743e19a8a9b20c421307d5178420614fc0cb6e46d0c52a4ab5d",
+    "lean/lean-toolchain": "d581a24b57a4ae9e0b2132ca8ac7cc3ac336a9fc2751fe6b29414e2d434d54c4",
+    "lean/lake-manifest.json": "a7058b14db1034b58735d82f1cf9a82a938855e93decc1960ca7d21e786fdfe2",
+    "lean/lakefile.toml": "273cfe4674e97219b22f7de1428bdadfb45379c7fa582882c59624ab7fbc3189",
+    "tools/verify_project_axioms.py": "6b736fc96bad4a3bd82c2e6afa5551aa987f438de1a2cebb4daee6fe7f900b3d",
+    "tools/verify_blind_upper_components.py": "5fb27cc33abb6ec24f44e77ab95bd5508c17cbeb059f9a26d845f9c7f8dc3d1a"
+  }
+}

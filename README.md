@@ -18,6 +18,14 @@ cover both limits in the observed-prefix model. The
 [finite-budget comparisons](research/2026-12-15-efficiency/README.md#finite-budgets)
 include cases where the new walk does worse. The toolkit is unchanged.
 
+**15 December 2026 · [How many rounds of feedback are needed?](research/2026-12-15-batches/README.md)**
+
+If all flips must be allocated in advance, the optimal worst-case RMS
+divided by the modulus grows as $B^{1/6}$. Two allocation rounds reduce
+this to $B^{1/14}$ and three to $B^{1/30}$. The draft gives matching
+rates for every number of rounds, a Python estimator and Lean proofs
+of the main algebraic steps. The full rate argument is written.
+
 **15 December 2026 · [How often must a good estimator sample one coin?](research/2026-12-15-revisits/README.md)**
 
 With 256 flips, matching the five-flip benchmark requires allowing

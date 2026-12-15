@@ -197,6 +197,19 @@ transfers the expected-budget lower bound to the historical infinite-tape
 model. The reverse inequality is a written proof. There has been no
 independent specialist review.
 
+**Allocation rounds (research draft, 15 December 2026).**
+With $R$ rounds of allocations and at most $\lfloor B\rfloor$ flips on
+each path, the optimal worst-case RMS coefficient is of order
+$B^{1/(2(2^{R+1}-1))}$. The constants are absolute. This holds both
+for a common rule and when the gap law is given. A round fixes all
+its label counts before revealing its outcomes. The
+[written proofs](../research/2026-12-15-batches/README.md) include a
+lower bound with hidden types and a multilevel estimator with a
+shared budget. [Lean](../research/2026-12-15-batches/lean/README.md)
+checks the finite risk calculation conditional on exposure inequalities,
+posterior comparisons, scale identities, allocation and bucket variance
+lemmas. The complete statistical arguments remain outside Lean.
+
 **How often a coin must be sampled (15 December 2026).**
 For $m=\lfloor B\rfloor$ and $B\ge39$, a hard-budget rule that
 spends at most $\lfloor m/7\rfloor$ flips per coin has worst RMS
