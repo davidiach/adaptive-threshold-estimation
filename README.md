@@ -16,6 +16,11 @@ of $0.500513$ suffices. That puts the upper guarantee **within 1.3% of
 optimal**. For every budget there is a population where occasional longer
 runs strictly improve minimax error at the same expected cost.
 
+**15 December update.** A [renewal argument](research/2026-12-15-universal/README.md)
+lowers the universal upper bound to **0.5055**. Below 27 flips, all windows
+other than five admit 0.50051. The new proofs use exact rational checks
+and include a reference estimator. They are outside the Lean audit.
+
 The [first walk](research/2026-12-12-walk/README.md) gave $1/\sqrt3$.
 The new note also improves the uncapped unbiased variance–work bound from
 $I^2/4$ to $I^2/6$ for finite $I=\mathbb E[1/D]$. Both notes have written

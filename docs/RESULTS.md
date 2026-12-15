@@ -188,6 +188,15 @@ respectively. This leaves the optimal universal expected-work coefficient
 for known laws in $[1/2,0.507]$. [Rational certificates, code and benchmarks](../research/2026-12-12-balance/README.md)
 accompany the proof. Neither walk note has a Lean audit.
 
+**Renewal ages and finite windows (research draft, 15 December 2026).**
+The [new argument](../research/2026-12-15-universal/README.md) lowers
+the common hard-budget upper coefficient to $0.5055$. The same bound
+holds with a supplied gap law and under an expected budget. It uses
+a different payment for walks that survive the cap. A separate family of
+finite rules attains $0.50051$ on $1\le B<27$ outside $[5,6)$.
+The written proofs have exact arithmetic certificates. These results
+and the reference implementation are outside the Lean audit.
+
 **A hard-budget walk (paper proof, 12 December 2026).** Under the same
 positive-gap and iid assumptions, the [walk note](../research/2026-12-12-walk/walk.pdf)
 gives one rule for all $\mu,q$, with exactly $\lfloor B\rfloor$ flips and
