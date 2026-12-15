@@ -1,0 +1,37 @@
+{
+  "definitions": {
+    "ThresholdHC.Quintic.projected": "6033019075057616213:9104872477076239323",
+    "ThresholdHC.Quintic.scaledCost": "4179594114320068645:12785766224164621557",
+    "ThresholdHC.Quintic.scaledMoment": "4179594114320068645:16838958302821200144"
+  },
+  "instances": [],
+  "modules": [
+    "ThresholdHC.Quintic.Endpoint",
+    "ThresholdHC.Quintic.Projection",
+    "ThresholdHC.Quintic.Risk",
+    "ThresholdHC.Quintic.Variance"
+  ],
+  "report": {
+    "constants": 32,
+    "modules": 4,
+    "theorems": 29,
+    "used": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "sha256": {
+    "lean/lake-manifest.json": "a7058b14db1034b58735d82f1cf9a82a938855e93decc1960ca7d21e786fdfe2",
+    "lean/lakefile.toml": "273cfe4674e97219b22f7de1428bdadfb45379c7fa582882c59624ab7fbc3189",
+    "lean/lean-toolchain": "d581a24b57a4ae9e0b2132ca8ac7cc3ac336a9fc2751fe6b29414e2d434d54c4",
+    "research/2026-12-15-quintic/lean/Statements.lean": "a3e04e56182dcb5d73fb513dbdd95b08bf7bc3bebcb1dd1ccaaeddd72905958d",
+    "research/2026-12-15-quintic/lean/ThresholdHC/Quintic/Endpoint.lean": "37f0f4bc620d092937eb72153221c9cabe5816702ae49174eb63c946e4ad4e1c",
+    "research/2026-12-15-quintic/lean/ThresholdHC/Quintic/Projection.lean": "81a64a076e6465017446789d1e219f845e7b4d3cd1e40180978eab35f50c23f7",
+    "research/2026-12-15-quintic/lean/ThresholdHC/Quintic/Risk.lean": "9b3eb1dfc2a8e893a41a690876d4c0ba66e8a48fc8508162bec6a91ee0710f01",
+    "research/2026-12-15-quintic/lean/ThresholdHC/Quintic/Variance.lean": "5ccb9a3f7cdf149c686da953490d5e2f3991d0d022de1fd42290b9540003789e",
+    "research/2026-12-15-quintic/lean/verify_lean.py": "b2c84e63322482148f267dc261eae4032f0a5a8c92dc4adb7c51ea7e443bdc4c",
+    "tools/verify_blind_upper_components.py": "5fb27cc33abb6ec24f44e77ab95bd5508c17cbeb059f9a26d845f9c7f8dc3d1a",
+    "tools/verify_project_axioms.py": "6b736fc96bad4a3bd82c2e6afa5551aa987f438de1a2cebb4daee6fe7f900b3d"
+  }
+}
