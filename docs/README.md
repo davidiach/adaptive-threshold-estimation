@@ -46,7 +46,7 @@ context for each result and distinguish the original proof from later audits.
 
 | Page | Subject |
 |---|---|
-| [Minimax law](theory/minimax.md#minimax-law-and-unbiasedness) | The sharp lower constant $1/6$ and the constants for large budgets. They have no separate note. Appendix AA of the paper proves $1/6$ and $\sqrt{59/2100}$; the bracket for $B\ge25$ is written up only in the [research package](../research/2026-11-17-rms-constants/README.md#the-coefficient-for-budgets-of-at-least-25) |
+| [Minimax law](theory/minimax.md#minimax-law-and-unbiasedness) | [Appendix AA](../paper/v6/appendix-sharp-rms.tex) proves the sharp lower constant $1/6$ and the bound $\sqrt{59/2100}$ for $B\ge25$. Theorem AA.7 states the [tighter bracket](theory/minimax.md#budgets-of-at-least-25) and outlines its proof. The full argument and replay records are in the [research package](../research/2026-11-17-rms-constants/README.md#the-coefficient-for-budgets-of-at-least-25) |
 | [BLIND_UPPER.md](BLIND_UPPER.md) | The distribution-blind minimax upper bound |
 | [SMOOTH_DENSITY.md](SMOOTH_DENSITY.md) | The smooth-density theorem |
 | [OBSERVED_STATES.md](OBSERVED_STATES.md) | Observed-state lower bounds for finitely many cells |
