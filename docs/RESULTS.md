@@ -243,6 +243,18 @@ report moments. The reduction from full randomized transcripts to that
 representation is written. The lower bound is specific to this sampling
 policy. The reference implementation is tested separately.
 
+**Adaptive exit probabilities (research draft, 15 December 2026).**
+A [revised rule](../research/2026-12-15-adaptive/README.md) attains
+$0.5051$ uniformly over hard budgets and populations. For $39\le B<44$
+the pilot rules give $0.50051$, so the five-flip window remains worst
+through 43 flips with or without the gap law. For $44\le B<2048$
+the tabulated rules give $0.505$. The large-budget improvement uses
+a tilted stopping probability and cubic scores. The complete upper
+bound has a written proof with exact arithmetic. The
+[Lean audit](../research/2026-12-15-adaptive/lean/README.md)
+covers the tilted single-coin law, stationary mean age bound $0.363N$
+for any mixture and a renewal comparison with explicit hypotheses.
+
 **A hard-budget walk (paper proof, 12 December 2026).** Under the same
 positive-gap and iid assumptions, the [walk note](../research/2026-12-12-walk/walk.pdf)
 gives one rule for all $\mu,q$, with exactly $\lfloor B\rfloor$ flips and
