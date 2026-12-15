@@ -7,6 +7,16 @@ estimate the fraction of coins that favour heads? This repository answers the
 question up to constant factors. It holds a research paper, proofs checked in
 Lean 4 with Mathlib, and a Python toolkit.
 
+**15 December 2026 · [Exact constants for adaptive threshold estimation](research/2026-12-15-efficiency/efficiency.pdf)**
+
+When the fraction of coins within distance $d$ of fair is asymptotic to
+$c d$ with $c>0$, the new heat walk needs about **43% fewer flips** than
+the balance walk at equal asymptotic worst-case RMS. The draft derives
+the matching lower bound and a separate exact formula when the inverse
+gap has finite mean. These are written proofs awaiting review. The
+[finite-budget comparisons](research/2026-12-15-efficiency/README.md#finite-budgets)
+include cases where the new walk does worse. The toolkit is unchanged.
+
 **12 December 2026 · [The cost of a hard flip budget](research/2026-12-12-balance/balance.pdf)**
 
 One estimator spends exactly $\lfloor B\rfloor$ flips and achieves RMS
