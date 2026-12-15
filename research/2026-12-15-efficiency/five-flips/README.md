@@ -7,7 +7,9 @@ The difference is how much they pay for each possible outcome.
 
 This is a written proof with a [rational certificate](verify.py). Run
 `python verify.py` from this folder. It uses only the standard library.
-No Lean verification or independent specialist review is claimed.
+A [separate Lean proof](../../2026-12-15-sharp-lean/README.md#what-the-five-flip-roots-determine)
+verifies the two window values and the attaining policies.
+Independent specialist review remains open.
 
 ## Statement
 

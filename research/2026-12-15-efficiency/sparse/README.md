@@ -1,6 +1,9 @@
 # The price of a hard cap when informative coins are rare
 
-**Research note, 15 December 2026.** Written proof. No Lean audit or independent specialist review.
+**Research note, 15 December 2026.** The
+[Lean proof guide](../../2026-12-15-sharp-lean/README.md#separate-notes-in-the-efficiency-package)
+lists the verified regimes and the model assumptions for both budgets.
+Independent specialist review remains open.
 
 What happens when almost every coin is nearly fair, but a small fraction
 are deterministic? Under a fixed cap, the best possible reduction in

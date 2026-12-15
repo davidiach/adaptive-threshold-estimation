@@ -5,11 +5,12 @@
 **15 December 2026. Research draft.** A subsequent
 [Lean verification](../2026-12-15-sharp-lean/README.md) covers both main
 theorems in the observed-prefix model, including one-coin attainment,
-the free-inspection comparison and the asymptotic saving. See the
-[scope of the companion proofs](../2026-12-15-sharp-lean/README.md#separate-notes-in-the-efficiency-package)
-for claims that still rely on written arguments or rational computation.
-The manuscripts and companion notes describe their original verification
-status. There has been no independent specialist review.
+the free-inspection comparison and the asymptotic saving. Lean also verifies
+the uncapped heat product bound for every law with finite $I$ and the
+exact five-flip optimizer formulas. The
+[companion proof guide](../2026-12-15-sharp-lean/README.md#separate-notes-in-the-efficiency-package)
+specifies the hypotheses and the scope of each conclusion.
+The manuscript describes its original verification status. There has been no independent specialist review.
 
 How much information can a flip reveal about the fraction of coins that
 favour heads? Each coin has a hidden distance $D$ from fair, with law

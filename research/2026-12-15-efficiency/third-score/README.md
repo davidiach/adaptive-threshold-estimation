@@ -1,7 +1,9 @@
 # A third score for the stopped walk
 
-15 December 2026 · Written proof with a rational algebra check. This result has
-no Lean audit or independent specialist review.
+15 December 2026 · Written proof with a rational algebra check. A
+[separate Lean proof](../../2026-12-15-sharp-lean/README.md#separate-notes-in-the-efficiency-package)
+verifies the score, product bound and sharpness for this rule.
+Independent specialist review remains open.
 
 An extra zero-mean term on the same stopped coin reduces the uniform
 variance–work coefficient from $1/6$ in the [balance note](../../2026-12-12-balance/README.md)

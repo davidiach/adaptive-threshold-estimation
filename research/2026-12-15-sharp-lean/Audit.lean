@@ -1,3 +1,6 @@
+import ThresholdHC.SharpConstants.BridgePrefixes
+import ThresholdHC.SharpConstants.HeatUniversal
+import ThresholdHC.SharpConstants.FiveExact
 import ThresholdHC.SharpConstants.SparseTransition
 import ThresholdHC.SharpConstants.SparseClosure
 import ThresholdHC.SharpConstants.SparseExpected
@@ -476,3 +479,73 @@ example :
     Tendsto (fun m : ℕ => Sparse.hardGain m ((1/2:ℝ)^m) / ((1/2:ℝ)^m)) atTop (𝓝 (Sparse.J 1)) ∧
       0.425012030511 < Sparse.J 1 ∧ Sparse.J 1 < 0.425012030512 :=
   Sparse.critical_dyadic
+
+example (n : ℕ) (hn : 400 ≤ n) : heatSharpExit n :=
+  heatSharp_exit_from_400 n hn
+
+example {x : ℝ} (h₀ : 0 < x) (hx : x ≤ 1) :
+    x*(heatSecond x + (72/625)*heatWork x) ≤ 12/25 :=
+  heatSharp_pointwise h₀ hx
+
+example (μ : Measure Gap) [IsProbabilityMeasure μ] (hi : Integrable (fun d : Gap => d.val⁻¹) μ) :
+    (∫ d : Gap, heatWork (2*d.val) ∂μ) * (∫ d : Gap, heatSecond (2*d.val) ∂μ) ≤
+      (∫ d : Gap, d.val⁻¹ ∂μ)^2 / 8 :=
+  heat_product_universal μ hi
+
+section FiveFlipOptima
+open ThresholdHC.SharpConstants.Five
+open ThresholdHC.SharpConstants.Five.Fixed
+
+example :
+    (∃ t : ℝ, KnownRoot t ∧ K^2 = P t (bestPay t)/(1-slope*t)^2) ∧
+    (∃ t b : ℝ, CommonRoot t b ∧ U^2 = P 0 (mixturePay t b)) :=
+  exact_window
+
+example :
+    (∀ B ∈ Set.Ico (5:ℝ) 6, ∀ (μ : Measure Gap) [IsProbabilityMeasure μ],
+       (deterministic (optimalKnownPay (mass μ slope))).covers μ B (K^2)) ∧
+    ∃ t b : ℝ, CommonRoot t b ∧ ∀ B ∈ Set.Ico (5:ℝ) 6, ∀ (μ : Measure Gap) [IsProbabilityMeasure μ],
+       (deterministic (mixturePay t b)).covers μ B (U^2) :=
+  exact_policies
+
+example (v z : Pay) : (plan v).1 = (plan z).1 := same_tree v z
+
+example {t y : ℝ} (h : KnownRoot t) (hy : y ∈ Set.Icc (0:ℝ) (1/32))
+    (he : localSlope y = 0) : y = t :=
+  h.unique hy he
+
+example {t y : ℝ} (h : KnownRoot t) (hy : y ∈ Set.Icc (0:ℝ) 1)
+    (he : P y (optimalKnownPay y) = K^2*(1-slope*y)^2) : y = t :=
+  h.unique_max hy he
+
+example {t b r c : ℝ} (h : CommonRoot t b) (g : CommonRoot r c) : t = r ∧ b = c :=
+  h.unique g
+
+end FiveFlipOptima
+
+section ObservedTapes
+local instance : MeasurableSpace (Option Bool) := ⊤
+open ThresholdHC.SharpConstants.Bridge
+
+example {n : ℕ} (μ : Measure Gap) [IsProbabilityMeasure μ]
+    {f : Gap → ℝ} (hf : Measurable f) (p : Bridge.Policy) (w : Fin n → Bool) :
+    (∫ g, hiddenLikelihood f p w g ∂Measure.infinitePi (fun _ : ℕ => μ)) =
+      pathLikelihood μ f p w :=
+  integral_hiddenLikelihood μ hf p w
+
+variable {R Ω : Type} [MeasurableSpace R] [MeasurableSpace Ω]
+    {μ : Measure Gap} [IsProbabilityMeasure μ] {P : Measure R} [IsProbabilityMeasure P]
+    {ν : (Gap → ℝ) → Measure Ω} {p : R → Bridge.Policy} {seed : Ω → R} {tape : Ω → Bridge.Tape}
+
+example (h : Bridge.Realizes μ P ν p seed tape) (out : R × Bridge.Tape → ℝ)
+    (ho : Measurable out) (hfin : ∀ f, Bridge.Valid f → ∀ᵐ z ∂ν f, Bridge.total (tape z) ≠ ∞) :
+    HasAdaptivePrefixes μ ν (fun z => Bridge.duration (tape z)) (fun z => out (seed z,tape z)) :=
+  h.hasAdaptivePrefixes out ho hfin
+
+example (h : Bridge.Realizes μ P ν p seed tape) (out : R × Bridge.Tape → ℝ)
+    (ho : Measurable out) {B : ℝ}
+    (hw : ∀ f, Bridge.Valid f → (∫⁻ z, Bridge.total (tape z) ∂ν f) ≤ ENNReal.ofReal B) :
+    ENNReal.ofReal (prefixMinimax μ B) ≤ Bridge.worstRMS μ ν (fun z => out (seed z,tape z)) :=
+  h.prefixMinimax_le out ho hw
+
+end ObservedTapes

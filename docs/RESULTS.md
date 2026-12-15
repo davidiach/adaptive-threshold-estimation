@@ -179,9 +179,11 @@ unknown gaps and rare deterministic coins.
 A [separate Lean audit](../research/2026-12-15-sharp-lean/README.md)
 checks both minimax limits in the observed-prefix model, one-coin
 attainment, the inspection comparison, both clipped central limit
-theorems and the asymptotic saving. Its coverage of the separate
-notes varies. In particular, the general $I^2/8$ certificate still
-uses written arguments and rational computation. There has been no
+theorems and the asymptotic saving. The audit also covers the uncapped
+$I^2/8$ bound for every law with finite $I$ and the exact five-flip
+optimizer formulas. A [supplementary proof](../research/2026-12-15-sharp-lean/Tier6.md)
+transfers the expected-budget lower bound to the historical infinite-tape
+model. The reverse inequality is a written proof. There has been no
 independent specialist review.
 
 **Balance scores and the cost of a hard cap (written proof, 12 December 2026).**

@@ -1,6 +1,10 @@
 # An unbiased estimate from the positive part of a heat flow
 
-**15 December 2026 · Written proof with rational computation · No Lean audit**
+**15 December 2026 · Written proof with rational computation**
+
+A [separate Lean proof](../../2026-12-15-sharp-lean/README.md#how-the-heat-certificate-works)
+verifies the uncapped product bound, including the finite arithmetic and
+the infinite tail. The implementation and this prose are outside that audit.
 
 One coin has heads probability $p=1/2+SD$, where $D>0$ has law $\mu$ on
 $(0,1/2]$ and $S$ is a sign with arbitrary conditional law $q$ given $D$.
