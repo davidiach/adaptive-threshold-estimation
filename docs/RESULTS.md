@@ -56,7 +56,18 @@ says what has been checked, and how.
 
 ## Manuscripts
 
-The mathematics is in the [consolidated v6 manuscript](../paper/v6/README.md), which
+The separate [paper on sharp asymptotic constants](../paper/sharp-constants/README.md)
+studies the limit at a fixed gap distribution as the budget grows. When
+$I=\mathbb E[1/D]<\infty$, Theorem 2 identifies the limit of budget times
+minimax squared error with the minimum unbiased variance–work product.
+When $I=\infty$ and $F(td)/F(d)\to t$ as $d\downarrow0$ for every $t>0$
+with $F(d)=\Pr(D\le d)>0$, Theorem 1 gives the limiting ratio of minimax
+RMS to $\omega_\mu(B^{-1/2})$ as $\alpha/4=0.32673243\ldots$.
+Both results allow arbitrary sign laws and apply to expected and hard
+budgets. They have written proofs and finite arithmetic checks. They are
+outside the v6 Lean audit and the status table below.
+
+The [consolidated v6 manuscript](../paper/v6/README.md)
 combines the [v5 manuscript](../paper/v5/README.md) with the
 [general-law rare-event manuscript](../paper/rare-event/README.md) and the
 [finite-gap rare-event manuscript](../paper/finite-gap-rare-events/README.md).

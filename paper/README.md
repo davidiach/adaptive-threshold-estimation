@@ -1,13 +1,14 @@
 # Manuscripts
 
-**The current paper is [version 6](v6/README.md).** It is the only manuscript
-that is still edited. Everything else in this folder is an earlier manuscript
-that version 6 includes, kept unchanged, or a source file shared by the
-generators.
+**The consolidated paper is [version 6](v6/README.md).** The separate
+[paper on sharp asymptotic constants](sharp-constants/README.md) develops
+two fixed-law limits with self-contained written proofs. Each manuscript
+has its own verification scope. Earlier sources remain preserved.
 
 | Path | What it is | State |
 |---|---|---|
 | [v6/](v6/README.md) | Consolidated version 6: the whole theory in one paper, with its published PDF builds and build records | Current |
+| [sharp-constants/](sharp-constants/README.md) | Sharp asymptotic constants for adaptive threshold estimation, with the heat walk and an exact two-gap example | Standalone research draft |
 | [v5/](v5/README.md) | Consolidated version 5, the combined draft before version 6 | Preserved; an input of version 6 |
 | [rare-event/](rare-event/README.md) | The general-law rare-event manuscript, revised v2, with its audit | Preserved; an input of version 6 |
 | [finite-gap-rare-events/](finite-gap-rare-events/README.md) | The finite-gap rare-event manuscript and its revision 2 | Preserved; its files are hash-listed; revision 2 is an input of version 6 |
