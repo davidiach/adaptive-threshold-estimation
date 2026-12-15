@@ -13,7 +13,8 @@ When the fraction of coins within distance $d$ of fair is asymptotic to
 $c d$ with $c>0$, the new heat walk needs about **43% fewer flips** than
 the balance walk at equal asymptotic worst-case RMS. The draft derives
 the matching lower bound and a separate exact formula when the inverse
-gap has finite mean. These are written proofs awaiting review. The
+gap has finite mean. [Lean proofs and verification scope](research/2026-12-15-sharp-lean/README.md)
+cover both limits in the observed-prefix model. The
 [finite-budget comparisons](research/2026-12-15-efficiency/README.md#finite-budgets)
 include cases where the new walk does worse. The toolkit is unchanged.
 

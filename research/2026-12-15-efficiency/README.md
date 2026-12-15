@@ -2,9 +2,14 @@
 
 [Paper](efficiency.pdf) · [LaTeX source](efficiency.tex) · [Research estimator](heat/estimate.py) · [Arithmetic checks](verify.py)
 
-**15 December 2026. Research draft.** Written proofs with finite arithmetic
-checks and separate numerical comparisons. There is no Lean audit or
-independent specialist review of these results.
+**15 December 2026. Research draft.** A subsequent
+[Lean verification](../2026-12-15-sharp-lean/README.md) covers both main
+theorems in the observed-prefix model, including one-coin attainment,
+the free-inspection comparison and the asymptotic saving. See the
+[scope of the companion proofs](../2026-12-15-sharp-lean/README.md#separate-notes-in-the-efficiency-package)
+for claims that still rely on written arguments or rational computation.
+The manuscripts and companion notes describe their original verification
+status. There has been no independent specialist review.
 
 How much information can a flip reveal about the fraction of coins that
 favour heads? Each coin has a hidden distance $D$ from fair, with law

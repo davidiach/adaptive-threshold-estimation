@@ -175,8 +175,14 @@ achieves that limit without knowing the law. The balance walk below
 has limiting coefficient $\sqrt3/4$ on the same class. The
 [package](../research/2026-12-15-efficiency/README.md) includes numerical
 examples where raw RMS rises and separate notes on five flips,
-unknown gaps and rare deterministic coins. Written proofs and numerical
-checks only, with no Lean audit or independent specialist review.
+unknown gaps and rare deterministic coins.
+A [separate Lean audit](../research/2026-12-15-sharp-lean/README.md)
+checks both minimax limits in the observed-prefix model, one-coin
+attainment, the inspection comparison, both clipped central limit
+theorems and the asymptotic saving. Its coverage of the separate
+notes varies. In particular, the general $I^2/8$ certificate still
+uses written arguments and rational computation. There has been no
+independent specialist review.
 
 **Balance scores and the cost of a hard cap (written proof, 12 December 2026).**
 The [second walk note](../research/2026-12-12-balance/balance.pdf) gives
