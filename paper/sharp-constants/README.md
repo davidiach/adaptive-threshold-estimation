@@ -4,8 +4,9 @@
 
 **Research draft, 15 December 2026.** David Iach, project lead, Arkantum Labs.
 AI agents developed and reviewed the arguments under the project lead's direction.
-The paper has no independent specialist review or Lean verification. It is
-separate from the [consolidated v6 manuscript](../v6/README.md).
+A subsequent [Lean audit](../../research/2026-12-15-sharp-lean/CORE.md)
+verifies both main results in an observed-prefix formulation. Independent
+specialist review remains open. This paper is separate from the [consolidated v6 manuscript](../v6/README.md).
 
 ## The question
 
@@ -66,5 +67,7 @@ packages are needed. The script uses rational arithmetic to bracket the root,
 the relative observation count and the two-gap example. It checks the walk
 recursions, transported tie contributions and capped balance moments through
 depth 128 by comparing polynomial coefficients for every heads probability.
-These finite checks leave compactness, uniform asymptotics, the martingale
-arguments and the minimax conclusions to the written proofs.
+The [formal statements](../../research/2026-12-15-sharp-lean/Core.lean)
+include the limiting risks and one-coin attainment. To rebuild the Lean
+proofs and replay them through the kernel, follow the
+[verification instructions](../../research/2026-12-15-sharp-lean/CORE.md#reproduce-the-audit).
