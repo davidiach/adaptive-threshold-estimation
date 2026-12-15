@@ -28,10 +28,15 @@ def _flips(x: float) -> str:
     return f"{x:,.0f}"
 
 
+def _count(number: str, noun: str) -> str:
+    # The noun agrees with the number as it is printed: "1 flip", "2 flips", "0.5 points".
+    return f"{number} {noun}" if number == "1" else f"{number} {noun}s"
+
+
 def _error(x: float) -> str:
     # Round to two significant figures without switching to exponent notation at 100.
     points = float(f"{100 * x:.2g}")
-    return f"{x:.3g} (about {points:g} percentage points)"
+    return f"{x:.3g} (about {_count(f'{points:g}', 'percentage point')})"
 
 
 def _times(x: float) -> str:
@@ -47,9 +52,9 @@ def _usage(sim: Simulation) -> str:
 
 
 def _simple_plan(plan: MajorityPlan, total: bool = False) -> str:
-    flips = f" ({_flips(plan.flips)} flips)" if total else ""
-    return (f"{plan.items:,} items x {plan.flips_per_item:,} flips each{flips}, "
-            "then a majority vote per item")
+    flips = f" ({_count(_flips(plan.flips), 'flip')})" if total else ""
+    return (f"{_count(f'{plan.items:,}', 'item')} x {_count(f'{plan.flips_per_item:,}', 'flip')} "
+            f"each{flips}, then a majority vote per item")
 
 
 def _confidence(x: float) -> str:
@@ -67,7 +72,7 @@ def _budget_report(population: Population, budget: float, runs: int, seed: int,
     simple, sim = plan.majority, plan.simulation
     lines = [f"At an average budget of {_flips(budget)} flips:", "",
              f"  Hard to call: {100 * plan.share_unresolved:.3g}% of items are within "
-             f"{100 * plan.resolution:.3g} points of 50/50."]
+             f"{_count(f'{100 * plan.resolution:.3g}', 'point')} of 50/50."]
     lines += [
         "",
         f"  Simple plan: {_simple_plan(simple)}",

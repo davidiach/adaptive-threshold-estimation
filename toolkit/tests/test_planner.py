@@ -14,7 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from threshold_toolkit.__main__ import main, read_rates
+from threshold_toolkit.__main__ import _error, main, read_rates
 from threshold_toolkit.planner import (EvenlySpread, GuessedRates, Population, _calls, _confirmable_runs,
                                        _kl_upper_root, _majority_plan, _odd_flip_counts,
                                        _simulate_run, binomial_tail, difficulty, floor_budget,
@@ -619,6 +619,32 @@ class CommandLineTests(unittest.TestCase):
                 self.assertEqual(code, 0)
                 self.assertIn(line, text)
                 self.assertNotIn("e+", text)
+
+    def test_a_count_of_one_takes_a_singular_noun(self):
+        # The report said "1 guessed items", "within 1 points of 50/50",
+        # "1 items x 1 flips each (1 flips)" and "about 1 percentage points".
+        code, text = self.run_cli("--rates", "0.9", "--budget", "10000", "--runs", "20")
+        self.assertEqual(code, 0)
+        self.assertIn("Your guess: 1 guessed item, 100% of them above 50/50.", text)
+        self.assertIn("% of items are within 1 point of 50/50.", text)
+        code, text = self.run_cli("--rates", "0.99,0.01", "--target-error", "0.99", "--runs", "2")
+        self.assertEqual(code, 0)
+        self.assertIn("Your guess: 2 guessed items, 50% of them above 50/50.", text)
+        self.assertIn("Simple plan: 1 item x 1 flip each (1 flip), then a majority vote per item", text)
+        code, text = self.run_cli("--rates", "0.99", "--target-error", "0.5", "--runs", "20")
+        self.assertEqual(code, 0)
+        self.assertIn("Simple plan: 2 items x 1 flip each (2 flips), then a majority vote per item", text)
+        code, text = self.run_cli("--rates", "0.9,0.6,0.55,0.3", "--budget", "2000", "--runs", "20")
+        self.assertEqual(code, 0)
+        self.assertRegex(text, r"% of items are within 2\.24 points of 50/50\.")
+        self.assertRegex(text, r"Simple plan: \d+ items x \d+ flips each, then a majority vote per item")
+        for error, shown in ((0.0103, "0.0103 (about 1 percentage point)"),
+                             (0.0096, "0.0096 (about 0.96 percentage points)"),
+                             (0.0105, "0.0105 (about 1.1 percentage points)"),
+                             (0.0591, "0.0591 (about 5.9 percentage points)"),
+                             (0.001, "0.001 (about 0.1 percentage points)"),
+                             (1, "1 (about 100 percentage points)")):
+            self.assertEqual(_error(error), shown)
 
     def test_read_rates(self):
         self.assertEqual(read_rates("0.1, 0.2\n# note\n0.3 0.4;0.5"), [0.1, 0.2, 0.3, 0.4, 0.5])
