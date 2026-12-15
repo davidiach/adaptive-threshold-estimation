@@ -40,6 +40,33 @@ policies. In particular, if the decision to abandon the current coin
 can depend on flips *within* its call, the active prefixes need no longer
 have the survival law used below. The proof does not cover that extension.
 
+### From full transcripts to the finite model
+
+The [Lean proof](lean/README.md#which-policies-the-lower-bound-covers)
+quantifies over cap lotteries and terminal report moments, and obtains
+a hard instance with strictly positive gaps. Here is the reduction to
+that representation.
+
+Work under the fair reference law. At a call boundary retain each past
+call's length, head count and cap. The likelihood of the raw history
+in each experiment below is constant on every such row. The reason is
+that the flip likelihood on a coin depends only on its counts. The
+stopping uniforms, cap randomization and any private seed have the
+same underlying laws in all experiments. Conditioning on a row of
+positive reference probability therefore gives the same distribution
+of the next cap in every experiment, even for a controller with
+memory. Truncate each cap to the remaining budget to obtain a finite
+lottery. The original cap, if larger, can stay in the private history.
+Zero-weight rows can use any lottery.
+
+At the last flip include the unfinished coin's counts once. The same
+likelihood argument applies to the conditional first and second
+moments of the clipped output, even if it uses the order of the flips,
+the last stopping draw or earlier private randomization. Thus the
+induced controller and output moments in the finite calculation are
+common to all four experiments. This conditioning argument is the
+written step in passing from the full model to the Lean theorem.
+
 ## Four experiments and a likelihood comparison
 
 Put $r=4/\sqrt m$, $\delta=1/10$, and $w=19/20$. Use both constant signs

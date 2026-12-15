@@ -17,8 +17,12 @@ through a delayed renewal process. Only the expected age of this process
 is needed. A modest score correction for walks surviving the cap handles
 rounding in the cap schedule.
 
-This is a computer-assisted written proof. Its [exact arithmetic certificate](aged.py)
-runs with `python3 aged.py` and Python 3.9 or later, using only the standard library.
+The [Lean verification](lean/README.md) proves the RMS bound for the
+rule below, including the scalar inequalities at every depth. Its
+renewal and tail arguments use finite sums. The written proof has
+a separate [exact arithmetic certificate](aged.py) that runs with
+`python3 aged.py` using only the standard library. The [cubic
+variant](cubic.md) changes the score and cap and has its own certificate.
 
 ## Rule
 

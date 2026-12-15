@@ -9,6 +9,8 @@ from fractions import Fraction as Q
 from math import isqrt
 from random import SystemRandom
 
+import cubic
+import extended
 import middle
 import short
 
@@ -77,8 +79,7 @@ def balance_score(m, flip, randrange):
     return total / completed
 
 
-def estimate(m, flip, *, randrange=None):
-    """Pass floor(B) as m. Return the estimate as a Fraction in [0, 1]."""
+def checked_draw(m, flip):
     if type(m) is not int or m < 1:
         raise ValueError("the number of flips must be a positive integer")
 
@@ -88,6 +89,26 @@ def estimate(m, flip, *, randrange=None):
             raise ValueError("flip must return -1 or +1")
         return value
 
+    return draw
+
+
+def age_estimate(m, flip, *, randrange=None):
+    """The earlier AGE rule, rounding its single-flip weight down as in verify.py."""
+    draw = checked_draw(m, flip)
+    if m < 4:
+        for i in range(m):
+            draw(i)
+        score = Q(0)
+    elif m <= 50:
+        score = single_weight(m) * sum(draw(i) for i in range(m)) / m
+    else:
+        score = balance_score(m, draw, SystemRandom().randrange if randrange is None else randrange)
+    return min(Q(1), max(Q(0), HALF + score))
+
+
+def estimate(m, flip, *, randrange=None):
+    """Pass floor(B) as m. Return the estimate as a Fraction in [0, 1]."""
+    draw = checked_draw(m, flip)
     if m < 4:
         for i in range(m):
             draw(i)
@@ -98,8 +119,9 @@ def estimate(m, flip, *, randrange=None):
         score = small_score(m, draw)
     elif m in middle.RULES:
         score = middle.score(m, draw)
-    elif m <= 50:
-        score = single_weight(m) * sum(draw(i) for i in range(m)) / m
+    elif m in extended.RULES:
+        score = extended.score(m, draw)
     else:
-        score = balance_score(m, draw, SystemRandom().randrange if randrange is None else randrange)
+        stop = SystemRandom().randrange if randrange is None else randrange
+        return cubic.estimate(m, flip, randrange=stop)
     return min(Q(1), max(Q(0), HALF + score))

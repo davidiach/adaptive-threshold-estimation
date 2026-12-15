@@ -8,7 +8,9 @@ import subprocess
 import sys
 
 import aged
+import cubic
 import estimate
+import extended
 import middle
 import short
 
@@ -26,7 +28,7 @@ def weight_checks():
         check((m+1)*(1/(1024*b*b) + b*b/(4*m)) < aged.RHO**2, m)
 
 
-def run_tape(xs, seed):
+def run_tape(xs, seed, rule=estimate.estimate):
     trace = []
     rng = Random(seed)
 
@@ -35,7 +37,7 @@ def run_tape(xs, seed):
         trace.append(label)
         return value
 
-    value = estimate.estimate(len(xs), flip, randrange=rng.randrange)
+    value = rule(len(xs), flip, randrange=rng.randrange)
     check(len(trace) == len(xs) and 0 <= value <= 1, len(xs), value)
     return value, trace
 
@@ -84,12 +86,28 @@ def paths():
             check(step == m and score == Q(2-n%2, 4)*(1 if natural else 1+a), m, natural)
     check(set(short.PAY) == {4, *range(6, 16)})
     check(set(middle.RULES) == set(range(16, 27)))
+    check(set(extended.RULES) == set(range(27, 39)))
+    for m in (27, 32, 38, 39, 50, 51, 2866, 2867):
+        tape = [rng.choice((-1, 1)) for _ in range(m)]
+        if m <= 38:
+            def restart(m, flip, *, randrange):
+                return min(Q(1), max(Q(0), Q(1, 2) + extended.score(m, flip)))
+
+            ref = restart
+        else:
+            ref = cubic.estimate
+        check(run_tape(tape, 3) == run_tape(tape, 3, ref), "dispatch", m)
+    for m in (1, 3, 4, 5, 38, 50, 51, 1143):
+        value, trace = run_tape([1]*m, 4, estimate.age_estimate)
+        if m <= 50:
+            check(trace == list(range(m)), "one flip per coin", m)
+            check(value == min(Q(1), Q(1, 2) + (estimate.single_weight(m) if m >= 4 else 0)), m)
     print("Rational weights, budgets, reflection, five-flip labels and cap scoring passed.", flush=True)
 
 
 if __name__ == "__main__":
     weight_checks()
     paths()
-    for name in ("short.py", "middle.py", "point_mass.py", "uniform_point.py",
-                 "aged.py", "balance_barrier.py"):
+    for name in ("short.py", "middle.py", "extended.py", "point_mass.py", "uniform_point.py",
+                 "aged.py", "cubic.py", "crosscheck.py", "balance_barrier.py"):
         subprocess.run([sys.executable, "-OO", str(Path(__file__).with_name(name))], check=True)
