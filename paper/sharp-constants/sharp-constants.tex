@@ -1,0 +1,1340 @@
+% Standalone manuscript. Compile three times with pdfLaTeX. No external figures or .bib files.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=27mm,top=27mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage{xcolor,tikz,fancyhdr,titlesec}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{162E45}
+\definecolor{teal}{HTML}{006862}
+\definecolor{rust}{HTML}{A74825}
+\definecolor{muted}{HTML}{495D70}
+\definecolor{rulegray}{HTML}{C0CDD3}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Sharp asymptotic constants for adaptive threshold estimation},
+ pdfauthor={David Iach (project lead), Arkantum Labs},
+ pdfsubject={AI-assisted research draft on minimax estimation from hidden coin biases}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Sharp constants for adaptive threshold estimation}
+\fancyhead[R]{\small\sffamily\color{muted}D. Iach}
+\fancyfoot[C]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\sffamily\color{muted}\thepage}}
+\setlength{\parskip}{2pt plus 0.6pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\widowpenalty=9500 \clubpenalty=9500 \displaywidowpenalty=9500
+\titleformat{\section}{\large\sffamily\bfseries\color{ink}}{\thesection}{.75em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{teal}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .6ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{2.0ex plus .5ex}{.7ex}
+\newtheoremstyle{result}{7pt}{6pt}{\normalfont}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\atanh}{\operatorname{arctanh}}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\eqn}[1]{\eqref{#1}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\R}{\mathbb R}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\hc}{\mathcal H}
+\newcommand{\bal}{\mathcal B}
+\newcommand{\dist}{\xrightarrow{\mathrm d}}
+\begin{document}
+\thispagestyle{first}
+\noindent{\small\sffamily\bfseries\color{teal}RESEARCH DRAFT\hfill 15 DECEMBER 2026}\par
+\vspace{7pt}
+{\raggedright\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont
+\noindent Sharp asymptotic constants for\\adaptive threshold estimation\par}
+\vspace{8pt}
+\noindent{\sffamily David Iach \,\textperiodcentered\, Project lead, Arkantum Labs}\par
+\vspace{3pt}
+\noindent{\color{teal}\rule{\linewidth}{.8pt}}\par
+\begingroup\small\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\textbf{Abstract.}
+How many flips are needed to estimate the fraction of a population of
+coins that favour heads? A coin has a hidden distance $D$ from fair.
+The law of $D$ is fixed, while the sign of the bias can depend arbitrarily
+on $D$. We determine the leading minimax root-mean-square error in two
+regimes, allowing arbitrary adaptive revisits. If $\Prob(D\le d)\sim c d$,
+the error is asymptotic to $c\alpha\log B/(8\sqrt B)$ at a budget of $B$ flips,
+where $\alpha=1.3069297\ldots$ is the sharp Davis constant for the simple
+random walk. We prove a more general statement under regular variation.
+The matching estimator uses the positive part of a discrete heat flow to
+stop and a second recursion to score a stopped coin. It needs no knowledge
+of the gap law. If $\E[1/D]<\infty$, the limiting product of budget and
+squared risk equals the minimum variance times expected work of an unbiased
+procedure. A procedure using one coin attains this minimum. Hiding the
+individual gaps raises the constant strictly unless all gaps coincide.
+In both regimes a deterministic cap on total flips has the same first-order
+risk as a uniform bound on their expectation.
+\par\endgroup
+
+\section{Introduction}
+
+Suppose a simulator draws a random instance, and each run on that instance
+returns success or failure. We want the proportion of instances whose
+success probability exceeds one half. One run per instance identifies
+the mean success probability, which can say very little about this proportion.
+Repeated runs distinguish the two sides of the threshold. They also divert
+work from sampling new instances. Which instances should receive more runs,
+and how should a long sequence of inconclusive observations affect the estimate?
+
+For example, write $P$ for the success probability and take
+$|P-1/2|$ uniform on $(0,1/2]$. Even knowing this distribution leaves the
+target completely undetermined. Every instance could be above the threshold.
+Alternatively the sign could alternate across infinitely many shrinking bands
+of distances. Our first theorem shows that the best worst-case error over
+all these possibilities is
+\[
+  (0.32673243\ldots+o(1))\,\frac{\log B}{\sqrt B}.
+\]
+The rule achieving it processes one instance at a time. Even a policy that
+keeps all instances available and decides which to sample after every
+outcome cannot improve the leading constant.
+
+\lead{How the proof works}
+We first bound information per flip for an arbitrary policy and control
+the variance of a random number of completed measurements. For the
+critical regime the information bound predicts a stopping boundary. We
+then construct a walk that stops there and determine its score. For the
+finite-moment regime the same information bound gives a geometric
+description of all attainable conditional means. Two appendices derive
+the comparator and solve an example with two gap sizes.
+
+\vfill
+\noindent{\color{rulegray}\rule{\linewidth}{.4pt}}\par
+\begingroup\footnotesize\color{muted}\noindent
+AI agents developed the proofs and manuscript under the project lead's
+direction. This draft has had AI-assisted review. It has no independent
+specialist review or formal verification. The results concern observation cost.
+\par\endgroup
+
+\clearpage
+\section{Experiment and results}\label{sec:model}
+A fresh coin draws a gap $D\sim\mu$ on $(0,1/2]$ and a sign
+$S\in\{-1,1\}$ with $\Prob(S=1\mid D)=q(D)$. Given $(D,S)$, successive
+flips $X\in\{-1,1\}$ are independent with $\Prob(X=1)=1/2+SD$.
+Different coins are independent. The unknown $q$ ranges over all
+measurable functions into $[0,1]$. The target and two scales are
+\[
+  \theta=\int q\dd\mu,\qquad
+  I=\E_\mu D^{-1},\qquad \omega_B=\E_\mu\min\{1,(D\sqrt B)^{-1}\}.
+\]
+All logarithms are natural. At each step a policy uses an independent
+random seed and the observed history to choose a fresh coin, revisit any
+previous coin, or stop and output a real estimate. It sees neither $D$ nor
+$S$. Choices and outputs are measurable. We require almost sure termination
+for each $q$. There is no cost for computation or for storing a coin.
+
+For a policy $A$ let $T_A$ count its flips and let
+$\RR(A)=\sup_q(\E_q[(\widehat\theta_A-\theta)^2])^{1/2}$.
+For real $B\ge1$ define the minimax risks
+\[
+ R_e(B)=\inf_{A:\,\sup_q\E_qT_A\le B}\RR(A),\qquad
+ R_h(B)=\inf_{A:\,T_A\le\lfloor B\rfloor\ \text{on every path}}\RR(A).
+\]
+The infima allow dependence on $\mu$ and $B$. Throughout the paper $\mu$
+is fixed as $B\to\infty$. The worst-case $q$ can change with $B$.
+
+\subsection{The critical regime}
+Write $F(d)=\mu((0,d])$. Our critical hypothesis is
+\begin{equation}\label{eq:crit}
+ I=\infty,\qquad F(d)>0\ (d>0),\qquad
+ \lim_{d\downarrow0}\frac{F(td)}{F(d)}=t\quad\text{for all }t>0.
+\end{equation}
+It permits atoms. The inverse moment condition is separate. For instance,
+$F(d)\sim d/\log^2(1/d)$ has index one but finite inverse moment.
+Define
+\begin{equation}\label{eq:phi}
+ \phi(y)=e^{-y^2/2}\int_0^y e^{u^2/2}\dd u,\qquad
+ \alpha\phi(\alpha)=1,\quad \alpha>0 .
+\end{equation}
+The root is unique. Indeed $\phi'=1-y\phi$ starts positive and must vanish
+since a positive increasing $\phi$ cannot stay below $1/y$ forever.
+At each positive zero of $\phi'$ we have $\phi''=-1/y<0$.
+
+\begin{theorem}[Critical margins]\label{th:crit}
+Under \eqn{eq:crit} the heat walk $\hc_B$ of Section~\ref{sec:walk} uses
+only $B$, obeys a hard cap and satisfies
+\[
+ \lim_{B\to\infty}\frac{R_e(B)}{\omega_B}
+ =\lim_{B\to\infty}\frac{R_h(B)}{\omega_B}
+ =\lim_{B\to\infty}\frac{\RR(\hc_B)}{\omega_B}
+ =\frac{\alpha}{4}=0.32673243\ldots .
+\]
+If $F(d)\sim c d$, $0<c<\infty$, each risk is asymptotic to
+$c\alpha\log B/(8\sqrt B)$.
+\end{theorem}
+
+For uniform gaps, $\omega_B=(2+\log(B/4))/\sqrt B$ for $B\ge4$.
+Our comparison rule $\bal_B$ is the balance walk of \cite{balance}, defined
+here in Appendix~\ref{app:balance}. In the same regime we obtain
+$\RR(\bal_B)/\omega_B\to\sqrt3/4$. Thus at equal asymptotic error the
+heat walk uses $\alpha^2/3=0.56935\ldots$ times as many flips. This
+comparison is between two actual risks. It gives no uniform crossover
+budget and no guarantee about running time.
+
+\subsection{The finite inverse moment regime}
+Let the subscript $0$ denote the reference law with $q\equiv1/2$, so that signs are
+conditionally fair. A flip can still be biased on a given coin.
+For a bounded measurable real direction $h$ and finite word $w$, let
+$G_h(w)=\E_0[S h(D)\mid w]$, set to zero on null words. Define
+\begin{equation}\label{eq:dual}
+ J(h)=\sup_T\frac{\E_0 G_h(w_T)^2}{\E_0 T},\qquad
+ C_\mu=\sup_{h\ne0}\frac{(\int h\dd\mu)^2}{4J(h)}.
+\end{equation}
+Here $T\ge1$ ranges over deterministic bounded stopping times on one coin,
+$w_T$ is its stopped word and $h\ne0$ means nonzero in $L^\infty(\mu)$.
+The ratio measures information per flip. A seed can randomize the tree,
+but cannot raise the ratio. Also $J(h)>0$, since the empirical mean of
+infinitely many flips reveals $(S,D)$ almost surely and the conditional
+expectations at deterministic depths converge to $S h(D)$ in $L^2$.
+
+For a procedure unbiased for every $q$, let
+$V=\sup_q\Var_q\widehat\theta$ and $W=\sup_q\E_q T$.
+These are separate suprema. The output may be unbounded.
+\begin{theorem}[One-coin efficiency]\label{th:fin}
+If $I<\infty$, then
+\[
+ \lim_{B\to\infty} B R_e(B)^2
+ =\lim_{B\to\infty} B R_h(B)^2
+ =\min_{\text{unbiased},\ V,W<\infty} VW=C_\mu .
+\]
+A rule on one coin attains the minimum even when the competitors can
+interleave arbitrarily many coins. Moreover $C_\mu\ge I^2/16$, with equality
+exactly for a point mass. If individual gaps may be inspected for free
+before sampling, the constant is $I^2/16$ for every such $\mu$.
+\end{theorem}
+The single coin pertains to one unbiased observation. The budgeted
+estimator averages many independent observations. Its optimal one-coin
+rule may depend on $\mu$ and need not admit a finite description. For equal
+masses at $3/10$ and $1/2$, Appendix~\ref{app:example} finds
+$C_\mu=0.67333365\ldots$ versus $4/9$ with free inspection.
+
+\subsection{Relation to earlier work}
+Lee and Valiant \cite{lv} study mixtures of coins separated from the
+threshold and prove matching sample bounds up to constants. Section~7 of their expanded paper also optimizes a bounded-depth stopping rule with given positive
+and negative bias distributions and a reference mixture weight.
+At equal weights and identical gap laws in the two classes, leaf
+probabilities $p_+,p_-$ give
+$\sum (p_+-p_-)^2/[(p_++p_-)/2]=4\E_0G_1^2$.
+Thus their criterion per expected flip in Lemma~22 corresponds to the
+finite-depth version of $4J(1)$. Here the marginal law of the distance is fixed. Both sign-conditional distributions
+can change with an infinite-dimensional parameter. We optimize over all
+directions of this parameter and take no fixed per-coin depth limit.
+The geometry of \eqn{eq:dual} is related to $c$-optimal experimental
+design \cite{sagnol}. Our response set lives in $L^1(\mu)$.
+
+Giles and Haji-Ali \cite{gha} obtained complexity
+$O(\varepsilon^{-2}|\log\varepsilon|^2)$ for adaptive multilevel
+estimation of a nested threshold probability under regularity conditions.
+The Bernoulli experiment studied here has a known rate governed by
+$\omega_B$ \cite{v6}. Theorems~\ref{th:crit} and~\ref{th:fin} identify
+leading constants in two regimes. Our proof gives the required bounds
+directly. The balance walk \cite{balance} motivated our use of
+completed calls. Glynn and Heidelberger \cite[Corollary~1]{gh} proved
+exact unbiasedness of the completed average for bounded durations.
+We give variance control when the durations and scores themselves
+change with the budget.
+
+The number $\alpha$ in \eqn{eq:phi} has a history independent of estimation.
+Shepp \cite[p.~1914]{shepp} tabulated $1.3069$ for the half-moment
+threshold of a Brownian first-passage time. It is the optimal constant in Davis's inequality
+$\E|s_\tau|\le\alpha\E\sqrt\tau$ for a simple symmetric walk
+\cite{davis,hlpr}. Harvey et al.~\cite{hlpr} also obtain $\alpha/2$ for
+anytime regret with two experts. Their boundary function, in our coordinates,
+is $e^{y^2/2}(1-y\phi(y))$. Here the posterior signal in a local
+statistical experiment leads to $\phi$, and a forward recursion turns its
+derivative into survival probabilities. We also need a score
+that is correctly calibrated at every positive gap. Section~\ref{sec:davis}
+connects the resulting stopping rule directly to Davis's inequality.
+
+\section{Two reductions for adaptive budgets}\label{sec:reductions}
+
+The lower bound views each coin through a local perturbation of its sign.
+The upper bound uses independent calls with a random number of completions.
+Neither argument assumes independence between the duration and output of a call.
+
+\subsection{Information per flip}
+
+\begin{lemma}[Transcript bound]\label{lem:info}
+For $h\ne0$, $H_*=\|h\|_\infty$ and $0<uH_*<1$,
+\begin{equation}\label{eq:trees}
+ R_e(B)^2\ \ge\
+ \frac{(\int h\dd\mu)^2/4}{B J(h)/(1-uH_*)^2+\pi^2/u^2}.
+\end{equation}
+In particular $\liminf_{B\to\infty} B R_e(B)^2\ge C_\mu$.
+\end{lemma}
+
+\begin{proof}
+Choose $|h|\le H_*$ pointwise and consider $q_t=(1+t h)/2$ on $[-u,u]$.
+For one coin the likelihood ratio of any word $w$ relative to the reference
+law is $1+tG_h(w)$. The seed cancels from this ratio, including at a stopped
+word. For a bounded one-coin tree the expected negative second derivative
+of the log likelihood is
+\begin{equation}\label{eq:treeinfo}
+ \E_t\frac{G_h(w_T)^2}{(1+tG_h(w_T))^2}
+ =\E_0\frac{G_h(w_T)^2}{1+tG_h(w_T)}
+ \le \frac{J(h)}{(1-uH_*)^2}\E_t T .
+\end{equation}
+One factor compares leaf probabilities and one compares expected durations.
+The bound also holds for a tree that never starts.
+
+First truncate the population policy at $M$ total flips. Label coins in
+order of first use. Conditional on the seed, a terminal history has likelihood
+ratio $\prod_i(1+tG_h(w_i))$, where $w_i$ is the entire word observed on
+label $i$. Decisions are fixed once the seed and history are specified.
+The observed information is $-\partial_t^2\log L=\sum_i G_h(w_i)^2/(1+tG_h(w_i))^2$.
+Its mean is the Fisher information, by differentiating total probability
+twice. There are finitely many paths per seed and uniformly bounded
+likelihood derivatives for fixed $M$.
+
+To bound summand $i$, fix the seed and all independent flip tapes except
+the $i$th. The policy's total number of reads on this tape is a bounded
+stopping time on that tape alone. Indeed one can simulate the policy to
+the next request for $i$ or to termination using just the current prefix
+and the other fixed tapes. Apply \eqn{eq:treeinfo} and then integrate those
+other tapes under $t$. Summing gives information at most $BJ(h)/(1-uH_*)^2$.
+
+Use the prior density $u^{-1}\cos^2(\pi t/(2u))$ on $[-u,u]$, with information
+$\pi^2/u^2$. The prior and observation scores are orthogonal. Integration
+by parts pairs the estimation error with the joint log derivative to give
+$\theta'(t)=\int h\dd\mu/2$. Cauchy--Schwarz gives \eqn{eq:trees} for the
+truncated experiment, the scalar van Trees argument \cite{gl}. Clipping
+first and returning $1/2$ on forced truncation increases squared risk by
+at most $B/(4M)$. Let $M\to\infty$. For the last assertion fix $h,u$, take
+$B\to\infty$, then $u\downarrow0$, and finally take the supremum over $h$.
+\end{proof}
+
+\subsection{A budget shared by independent calls}\label{sec:renewal}
+
+Suppose independent copies of a call give pairs $(C_i,Z_i)$, with integer
+cost $1\le C_i\le N\le\lfloor b/4\rfloor$ and finite second moment of
+the centered-scale score $Z_i$. Here $b=\lfloor B\rfloor$. The joint law
+may depend on $b$. Put $c=\E C$, $m=\E Z$, $v=\Var Z$, $L_k=\sum_{i=1}^kC_i$
+and $K=\max\{k:L_k\le b\}$. Only the first $b$ flips are used. Include a
+call completed on the last flip and discard the unfinished call if any.
+The hypothetical next full cost $C_{K+1}$ need never be observed.
+
+\begin{lemma}[Completed averages]\label{lem:renewal}
+Let $\bar Z_K$ be the average from the $K$ completed calls. For
+$0<\eta<1/4$, put $p_\eta=\Prob(C>\eta b)$. Then
+\begin{align}
+  \E\bar Z_K&=m,\nonumber\\
+ b\Var\bar Z_K
+ &\le \frac{vc}{1-2\eta}
+    +2c\,\E[(Z-m)^2\one_{\{C>\eta b\}}]
+    +2p_\eta v(b+N). \label{eq:renewal}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Write $U_k(f)$ for the average of an integrable function $f$ over all
+ordered distinct pairs among the first $k$ calls. Then
+$\E U_K(f)=\E f((C_1,Z_1),(C_2,Z_2))$. Telescope from $k=2$ to $b$,
+multiplying each increment at $k\ge3$ by $\one_{\{L_k\le b\}}$.
+This event is symmetric in the first $k$ calls. Every ordered pair has
+the same expectation after multiplication, so each increment has mean zero.
+The singleton version proves the mean identity. Applying the pair version
+to $Z_iZ_j$ gives
+\[
+  \Var\bar Z_K=\E[s_K^2/K],\qquad
+  s_K^2=\frac{1}{K-1}\sum_{i\le K}(Z_i-\bar Z_K)^2,
+\]
+because $\bar Z_K^2-U_K(Z_i Z_j)=s_K^2/K$.
+
+Abbreviate $U_k=U_k((Z_i-m)^2 C_j)$, and let $U_k^*$ insert the factor
+$\one_{\{C_i>\eta b\}}$. The sample mean minimizes the sum of squared
+deviations. Also $\sum_{j\le K,\,j\ne i}C_j>b-C_{K+1}-C_i\ge b-2N$.
+This sum exceeds $b(1-2\eta)$ if both omitted costs are small. Applying
+these bounds for each $i$ gives
+\[
+  \frac{b s_K^2}{K}
+  \le \frac{U_K}{1-2\eta}+2U_K^*+2U_K\one_{\{C_{K+1}>\eta b\}}.
+\]
+The cost that overflows can be atypically large. Dropping its overflow
+requirement while retaining its size constraint gives
+\[
+ \E[U_K\one_{\{C_{K+1}>\eta b\}}]
+ \le p_\eta\sum_{k\ge2}\E[U_k\one_{\{L_k\le b\}}]
+ \le p_\eta vc\,\E(K+1)\le p_\eta v(b+N).
+\]
+For the middle bound, remove the two specified costs from the event in
+each pair term. The remaining probabilities sum to
+$\sum_{j\ge0}\Prob(L_j\le b)=\E(K+1)$ with $L_0=0$.
+The last inequality uses Wald's identity at the bounded stopping time
+$K+1$. Taking expectations in the preceding display for $s_K^2$ proves
+\eqn{eq:renewal}.
+\end{proof}
+
+\section{Why the critical constant appears}\label{sec:lower}
+Assume \eqn{eq:crit}. Work in drift magnitude $x=2D$, with distribution
+$\nu$ and $U(r)=\nu((0,r])$. Set
+\[
+ A(r)=\int\min(1/r,1/x)\,\nu(\dd x),\qquad
+ \sqrt B\,\omega_B=2A(2/\sqrt B).
+\]
+We use the elementary consequences
+\begin{equation}\label{eq:slow}
+ A(r)\to\infty,\qquad U(r)/r=o(A(r)),\qquad A(tr)\sim A(r)\quad(t>0).
+\end{equation}
+Each of any fixed number of consecutive dyadic bands above $r$ contributes
+at least $(1/2+o(1))U(r)/r$ by regular variation. Take arbitrarily many
+such bands to get the second assertion. The change under a fixed rescaling
+is $O_t(U(r)/r)$, giving the third. Also, for all sufficiently small $r$,
+\begin{equation}\label{eq:dyad}
+ U(zr)/U(r)\le C z^2\quad(z\ge1),\qquad U(r/2)\le 2^{-1/2} U(r).
+\end{equation}
+Indeed iterate $U(2r)\le4U(r)$ until leaving a fixed neighbourhood of
+zero, then use total mass one. Constants denoted by $C$ may change.
+The first bound implies $\int e^{-a n x^2}\nu(\dd x)=O_a(U(n^{-1/2}))$
+for $a>0$, by summing on dyadic bands. If $F(d)\sim c d$, then
+$A(r)=1+\int_r^1 U(t)t^{-2}\dd t\sim(c/2)\log(1/r)$, giving the
+specialization in Theorem~\ref{th:crit}.
+
+\begin{lemma}[Posterior bound]\label{lem:post}
+For every $\epsilon>0$ there is $\tau>0$ such that, for every
+$0<r<\tau$ and every word of length $n\ge1$,
+\[
+ h(d)=\frac{\one_{\{r\le 2d\le\tau\}}}{2d}
+ \quad\Longrightarrow\quad
+ |G_h(w)|\le (1/\alpha+\epsilon)\sqrt n .
+\]
+\end{lemma}
+
+\begin{proof}
+By reflection take balance $s=\sum_{i=1}^n X_i\ge0$ and $y=s/\sqrt n$.
+The word likelihoods relative to iid fair flips are
+\[
+ L_\pm(n,s,x)=(1\pm x)^{(n+s)/2}(1\mp x)^{(n-s)/2},\qquad 0^0=1 .
+\]
+Thus
+\begin{equation}\label{eq:posterior}
+ \frac{G_h(w)}{\sqrt n}=
+ \frac{\int_{[r,\tau]}(L_+-L_-)/(x\sqrt n)\,\nu(\dd x)}
+      {\int (L_++L_-)\,\nu(\dd x)}.
+\end{equation}
+Dropping the cutoffs increases this nonnegative ratio. We first bound
+the resulting full integral for large $n$. This use of an uncut integral
+does not require $1/x$ to be an integrable direction.
+
+Suppose $n\to\infty$ and $y\to y_0<\infty$. Set $z=x\sqrt n$.
+On compact intervals the measures of $z$ divided by $U(1/\sqrt n)$
+converge weakly to Lebesgue measure by the convergence of their distribution
+functions. The likelihoods converge there to $e^{-z^2/2\pm y_0z}$.
+The difference divided by $z$ also converges uniformly up to zero by
+Taylor expansion. For tails use $\log(1\pm x)\le\pm x-x^2/4$, whence
+$L_\pm\le\exp(-z^2/4+yz)$. Together with \eqn{eq:dyad} this makes both
+tails uniformly negligible. The full ratio tends to
+\begin{equation}\label{eq:gauss}
+ \frac{\int_0^\infty e^{-z^2/2}\sinh(y_0 z)\dd z/z}
+      {\int_0^\infty e^{-z^2/2}\cosh(y_0 z)\dd z}
+ =\phi(y_0)\le 1/\alpha .
+\end{equation}
+Indeed the numerator vanishes at zero and its derivative is the
+denominator, which equals $\sqrt{\pi/2}\,e^{y_0^2/2}$.
+
+If $y\to\infty$, fix $M>1$. The contribution from $z\ge M$ is at
+most $1/M$. For $z\le M$ the integrand relative to posterior mass is
+$\tanh(s\atanh x)/(x\sqrt n)\le y$ by subadditivity of $\tanh$ on
+the nonnegative half-line. The posterior mass there is $O_M(e^{-y})$.
+To see this, compare with $M+1\le z\le M+2$. The prior masses have
+bounded ratio and $L_++L_-=2(1-x^2)^{n/2}\cosh(s\atanh x)$.
+The prefactor stays bounded below on the comparison interval, and
+the arguments of the two hyperbolic cosines differ by at least $y$.
+Let $M\to\infty$. These two subsequence arguments give the bound for all
+sufficiently large depths. At the finitely many remaining words the
+denominator in \eqn{eq:posterior} is positive and the numerator integrand
+is bounded at zero. Choose $\tau$ small enough for all of them.
+\end{proof}
+
+\lead{Lower bound in Theorem~\ref{th:crit}}
+Take $u=K_0/\sqrt B$, $r=K_0^2/\sqrt B$ for fixed $K_0>1$.
+Then $u\|h\|_\infty\le 1/K_0$ and
+$\int h\dd\mu\sim A(2/\sqrt B)$ by \eqn{eq:slow}.
+Lemma~\ref{lem:post} gives $J(h)\le(1/\alpha+\epsilon)^2$.
+In \eqn{eq:trees} let $B\to\infty$, then $K_0\to\infty$ and
+$\epsilon\downarrow0$. This gives $\liminf R_e(B)/\omega_B\ge\alpha/4$.
+The maximizer of the uncut limit in \eqn{eq:gauss} suggests collecting
+late observations when $|s|$ is close to $\alpha\sqrt n$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.945,font=\sffamily\footnotesize]
+\begin{scope}[x=1.64cm,y=3.65cm]
+\node[anchor=west,ink,font=\sffamily\small\bfseries] at (-.19,1.02) {A\quad Posterior signal};
+\draw[rulegray] (0,.8) -- (0,0) -- (4.04,0);
+\draw[rulegray,densely dashed] (0,.765152) -- (1.30693,.765152) -- (1.30693,0);
+\foreach \x in {0,2,3,4} \node[below,muted] at (\x,0) {\x};
+\node[below,rust] at (1.30693,0) {$\alpha$};
+\node[left,muted] at (0,.765152) {$1/\alpha$};
+\draw[teal,line width=1.25pt] plot coordinates {
+(0.0000,0.000000) (0.0625,0.062419) (0.1250,0.124351) (0.1875,0.185318)
+(0.2500,0.244856) (0.3125,0.302523) (0.3750,0.357906) (0.4375,0.410627)
+(0.5000,0.460344) (0.5625,0.506764) (0.6250,0.549638) (0.6875,0.588766)
+(0.7500,0.624000) (0.8125,0.655242) (0.8750,0.682444) (0.9375,0.705607)
+(1.0000,0.724778) (1.0625,0.740047) (1.1250,0.751540) (1.1875,0.759421)
+(1.2500,0.763882) (1.3125,0.765140) (1.3750,0.763433) (1.4375,0.759011)
+(1.5000,0.752136) (1.5625,0.743075) (1.6250,0.732093) (1.6875,0.719455)
+(1.7500,0.705417) (1.8125,0.690225) (1.8750,0.674113) (1.9375,0.657300)
+(2.0000,0.639988) (2.0625,0.622362) (2.1250,0.604588) (2.1875,0.586814)
+(2.2500,0.569171) (2.3125,0.551769) (2.3750,0.534704) (2.4375,0.518053)
+(2.5000,0.501878) (2.5625,0.486230) (2.6250,0.471143) (2.6875,0.456642)
+(2.7500,0.442743) (2.8125,0.429450) (2.8750,0.416763) (2.9375,0.404673)
+(3.0000,0.393167) (3.0625,0.382229) (3.1250,0.371838) (3.1875,0.361972)
+(3.2500,0.352606) (3.3125,0.343717) (3.3750,0.335278) (3.4375,0.327263)
+(3.5000,0.319648) (3.5625,0.312409) (3.6250,0.305521) (3.6875,0.298962)
+(3.7500,0.292711) (3.8125,0.286747) (3.8750,0.281052) (3.9375,0.275607)
+(4.0000,0.270396)
+};
+\fill[rust] (1.30693,.765152) circle (2pt);
+\node[teal] at (3.15,.54) {$\phi(y)$};
+\node[muted] at (2,-.235) {Standardized balance $y=|s|/\sqrt n$};
+\end{scope}
+\begin{scope}[shift={(8.4cm,0)},x=.135cm,y=.323cm]
+\node[anchor=west,ink,font=\sffamily\small\bfseries] at (-2,11.52) {B\quad Possible stops};
+\draw[rulegray] (0,10) -- (0,0) -- (48,0);
+\foreach \x in {0,12,24,36,48} \node[below,muted] at (\x,0) {\x};
+\foreach \y in {2,4,6,8,10} \node[left,muted] at (0,\y) {\y};
+\draw[teal,line width=1.05pt] plot[domain=0:6.9282,samples=60,variable=\u] ({\u*\u},{1.30693*\u});
+\foreach \n/\s in {1/1,2/2,3/3,4/2,5/3,6/4,7/3,8/4,9/3,10/4,11/5,12/4,13/5,14/4,15/5,16/6,17/5,18/6,19/5,20/6,21/7,22/6,23/7,24/6,25/7,26/6,27/7,28/6,29/7,30/8,31/7,32/8,33/7,34/8,35/7,36/8,37/7,38/8,39/9,40/8,41/9,42/8,43/9,44/8,45/9,46/8,47/9,48/10}
+ \fill[rust] (\n,\s) circle (1.36pt);
+\node[teal] at (35,4.35) {$\alpha\sqrt n$};
+\node[muted] at (24,-2.655) {Number of flips $n$};
+\end{scope}
+\end{tikzpicture}
+\caption{The maximum of the limiting signal determines the stopping boundary.
+Each dot in panel B gives an absolute balance $|s|$ with positive probability
+of a natural stop at depth $n$. The dots follow from \eqn{eq:mass}--\eqn{eq:rec}.
+At a boundary state only a fraction of the incoming paths may stop.}
+\label{fig:boundary}
+\end{figure}
+
+\section{A walk that stops near the optimal boundary}\label{sec:walk}
+The rule uses two deterministic tables indexed by depth $n$ and balance
+$s$, which has the parity of $n$ and satisfies $|s|\le n$. The first
+table specifies how much probability should remain at the state under
+iid fair flips. The second specifies what to pay on stopping. We distinguish
+iid fair flips, denoted by $\Prob_{\rm f}$, from the fair-sign mixture
+$\Prob_0$ used in Section~\ref{sec:reductions}.
+
+\subsection{The algorithm}
+Set $m=n+1$ and define
+\begin{align}
+ Q_m(s)&=\int_0^{\pi/2}\cos^m v\sin(sv)\dd v, \nonumber\\
+ H_n(s)&=\int_0^{\pi/2}\cos^n v\sin v\cos(sv)\dd v
+        =\frac{1-sQ_m(s)}{m},\qquad h_n(s)=\max\{0,H_n(s)\}.
+ \label{eq:mass}
+\end{align}
+The last equality follows by parts. Set $h_n$ to zero off the lattice,
+retaining $H_n$ there for algebra. No integration is required to run the
+algorithm. For $s\ge2$,
+\begin{equation}\label{eq:rec}
+ (m+s)Q_m(s)=2+(m+2-s)Q_m(s-2),\quad
+ Q_m(0)=0,\quad Q_m(1)=1/(m+1).
+\end{equation}
+Integrate the derivative of $\cos^{m+1}v\cos((s-1)v)$ to get this identity.
+The table $h_n$ is even. At the root $h_0(0)=R_0(0)=1$.
+
+\lead{One coin}
+After the next flip to $(n,s)$, write
+$h_-=h_{n-1}(s-1)$, $h_+=h_{n-1}(s+1)$ and $w=(h_-+h_+)/2$.
+Only states with $w>0$ are reached. On arrival set
+\begin{equation}\label{eq:score}
+ R_n(s)=
+ \begin{cases}
+ (n+1)2^{-n}\binom n{n/2}, & s=0,\\[2pt]
+ \displaystyle\frac{h_-R_{n-1}(s-1)+h_+R_{n-1}(s+1)}{2w}, & s\ne0 .
+ \end{cases}
+\end{equation}
+Omit zero-weight terms. Continue with probability $h_n(s)/w$ using
+fresh randomness. Otherwise stop at $T=n$ and pay the centered score
+$Z=\sgn(s)R_n(s)/2$. The score at an earlier state contributes through
+the deterministic table, irrespective of which path reached the current state.
+
+\lead{Population estimate}
+For $b=\lfloor B\rfloor\ge4$ set $N=\lfloor b/4\rfloor$. On each
+fresh coin record $C=T\wedge N$ and $Z_N=Z\one_{\{T\le N\}}$.
+A natural stop at $N$ counts, and a survivor receives zero.
+Use the completed average of Section~\ref{sec:renewal}, add $1/2$ and clip
+to $[0,1]$. This defines $\hc_B$. For $b<4$ return $1/2$.
+All the one-coin probabilities and scores are rational and can be
+precomputed. Figure~\ref{fig:boundary} shows the first 48 depths.
+
+\subsection{Survival and confinement}
+\begin{lemma}\label{lem:survive}
+Under iid fair flips, $h_n(s)=\Prob_{\rm f}(T>n,s_n=s)$, where $s_n$
+is the running sum. At every natural stop,
+\begin{equation}\label{eq:exit}
+ \big||s_n|-\alpha\sqrt n\big|\le C .
+\end{equation}
+For a coin of drift $x$ with $|x|\le1$, using $\Prob_x^{\rm coin}$
+for the single-coin law,
+\begin{equation}\label{eq:tail}
+ \Prob_x^{\rm coin}(T>n)\le C(n+1)^{-1/2} e^{-nx^2/8}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Cosine addition makes $H_n(s)$ the average of its two raw parents.
+At the edge the missing parent $H_{n-1}(n+1)$ is negative by
+$Q_n(n+1)\ge2/(2n+1)$. Taking the positive part thus gives $h_n(s)\le w$.
+At ties both parents are positive and $h_n(0)=w=1/m$.
+This proves the survival identity by induction. By \eqn{eq:rec},
+$0\le h_n(s)\le1/m$, and once $sQ_m(s)\ge1$ for positive $s$ it
+remains so on stepping outwards by two. In fact
+$(s+2)Q_m(s+2)-1\ge 2m/[s(m+s+2)]$ whenever $s>0$, $sQ_m(s)\ge1$ and the step is on the lattice.
+Thus the positive support is central.
+
+Put $y=|s|/\sqrt m$, $H(y)=1-y\phi(y)$. Uniformly for bounded $y$ and
+$s\ge0$,
+\begin{equation}\label{eq:scaling}
+ \sqrt m\,Q_m(s)=\phi(y)+O(m^{-1}),\qquad
+ mH_n(s)=H(y)+O(m^{-1}).
+\end{equation}
+For the first identity substitute $v=u/\sqrt m$ and compare the sine
+transform with that of $e^{-u^2/2}$. The latter solves $\phi'=1-y\phi$
+by integration by parts. The cosine power, extended by zero past its
+first zero, lies below the Gaussian. Its first moment is at least
+$m\int_0^{\pi/2}\sin v\cos^m v\dd v=m/(m+1)$. The Gaussian first moment
+is one, and $|\sin(yu)|\le yu$. This proves both estimates.
+
+Since $H$ changes sign at $\alpha$ with $H'(\alpha)=-1/\alpha$,
+central support and \eqn{eq:scaling} first confine all surviving states
+to a bounded $y$ interval, then to $y\le\alpha+O(1/m)$.
+An exit at $s>0$ requires a positive inner parent and a strictly negative
+raw outer parent. Indeed if both raw parents are nonnegative then $w=h_n(s)$.
+The parent coordinates $(s\pm1)/\sqrt n$ therefore straddle $\alpha$
+up to errors $O(1/n)$ by \eqn{eq:scaling}. This gives \eqn{eq:exit}
+and the negative side follows by reflection.
+
+At positive drift the surviving mass is multiplied by $L_+(n,s,x)$
+from Section~\ref{sec:lower}. On its support this is bounded by
+$\exp(sx-nx^2/4)\le C e^{-nx^2/8}$. Sum over $O(\sqrt{n+1})$ states.
+The endpoint follows by continuity and reflection covers negative drift.
+\end{proof}
+
+\subsection{A direct connection with Davis's inequality}\label{sec:davis}
+Under fair flips the walk itself gives a sequence approaching the sharp
+Davis ratio. Indeed \eqn{eq:scaling}, confinement and a Riemann sum
+with lattice spacing $2/\sqrt{n+1}$ give
+\[
+ \sqrt n\,\Prob_{\rm f}(T>n)\longrightarrow
+ \int_0^\alpha H(y)\dd y=\phi(\alpha)=1/\alpha .
+\]
+For $\tau=T\wedge N$, summing the tail against
+$\sqrt{n+1}-\sqrt n$ yields $\E_{\rm f}\sqrt\tau\sim\log N/(2\alpha)$.
+On natural exits $|s_\tau|=\alpha\sqrt\tau+O(1)$. The expected contribution
+of the survivors to either quantity is bounded by
+$O(\sqrt N\,\Prob_{\rm f}(T>N))=O(1)$. Consequently
+$\E_{\rm f}|s_\tau|/\E_{\rm f}\sqrt\tau\to\alpha$.
+One can fix the random seed for each $N$ to obtain at least this ratio,
+by averaging with weights proportional to the conditional mean of
+$\sqrt\tau$. We use no martingale sharpness theorem in the estimation proof.
+
+\subsection{Exact calibration}
+\begin{lemma}\label{lem:calibrate}
+For every fixed drift $0<|x|\le1$,
+$\E_x^{\rm coin}Z=\sgn(x)/2$.
+\end{lemma}
+\begin{proof}
+Consider positive $x$ and $p=(1+x)/2$. Temporarily double all scores.
+Give a surviving state signed weight $\sgn(s)h_n(s)R_n(s)$ under fair
+flips and multiply by $L_+(n,s,x)$ to pass to drift $x$. Away from ties,
+incoming signed weight passes to survival and exit in the same proportions
+as probability. This is precisely \eqn{eq:score}, since all paths to the
+child have the same likelihood multiplier. At a tie the two incoming
+signed weights cancel. On leaving that tie, the reset in \eqn{eq:score}
+sends its weight with opposite signs in the two directions. Its net
+contribution is $x$ times the tilted tie mass times the reset value.
+
+More explicitly, after $n$ flips the sum of expected payments and signed
+weight still in the walk is
+\[
+ 2\E_x^{\rm coin}[Z\one_{\{T\le n\}}]
+ +\E_x^{\rm coin}[\sgn(s_n)R_n(s_n)\one_{\{T>n\}}]
+ = x\sum_{0\le 2j<n}\binom{2j}{j}[p(1-p)]^j .
+\]
+Here $h_{2j}(0)R_{2j}(0)=2^{-2j}\binom{2j}{j}$, including the root.
+The reset and averaging rules give $R_n(s)\le C\sqrt{n+1}$ by the
+central binomial bound. Hence \eqn{eq:tail} implies integrability and
+makes the surviving term vanish. The series sums to
+$x/\sqrt{1-4p(1-p)}=1$. Reflection negates the score at negative drift.
+\end{proof}
+
+\section{The score at the stopping boundary}\label{sec:boundary}
+
+Calibration alone leaves the second moment undetermined. The next step is
+to show that the paid score, like the balance, is pinned to a square-root
+boundary up to a bounded error. Define
+\begin{equation}\label{eq:g}
+ f(y)=\sqrt{2/\pi}\left[e^{-y^2/2}-\alpha e^{-\alpha^2/2}\phi(y)\right],
+ \qquad g(y)=\frac{f(y)}{H(y)},\qquad
+ \beta=\sqrt{2/\pi}\,\alpha^2e^{-\alpha^2/2}.
+\end{equation}
+One way to find $f$ is to seek a profile for the signed weight on the
+positive half-line. Under the averaging recursion its limiting equation
+is $f''+yf'+f=0$. The two independent solutions $e^{-y^2/2}$ and
+$\phi(y)$ give \eqn{eq:g} upon imposing the tie value
+$f(0)=\sqrt{2/\pi}$ and the exit condition $f(\alpha)=0$.
+The same profile can be written
+$f(y)=2\sqrt{2/\pi}\,e^{-y^2/2}\widetilde p_\alpha(1,y)$ in the notation
+of the continuous two-expert strategy in \cite[Eq.~(5.11), arXiv version]{hlpr}.
+The proof below works directly with the lattice recursion.
+
+\begin{proposition}[Uniform score approximation]\label{prop:score}
+For $m=n+1$, uniformly on surviving states with $y=|s|/\sqrt m$,
+\[
+ R_n(s)=\sqrt m\,g(y)+O(1).
+\]
+On every possible natural exit at depth $n$ we have
+$R_n(s)=\beta\sqrt n+O(1)$.
+\end{proposition}
+
+\begin{proof}
+Both $f$ and $H$ have simple zeros at $\alpha$, so $g$ extends analytically
+there with $g(\alpha)=\beta$ by differentiation. Since
+$H''+yH'+2H=0$, substituting $f=Hg$ gives
+\[
+ \mathcal L_1 g=0,\qquad
+ \mathcal L_\kappa G=\tfrac12 H(\kappa G-yG'-G'')-H'G' .
+\]
+In particular $g'(\alpha)=0$. This cancellation will control states
+that have just one surviving parent.
+
+\lead{Two nonnegative parents}
+Take $s>0$ with $H_n(s)>0$ and both raw parents nonnegative.
+Write $t=m^{-1/2}$, $r=\sqrt{1-t^2}$, $y_\pm=(y\pm t)/r$ and
+$D_*=(H_{n-1}(s-1)-H_{n-1}(s+1))/2$.
+Integrating the derivative of $\cos^n v\sin v\sin(sv)$ gives
+$nD_*=sH_n(s)+Q_m(s)$. By \eqn{eq:scaling},
+\[
+ \frac{mD_*}{t}=\frac{y\,m H_n(s)+\sqrt m Q_m(s)}{r^2}
+ =-H'(y)+O(t^2).
+\]
+Let $\Delta$ be the current value minus the parent average in \eqn{eq:score}.
+For a smooth function $G$ on a neighbourhood of $[0,\alpha]$ and
+$\kappa=0,1$, put $G_\pm=r^\kappa G(y_\pm)$. Uniform Taylor expansions give
+\begin{align*}
+ \tfrac12(G_-+G_+)&=G+\tfrac12 t^2(yG'+G''-\kappa G)+O(t^4),\\
+ \tfrac12(G_--G_+)&=-tG'+O(t^3).
+\end{align*}
+The two weights are $(1\pm D_*/H_n(s))/2$, the larger sign attached
+to the inner parent. Consequently
+\begin{equation}\label{eq:resid}
+ \frac{mH_n(s)}{t^2}\Delta[m^{\kappa/2}G(y)]
+ = m^{\kappa/2}\left(\mathcal L_\kappa G(y)+O(t^2)\right).
+\end{equation}
+Multiplication before taking the limit avoids dividing an error term by
+a small surviving mass. All the expansions apply uniformly since the
+parent arguments lie in the stated neighbourhood for large $n$.
+
+The scaled residual \eqn{eq:resid} for $\sqrt m\,g$ is $O(t)$.
+For $P(y)=3y-y^2$ we have
+\[
+ \mathcal L_0 P
+ = H(y)(1-3y/2+y^2)-H'(y)(3-2y)>0\quad(0\le y\le\alpha).
+\]
+Indeed $\alpha<1.4$, $H'=-\phi-yH<0$ off zero on this interval, and
+$H(0)=1$. For the numerical bound, truncate the alternating expansion
+$\phi(y)=\sum_{j\ge0}(-1)^j y^{2j+1}/(2j+1)!!$ at $j=3$ to obtain
+a lower bound at $1.4$ exceeding $1/1.4$. By compactness the positive
+margin persists a little beyond $\alpha$.
+
+\lead{One surviving parent}
+When the raw outer parent is negative, the same straddling argument as in
+Lemma~\ref{lem:survive} gives $y=\alpha+O(t)$ and $y_-=\alpha+O(t)$.
+Now $\Delta[\sqrt m\,g]=t^{-1}(g(y)-r g(y_-))=O(t)$ because
+$g'(\alpha)=0$. Also $\Delta P=t(3-2\alpha)+O(t^2)$.
+Thus for a sufficiently large constant $A_0$, the functions
+\[
+  \sqrt m\,g(y)\ \pm\ \bigl(K_0+A_0P(y)\bigr)
+\]
+have respectively nonnegative and nonpositive residuals at all sufficiently
+late nonzero surviving states. The constant $K_0$ is preserved by averaging.
+At ties Stirling's formula gives
+$R_n(0)=\sqrt m\,g(0)+O(m^{-1/2})$. Choose $K_0$ large enough to cover
+the ties and one entire starting row. Induction proves the uniform bound,
+with finitely many early states absorbed into the error. At an exit the
+sole surviving parent has coordinate $\alpha+O(1/\sqrt n)$ and passes
+its score unchanged, which proves the final assertion.
+\end{proof}
+
+\begin{corollary}[Work and second moment at small drift]\label{cor:mom}
+For $0<x\le1$, using single-coin expectations at drift $x$,
+\begin{equation}\label{eq:small}
+ \E_x^{\rm coin} T=\frac{\alpha}{\beta x}+O(\log(2/x)),\qquad
+ \E_x^{\rm coin} Z^2=\frac{\alpha\beta}{4x}+O(\log(2/x)).
+\end{equation}
+Both quantities are invariant under reversal of drift.
+\end{corollary}
+
+\begin{proof}
+Abbreviate the expectation to $\E_x$. Summing \eqn{eq:tail} against
+$\sqrt{n+1}-\sqrt n$ gives $\E_x\sqrt T=O(\log(2/x))$. Write
+$a=|s_T|$, $\sigma=\sgn(s_T)$ and $R=R_T(s_T)$.
+By pairing opposite exits,
+$\E_x[\sigma\mid T,a]=\tanh(a\atanh x)\le ax$ for $x<1$, by subadditivity for integer $a$. The endpoint follows by continuity. The difference $a-\alpha R/\beta$ is uniformly
+bounded by Lemma~\ref{lem:survive} and Proposition~\ref{prop:score}.
+It depends only on $(T,a)$. Wald's identity and Lemma~\ref{lem:calibrate}
+therefore give
+\[
+ \left|x\E_xT-\alpha/\beta\right|
+ =\big|\E_x[\sigma(a-\alpha R/\beta)]\big|
+ \le C x\E_x a=O(x\log(2/x)).
+\]
+Finally $4Z^2=R^2=\beta^2T+O(\sqrt T)$ on exits.
+\end{proof}
+
+\section{From one coin to the critical minimax limit}\label{sec:upper}
+Continue to assume \eqn{eq:crit}. We prove a comparison that holds even
+for fixed interior sign laws. Both estimators below include clipping.
+\begin{proposition}\label{prop:clt}
+Set $\gamma_{\hc}=\alpha/4$, $\gamma_{\bal}=\sqrt3/4$. For each of
+$L\in\{\hc,\bal\}$ with estimator $L_B$,
+\[
+ \lim_{B\to\infty}\frac{\RR(L_B)}{\omega_B}=\gamma_L.
+\]
+At every fixed $q$ with $0<\theta<1$,
+$(\widehat\theta_{L_B}-\theta)/\omega_B\dist N(0,\gamma_L^2)$
+and the second moment of this normalized error tends to $\gamma_L^2$.
+\end{proposition}
+
+\begin{proof}
+Both rules average capped scores on completed calls and add $1/2$.
+Use $N=\lfloor b/4\rfloor$ for the heat walk and
+$N=\lfloor(b+10)/15\rfloor$ for the balance walk at $b\ge51$.
+Write $r=N^{-1/2}$, $A=A(r)$ within this proof. By \eqn{eq:slow},
+$\sqrt B\,\omega_B\sim 2A$ in either case. We give the heat walk estimates
+first. Appendix~\ref{app:balance} derives the corresponding one-coin
+estimates for the balance walk without using this proposition.
+
+\lead{Integrated moments}
+For $C=T\wedge N$, let $c=\E C$ and $v=\Var Z_N$. We claim for heat
+\begin{equation}\label{eq:integrated}
+ c\sim(\alpha/\beta)A,\qquad \E Z_N^2\sim(\alpha\beta/4)A,\qquad
+ |\E Z_N-(\theta-1/2)|=O(U(r)).
+\end{equation}
+For $x<r$, \eqn{eq:tail} gives $\E_x^{\rm coin} C=O(\sqrt N)$.
+Also $Z_N^2\le C_1 C$ for an absolute constant $C_1$.
+These contributions are $O(U(r)/r)=o(A)$. For $x\ge r$ integrate
+\eqn{eq:small}. The logarithmic remainder is integrable since
+\eqn{eq:dyad} implies $U(r)=O(\sqrt r)$. To justify replacing uncapped
+moments by capped moments, the band $[r,Mr)$ for fixed $M>1$ contributes
+$O_M(U(r)/r)=o(A)$. On $x\ge Mr$, \eqn{eq:tail} gives
+\[
+ \E_x^{\rm coin}[T\one_{\{T>N\}}]
+ \le N\Prob_x^{\rm coin}(T>N)+\sum_{j\ge N}\Prob_x^{\rm coin}(T>j)
+ \le C_2 e^{-M^2/16}/x .
+\]
+Use $Z^2\le C_1 T$ and let $M\to\infty$. This proves both equivalents.
+
+Integrating \eqn{eq:tail} by \eqn{eq:dyad} gives
+$\Prob(T>n)\le C_3 U(n^{-1/2})/\sqrt n$. On
+$2^jN<T\le2^{j+1}N$ the expected absolute payment is therefore at
+most $C_4 U(2^{-j/2}r)$. These terms sum to $O(U(r))$ by
+\eqn{eq:dyad}. Calibration gives the bias claim, uniformly over $q$.
+
+\lead{The random number of completions}
+For the balance walk the counterparts of \eqn{eq:integrated} are
+$c\sim2A$, $\E Z_N^2\sim3A/8$ and the same bias bound. For both rules
+\begin{equation}\label{eq:tails}
+ b\,\Prob(C>\eta b)=o(A)\quad(\eta>0\ \text{fixed}),\qquad
+ \E C^2+\E Z_N^4=o(bA).
+\end{equation}
+For heat the first claim follows from the integrated tail and
+\eqn{eq:slow}. For the second,
+$\E C^2\le\eta b c+N^2\Prob(C>\eta b)$ and $Z_N^4\le C_1^2 C^2$.
+Let $\eta\downarrow0$ after taking limits. For balance see
+Appendix~\ref{app:balance}.
+
+The bias is $o(A/\sqrt B)$, the mean stays bounded and $v\sim\E Z_N^2$
+uniformly. Cauchy--Schwarz and \eqn{eq:tails} give
+$\E[(Z_N-\E Z_N)^2\one_{\{C>\eta b\}}]=o(A)$.
+Apply Lemma~\ref{lem:renewal}, then let $\eta\downarrow0$.
+For the raw completed average the variance is at most $(1+o(1))vc/b$.
+Since $vc/(4A^2)\to\gamma_L^2$, clipping gives the required upper bounds.
+
+\lead{Sharpness after clipping}
+Put $\ell=\lfloor b/c\rfloor$. We have $\ell\to\infty$ since
+$A(r)\le1/r$. For deterministic sample size $\ell$ the centered score
+sum divided by $\sqrt{\ell v}$ converges to the standard normal by the
+Lyapunov condition $\E|Z_N-\E Z_N|^4/(\ell v^2)=o(1)$.
+Applying Chebyshev's inequality to costs at
+$\lfloor(1\pm\epsilon)\ell\rfloor$ gives $K/\ell\to1$ in probability,
+since $\ell\E C^2=o(b^2)$. In each of the two blocks of
+$\lceil\epsilon\ell\rceil$ observations adjoining $\ell$, Kolmogorov's
+maximal inequality bounds the probability of a centered partial sum
+exceeding $\delta\sqrt{\ell v}$ in magnitude by
+$(\epsilon+1/\ell)/\delta^2$, reversing order in the left block.
+Letting $\epsilon\downarrow0$ permits replacing $\ell$ by $K$, without
+assuming independence between costs and scores.
+
+The centered average divided by $\sqrt{vc/b}$ therefore has the same
+limit. Its bias is negligible on this scale. Since $\omega_B\to0$,
+clipping is inactive with probability tending to one for any fixed
+interior target. Lower semicontinuity of the second moment under weak
+convergence and the preceding uniform upper bound give the claimed
+second-moment limit. Taking $q\equiv1/2$ supplies the matching lower
+bound for each rule's worst-case risk.
+\end{proof}
+
+Combining the lower bound in Section~\ref{sec:lower} with
+$R_e\le R_h\le\RR(\hc_B)$ proves Theorem~\ref{th:crit}.
+At each fixed $\lambda>0$, \eqn{eq:slow} gives
+$\omega_{\lambda B}/\omega_B\to\lambda^{-1/2}$.
+Taking $\lambda=\alpha^2/3$ yields
+$\RR(\hc_{\lambda B})/\RR(\bal_B)\to1$. Thus the saving of
+$43.0644\ldots\%$ is in observations at equal first-order RMS.
+
+\section{An exact formula when the inverse moment is finite}\label{sec:finite}
+Now assume $I<\infty$. The rule in Section~\ref{sec:walk} without the
+cap already gives one unbiased estimator, $1/2+Z$. Its second moment
+and expected work are finite uniformly over $q$ by \eqn{eq:small}.
+Replicating \emph{any} unbiased procedure with finite $V,W$ independently
+$n$ times gives $R_e(nW)^2\le V/n$. Lemma~\ref{lem:info} thus shows
+$0<C_\mu\le VW<\infty$, with positivity by taking $h=1$. The key issue
+is to attain $C_\mu$ simultaneously for all signs.
+
+\subsection{A compact set of one-coin responses}
+Consider randomized procedures on a single coin, permitting a stop at
+time zero, with duration $T$ and real score $Z$ such that
+$\E_0T\le1$ and $\E_0 Z^2\le1$. A stop at zero pays zero. Require reflection
+symmetry at the level of words. On a given input prefix $w$, the seed
+measure of stopping there with score in a Borel set $E$ equals the
+corresponding measure at the bitwise complement $\bar w$ with score in
+$-E$. Mixing a procedure with its reflection using a private fair bit
+enforces this condition while preserving its two reference bounds.
+Define the set of response functions
+\[
+ \mathcal A=\{r\in L^1(\mu):r(d)=\E_0[S Z\mid D=d]
+                  \text{ for such a procedure}\}.
+\]
+Reflection makes $r(d)$ the conditional mean of $Z$ at positive sign,
+and $-r(d)$ the mean at negative sign, almost everywhere.
+The set is convex by mixing and symmetric by negating the score.
+
+\begin{lemma}\label{lem:support}
+The set $\mathcal A$ is compact in $L^1(\mu)$ and
+$\sup_{r\in\mathcal A}\int h r\dd\mu=\sqrt{J(h)}$ for every bounded $h$.
+\end{lemma}
+\begin{proof}
+For each word $w$, record the seed masses $a_w,c_w$ that reach $w$ and
+respectively stop or continue there. Write $z_w$ for the integral of the
+score over the stopping seeds. Then $a_w+c_w$ equals the parent's $c$,
+or one at the root. Let $p_w$ be the probability of the word on an
+unstopped tape under fair signs. Jensen's inequality gives
+\[
+ \sum_w p_w c_w\le1,\qquad \sum_{w:p_w>0} p_w z_w^2/a_w\le1 .
+\]
+Use the closed perspective with $0/0=0$ and positive over zero infinite.
+On null subtrees impose immediate stopping with zero score. Every coordinate
+is bounded, since $|z_w|\le\sqrt{a_w/p_w}$ on positive-probability words.
+Take a diagonal subsequence. The recursion and the reflection conditions
+on the masses and score integrals pass to the limit. The inequalities pass
+by lower semicontinuity and Fatou's lemma. Implement the limit by stopping
+with probability $a_w/(a_w+c_w)$ on arrival and returning $z_w/a_w$ on
+a positive-mass stop. Unreachable states may stop at zero score.
+
+Finite mean implies almost sure termination, also under every $q$ because
+one coin's law has density at most two relative to the reference.
+The limiting rule is reflection symmetric. In the expression for $r(d)$
+the term for $w$ is $z_w$ times half the difference of the two conditional
+word probabilities at gap $d$. Thus the finite-depth responses converge
+in $L^1(\mu)$ by finite summation. The omitted response has norm at most
+$\E_0[|Z|\one_{\{T>N\}}]\le1/\sqrt N$, uniformly over the sequence and
+its limit. This proves compactness.
+
+For any such rule the posterior at a stopped word, even given the seed,
+is $G_h(w_T)$. Apply the definition of $J(h)$ to the tree truncated at
+depth $N$ for each seed and let $N\to\infty$ by bounded convergence.
+Then
+\[
+  \int hr\dd\mu=\E_0[Z G_h(w_T)]\le
+  \sqrt{\E_0 Z^2\,J(h)\E_0T}\le\sqrt{J(h)} .
+\]
+Conversely, for a bounded tree of mean cost $e\ge1$ and
+$v_0=\E_0 G_h^2>0$, start it with probability $1/e$ and on completion
+pay $\sqrt{e/v_0}\,G_h$. Symmetrizing preserves the pairing because
+$G_h(\bar w)=-G_h(w)$. The pairing is $\sqrt{v_0/e}$, which proves
+the formula on taking suprema. For $h=0$ it holds directly.
+\end{proof}
+
+\lead{Attainment}
+By \eqn{eq:dual}, the constant function $1/(2\sqrt{C_\mu})$ has pairing
+with every $h\in L^\infty(\mu)$ bounded by $\sqrt{J(h)}$. By separation
+in $L^1(\mu)$ and Lemma~\ref{lem:support} it belongs to $\mathcal A$.
+Let $\lambda>0$ be the probability of starting its rule. Condition on
+starting and multiply the score by $\lambda\sqrt{C_\mu}$.
+The resulting score $Z_\infty$ has conditional means $\pm1/2$ almost
+everywhere, with $\E_0 T\le1/\lambda$ and
+$\E_0 Z_\infty^2\le\lambda C_\mu$. Reflection makes duration and even
+moments sign invariant, including their joint distribution with
+$|Z_\infty|$. Hence $1/2+Z_\infty$ is unbiased under every $q$, with
+$VW\le C_\mu$. Equality follows from the replication lower bound.
+
+\lead{Hard budget}
+For $b\ge4$ use the optimal call with $N=\lfloor b/4\rfloor$, $C=T\wedge N$ and
+$Z_N=Z_\infty\one_{\{T\le N\}}$ and average completed calls.
+Uniformly in $q$, squared bias is bounded by
+\[
+ \E_0[Z_\infty^2\one_{\{T>N\}}]\Prob_0(T>N)
+ \le \E_0[Z_\infty^2\one_{\{T>N\}}]\E_0T/N=o(1/B).
+\]
+Also $b p_\eta\le\eta^{-1}\E_0[T\one_{\{T>\eta b\}}]=o(1)$ and
+$\E[(Z_N-\E Z_N)^2\one_{\{C>\eta b\}}]=o(1)$ by integrability.
+Use $c v\le\E_0 T\,\E_0 Z_\infty^2\le C_\mu$ in \eqn{eq:renewal}
+and let $\eta\downarrow0$ after taking limits. Adding $1/2$ and
+clipping proves the upper bound in Theorem~\ref{th:fin}.
+
+\subsection{The cost of hiding a gap}\label{sec:oracle}
+Under fair signs, temporarily condition on $D=d$ and put $x=2d$.
+Write $M$ for the posterior mean of $S$ given the flips on this coin
+and $d$. It starts at zero. The next flip $X$ has conditional mean $xM$
+and updates the posterior mean to $(M+xX)/(1+xXM)$ on possible outcomes.
+Thus the conditional second moment of the increment is
+\begin{equation}\label{eq:m}
+ x^2\frac{(1-M^2)^2}{1-x^2M^2}\le x^2,
+\end{equation}
+where the increment is zero for $|M|=1$. The inequality is strict at every
+nonzero $M$. By orthogonality up to $T\wedge n$ and bounded convergence,
+$\E_0[M_T^2/d^2\mid d]\le4\E_0[T\mid d]$. Since $Z_\infty$ is observable
+and the seed is independent, $\E_0[Z_\infty M_T\mid d]=1/2$ almost
+everywhere. Consequently
+\[
+ I/2=\E_0[Z_\infty M_T/D]\le2\sqrt{\E_0 Z_\infty^2\,\E_0 T}.
+\]
+Equality requires that the optimal rule never take a second flip,
+since $|M|=2d>0$ after the first. With one flip the positive-sign mean
+of a reflected score is proportional to $d$. It equals $1/2$ almost
+everywhere only for a point mass. At a single gap, $Z_\infty=X/(4d)$
+attains $I^2/16$.
+
+\lead{Free inspection}
+In the comparison experiment a policy may inspect gaps on fresh coins at
+no cost and reject coins before their first flip. It must still terminate
+almost surely. To attain the benchmark, select a coin with gap law
+$\mu(\dd d)/(I d)$. To implement this with finitely many inspections
+almost surely, first choose a dyadic interval $(a,2a]$ with its probability
+under the desired law. Draw fresh coins and accept a gap $d$ in that
+interval with probability $a/d$, rejecting every other gap.
+Each chosen interval has positive acceptance probability. Flip the
+accepted coin once and use score $IX/4$. The mean is $\theta-1/2$ and
+the worst variance is $I^2/16$. Replication gives the hard-budget upper bound.
+
+For the converse, even reveal the entire infinite gap sequence as part
+of the seed. It is independent of the perturbation parameter $t$.
+For $h_L(d)=\min(L,1/d)$, equation~\eqn{eq:m} bounds the reference
+second moment of the one-coin conditional posterior $h_L(d)M_T$ by
+$4\E_0[T\mid d]$. Thus the conditional information bound
+\eqn{eq:treeinfo} holds with $4$ in place of $J(h)$.
+The proof of Lemma~\ref{lem:info} still applies, since at a finite flip
+horizon the visible sequence is fixed and only finitely many labels can
+be flipped for each seed across the binary histories. Let $L\to\infty$
+after the large-budget and small-perturbation limits. This proves the
+lower bound $I^2/16$, including for unbiased procedures by replication,
+and completes Theorem~\ref{th:fin}.
+
+\subsection{Computing the constant on finite support}
+Restrict \eqn{eq:dual} to trees of depth at most $N$ to obtain $J_N$.
+At price $j$ per flip, maximize expected squared terminal posterior minus
+$j$ times duration by backward induction. At each word compare $G_h^2$
+with the predictive average of the child values minus $j$. Force the
+first flip. The root value changes sign at $J_N(h)$. Only depth and
+head count matter. Truncation gives
+\[
+ J_N(h)\le J(h)\le J_N(h)+\|h\|_\infty^2/N ,
+\]
+since the possible gain in squared posterior is bounded by
+$\|h\|_\infty^2\Prob_0(T>N)$ and truncated work cannot increase.
+
+For $k$ distinct gaps, $J_{2k-1}$ is positive on the unit sphere.
+Otherwise the zero posterior at deterministic depths would imply
+$\int h(d)d^{2i+1}\mu(\dd d)=0$ for $0\le i<k$, by testing products
+of the first $2i+1$ flips. This Vandermonde system in the squared gaps
+is nonsingular. Thus $m_*=\min_{\|h\|_\infty=1}J_{2k-1}(h)>0$ by
+continuity. For $N\ge2k-1$, replacing $J$ in \eqn{eq:dual} by
+$J_N+\|\cdot\|_\infty^2/N$ and $J_N$ gives lower and upper bounds
+differing by at most $1/(4Nm_*^2)$. Equivalently minimize each denominator
+subject to $\int h\dd\mu=1$ and take reciprocals. These are finite convex
+programs because each bounded tree contributes a positive semidefinite
+quadratic form.
+
+\section{Where the regimes meet}\label{sec:limits}
+
+The finite-moment optimum can approach the critical coefficient along a
+family of laws that successively reveal smaller scales.
+\begin{corollary}\label{cor:trunc}
+Let $2D$ be uniform on $[\delta,1]$ under $\mu_\delta$. Then
+$I_\delta=2\log(1/\delta)/(1-\delta)$ and
+\[
+ \lim_{\delta\downarrow0}\frac{C_{\mu_\delta}}{I_\delta^2}
+ =\frac{\alpha^2}{16}=0.10675408\ldots .
+\]
+\end{corollary}
+\begin{proof}
+Integrate \eqn{eq:small} for the unbiased heat walk to get the upper
+bound. For the other direction use $h$ in Lemma~\ref{lem:post}
+with $r=\delta$ and fixed small $\tau$. The uncut posterior calculation
+for the full uniform law bounds the corresponding ratio after deleting
+$x<\delta$. Indeed at nonnegative integer balance $s$ the conditional
+integrand before normalization by $\sqrt n$ is $\tanh(s\atanh x)/x$.
+This is nonincreasing in $x$ for $s\ge1$, as follows by differentiating with
+$x=\tanh u$ and using $\sinh(2su)\ge s\sinh(2u)$. At $s=0$ it vanishes.
+The upper cutoff only decreases the numerator. Thus the large-depth
+bound is uniform in $\delta$. At the finitely many remaining words,
+$\tau$ makes the numerator small and the denominators are bounded away
+from zero for small $\delta$. Since $\int h\dd\mu_\delta\sim I_\delta/2$,
+\eqn{eq:dual} gives the claimed lower bound.
+\end{proof}
+
+\lead{Scope}
+The order of limits here is first $B\to\infty$ for each fixed law,
+then $\delta\downarrow0$. A cap may incur a strict loss at any given
+finite budget \cite{balance}. Even where the leading risks agree, the
+two budget conventions could differ at second order. Other open questions
+include the sharp constant for $F(d)\sim c d^\xi$ with $0<\xi<1$ and
+the best tradeoff between arithmetic cost and the number of observations.
+The heat rule has no tuning parameter involving $\mu$, but generating
+its tables can be expensive. Nothing in the asymptotic comparison
+ensures it outperforms the balance rule for small budgets.
+
+\appendix
+\section{The balance walk as an explicit comparator}\label{app:balance}
+This appendix defines the large-budget rule of \cite{balance} and supplies
+all facts used in Proposition~\ref{prop:clt}. At depth $n$ stop with
+probability $s_n^2/(n^2+s_n^2)$, where $s_n$ is heads minus tails.
+Write $T$ for the first such stop. For $b\ge51$ set
+$N=\lfloor(b+10)/15\rfloor$, $C=T\wedge N$, $Z_N=s_C/4$.
+A surviving coin also pays its balance score at the cap.
+Average completed calls, add $1/2$ and clip to $[0,1]$.
+Only the values at $b\ge51$ enter the comparison.
+
+\subsection{Single-coin identities}
+Fix a coin with $p=1/2+\delta$ and $x=2|\delta|>0$. By reflection take
+$\delta>0$. Abbreviate its probability and expectation by $\Prob_x,\E_x$.
+The mass still active after $n$ flips with $k$ heads is
+\[
+ w_{nk}=2^{-n}\binom nk^2p^k(1-p)^{n-k}.
+\]
+Indeed the two predecessor masses multiplied by their flip probabilities
+sum to $w_{nk}(1+s_n^2/n^2)$, where $s_n=2k-n$. Multiplication by the
+continuation probability proves the formula by induction. Thus
+$g_n=\Prob_x(T>n)=\sum_k w_{nk}$. Also
+$\sum_k(2k-n)w_{nk}=n\delta g_{n-1}$, by writing
+$(2k-n)/n=(k/n)^2-((n-k)/n)^2$.
+Averaging $2^{-n}|\sqrt{1-p}+\sqrt p\,e^{it}|^{2n}$ kills all cross
+terms, giving
+\[
+ g_n=\int_0^{2\pi}\left(\frac{1+\sqrt{1-x^2}\cos t}{2}\right)^n
+          \frac{\dd t}{2\pi},\qquad
+ \sum_{n\ge0}g_n z^n=(1-z+\delta^2z^2)^{-1/2}\quad(0\le z\le1).
+\]
+The generating function follows by summing a geometric series and using
+the tangent half-angle substitution. In particular $\E_xT=2/x$.
+Differentiation gives
+$(n+1)g_{n+1}=(n+1/2)g_n-n\delta^2g_{n-1}$, $g_1=1/2$.
+
+Let $c_x=\sum_{n<N}g_n=\E_x C$. Wald's identity and the increments of
+$s_n^2$ give
+\begin{equation}\label{eq:balmom}
+ 4\E_x Z_N=x c_x,\qquad
+ 16\E_x Z_N^2=c_x+4\delta^2\sum_{n=1}^{N-1}n g_{n-1}
+             =3c_x-4Ng_N .
+\end{equation}
+The last step telescopes the recurrence. To bound $g_n$, use
+$(1+\sqrt{1-x^2})/2\le1-x^2/4$ for half the factors. In the remaining
+cosine moment the odd terms integrate to zero and the even terms have
+nonnegative coefficients. It is bounded by the fair-flip moment
+$4^{-k}\binom{2k}{k}$ for $k=\lfloor n/2\rfloor$.
+Thus $g_n\le C_1(n+1)^{-1/2}e^{-nx^2/8}$.
+
+\subsection{Integrating the moments}
+Use the notation of Section~\ref{sec:upper}. The same split at $r$ and
+$Mr$ in the proof of Proposition~\ref{prop:clt} gives $c=\E C\sim2A$.
+The integrated $Ng_N$ term is $O(\sqrt N U(r))=o(A)$ by \eqn{eq:dyad}.
+Hence $\E Z_N^2\sim3A/8$ by \eqn{eq:balmom}. The absolute bias for
+a single gap is $x\sum_{n\ge N}g_n/4=O(e^{-Nx^2/16})$, so the integrated
+bias is $O(U(r))$. The tail also implies
+$b\Prob(C>\eta b)=o(A)$.
+
+For completeness, write $M_i=s_{i\wedge C}-x(i\wedge C)$ at positive
+drift. Then $\E_x M_N^4\le C_2\E_x C^2$. One elementary proof expands
+the fourth power at each step. The martingale increments have absolute
+value at most two and are zero after $C$. Conditional expectation removes
+the cubic-in-$M_i$ term, giving
+\[
+ \E_x M_N^4\le C_3\E_x[C(1+\max_{i\le N}|M_i|^2)] .
+\]
+Apply Cauchy--Schwarz and Doob's $L^4$ inequality and absorb the resulting
+square root term. The reflected estimate holds at negative drift.
+For the cost and drift terms, summation of tails gives
+\[
+ \E[C^2+x^4C^4]\le C_4+C_4\sum_{n=1}^N \sqrt n\, U(1/\sqrt n)=o(bA),
+\]
+where $x=2D$ inside the expectation. Indeed the conditional summands
+are bounded by a constant times $\sqrt n[1+(nx^2)^2]e^{-nx^2/8}$.
+Integrating by \eqn{eq:dyad} yields the displayed sum, whose terms are
+$o(A(1/\sqrt n))$ by \eqn{eq:slow}. Since $A(1/\sqrt n)\le A(r)$
+for $n\le N$, splitting off finitely many terms proves the estimate.
+This proves \eqn{eq:tails} for the balance walk.
+
+\section{The exact price of two hidden gaps}\label{app:example}
+Take $\mu=(\delta_{3/10}+\delta_{1/2})/2$. We give both a direction
+for the lower bound and a randomized tree attaining it. Write
+\[
+ x=3/5,\quad b=4/25,\quad w=1-b,\quad m=15/17,\quad
+ j=\frac{756}{7769},\quad r=\sqrt j,\quad z=2r-x .
+\]
+Here $b$ denotes a probability local to this appendix. Set
+$h(3/10)=1$, $h(1/2)=z$. We will show
+\begin{equation}\label{eq:example}
+ C_\mu=\frac{(r+1/5)^2}{4j}=0.67333365\ldots,\qquad
+ \frac{16 C_\mu}{I^2}=1.5150007\ldots .
+\end{equation}
+
+\subsection{Two stopping trees}
+The first two flips disagree with probability $b$ under the mixture
+and $2b$ at the smaller gap. After disagreement only the smaller gap
+is possible. Under fair signs the posterior sign mean there is
+$\sgn(s)m_{|s|}$, where $m_k=(4^k-1)/(4^k+1)$ and $m_2=m$.
+
+Each tree returns the posterior score $G_h$. Tree A takes one flip and
+returns $r$ times its sign. Tree B takes two flips. On agreement it
+returns $r/w$ times their common sign. Otherwise it continues until
+$|s|=2$, returning $m$ times the sign of $s$. After disagreement the
+extra time is twice a geometric variable of success probability
+$(4/5)^2+(1/5)^2=17/25$, with mean extra time $2m/x=50/17$.
+The information per flip of A is $r^2=j$, and that of B is
+\[
+ \frac{r^2/w+b m^2}{2+b\,2m/x}=j,\qquad
+ j=\frac{b m^2}{2+b\,2m/x-1/w}.
+\]
+Truncating B and using the truncated posterior gives convergence of both
+moments in this ratio, by bounded and monotone convergence respectively.
+
+\subsection{Why additional flips cannot give more information}
+Charge $j$ per further flip and reward the squared posterior at stopping.
+At each prefix we bound expected reward minus future charges by a value
+that dominates the immediate reward and the expected value of the next
+state minus $j$. Backward induction then covers every bounded tree.
+
+\lead{Both symbols seen}
+For $k=|s|$ use
+\[
+ V_0=m^2-2jm/x=225/457,\quad V_1=V_0+j=4581/7769,\quad
+ V_k=m_k^2\quad(k\ge2).
+\]
+From zero the next state is one. At $k\ge1$ the probability of increasing
+$k$ is $u_k=(1+x m_k)/2$. At zero and one, continuing gives exactly the
+displayed values, exceeding immediate rewards $0$ and $x^2$. At two,
+\[
+ m^2+j-u_2m_3^2-(1-u_2)V_1=804564/42923725>0.
+\]
+At $k\ge3$ the gain from one more flip before paying its cost is
+$x^2(1-m_k^2)^2/(1-x^2m_k^2)$ by \eqn{eq:m}. This is decreasing in $k$
+and already less than $j$ at three.
+
+\lead{Only one symbol seen}
+By reflection consider $n$ heads. Put $p=4/5$, $p'=1/5$ and
+\[
+ W_n=1+p^n+(p')^n,\qquad R_n=\frac{p^n-(p')^n+z}{W_n}.
+\]
+The posterior is $R_n$ and the chance of a tail is
+$e_n=1-W_{n+1}/W_n$. Use $R_n^2$ as the value. Cauchy--Schwarz gives
+log-convexity of $W_n$, so $e_n\le e_2=2/21<j$ for $n\ge2$.
+For $n\ge3$ both children have value equal to their squared posterior.
+Their two posterior scores lie in $[0,1]$. By the martingale property
+the increase in expected squared score is their conditional variance,
+at most $e_n(1-e_n)<j$. For $n=2$ a third head gives
+$0<R_3<R_2=r/w$ and a tail has value $V_1\le1$. The increase is at most
+$e_2<j$. After one head the immediate reward is $j$ and continuation
+gives $w(r/w)^2+b V_0-j=j$. Thus at the root the value is zero and
+$J(h)=j$.
+
+\subsection{The matching unbiased procedure}
+Under positive sign compare the small-gap mean to the large-gap mean.
+The differences for A and B are respectively $-a$ and $c$, where
+\[
+ a=(1-x)r>0,\qquad c=2b m^2-(1-x)r/w>0 .
+\]
+After disagreement at positive sign the terminal sign at $|s|=2$ has
+mean $m$, giving conditional mean score $m^2$. This follows also by
+conditioning each subsequent pair on agreement. All strict comparisons
+in this appendix involving $r$ follow from $0.31194522128<r<0.31194522129$,
+verified by squaring.
+
+Choose A with probability $\lambda=c/(a+c)$ and B otherwise. The
+positive-sign mean at either gap is now $L=\lambda r+(1-\lambda)r/w$.
+Reflection negates it for negative signs. Hence $1/2+G_h/(2L)$ is unbiased.
+Work and second moment of the centered score are sign invariant and
+variance is largest at fair signs. Since
+$\E_0G_h^2=\E_0[S h(D)G_h]=L\int h\dd\mu=j\E_0 T$,
+the variance--work product equals $(\int h\dd\mu)^2/(4j)$.
+Now $\int h\dd\mu=r+1/5$ and $I=8/3$, proving \eqn{eq:example}.
+
+\begingroup\small
+\lead{Provenance and checks}
+This paper expands the project note
+\href{https://github.com/davidiach/adaptive-threshold-estimation/blob/2708e53776c5e5746f68c1295fd1a12ca86b1319/research/2026-12-15-efficiency/efficiency.pdf}{\emph{Exact constants for adaptive threshold estimation}}.
+The accompanying \texttt{paper\_check.py} brackets the numerical constants,
+checks the two-gap arithmetic and verifies polynomial identities for both
+walks through depth 128. No proof depends on executing that program.
+\par\endgroup
+
+\begin{thebibliography}{10}
+\small
+\bibitem{davis}
+B. Davis (1976).
+\href{https://doi.org/10.1215/S0012-7094-76-04354-4}{On the $L^p$ norms of stochastic integrals and other martingales}.
+\emph{Duke Mathematical Journal} \textbf{43}, 697--704.
+\bibitem{gha}
+M. B. Giles and A.-L. Haji-Ali (2019).
+\href{https://arxiv.org/abs/1802.05016}{Multilevel nested simulation for efficient risk estimation}.
+\emph{SIAM/ASA Journal on Uncertainty Quantification} \textbf{7}, 497--525.
+\bibitem{gl}
+R. D. Gill and B. Y. Levit (1995).
+\href{https://doi.org/10.2307/3318681}{Applications of the van Trees inequality: a Bayesian Cram\'er--Rao bound}.
+\emph{Bernoulli} \textbf{1}, 59--79.
+\bibitem{gh}
+P. W. Glynn and P. Heidelberger (1990).
+\href{https://web.stanford.edu/~glynn/papers/1990/GH90.pdf}{Bias properties of budget constrained simulations}.
+\emph{Operations Research} \textbf{38}, 801--814.
+\bibitem{hlpr}
+N. J. A. Harvey, C. Liaw, E. Perkins and S. Randhawa (2023).
+\href{https://ems.press/journals/msl/articles/11474546}{Optimal anytime regret with two experts}.
+\emph{Mathematical Statistics and Learning} \textbf{6}, 87--142.
+\href{https://arxiv.org/abs/2002.08994}{arXiv:2002.08994}.
+\bibitem{v6}
+D. Iach, project lead (2026).
+\href{https://github.com/davidiach/adaptive-threshold-estimation/tree/8e66a3fe0baf829972586ed696905e095869010d/paper/v6}{Adaptive threshold estimation: minimax laws, unbiased estimation, and rare events}.
+Arkantum Labs, research draft, version 6.
+\bibitem{balance}
+D. Iach, project lead (2026).
+\href{https://github.com/davidiach/adaptive-threshold-estimation/blob/8e66a3fe0baf829972586ed696905e095869010d/research/2026-12-12-balance/balance.pdf}{The cost of a hard flip budget}.
+Arkantum Labs, research note, 12 December.
+\bibitem{lv}
+J. C. H. Lee and P. Valiant (2021).
+\href{https://doi.org/10.1137/1.9781611976465.25}{Uncertainty about uncertainty: optimal adaptive algorithms for estimating mixtures of unknown coins}.
+\emph{Proceedings of SODA}, 414--433. Expanded version,
+\href{https://arxiv.org/abs/1904.09228v3}{arXiv:1904.09228v3}.
+\bibitem{sagnol}
+G. Sagnol (2011).
+\href{https://arxiv.org/abs/0912.5467}{Computing optimal designs of multiresponse experiments reduces to second-order cone programming}.
+\emph{Journal of Statistical Planning and Inference} \textbf{141}, 1684--1708.
+\bibitem{shepp}
+L. A. Shepp (1967).
+\href{https://www.jstor.org/stable/2238671}{A first passage problem for the Wiener process}.
+\emph{Annals of Mathematical Statistics} \textbf{38}, 1912--1914.
+\end{thebibliography}
+\end{document}

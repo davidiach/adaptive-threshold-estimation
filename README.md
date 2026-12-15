@@ -29,6 +29,7 @@ proofs and exact arithmetic checks, separate from the Lean-checked v6 results.
 | If you want to | Open |
 |---|---|
 | Read the paper | [paper/v6](paper/v6/README.md), which links the current PDF |
+| Read the standalone paper on sharp large-budget constants | [Sharp asymptotic constants for adaptive threshold estimation](paper/sharp-constants/sharp-constants.pdf) · [Scope and checks](paper/sharp-constants/README.md) |
 | See what is proved, with exact assumptions | [docs/RESULTS.md](docs/RESULTS.md) |
 | Check a proof yourself | [Check the proofs](#check-the-proofs), then [docs/VERIFY.md](docs/VERIFY.md) |
 | Browse the Lean formalization | [lean/README.md](lean/README.md) |
@@ -141,7 +142,7 @@ Current material:
 
 | Path | What it holds | Start with |
 |---|---|---|
-| [paper/](paper/README.md) | The manuscripts. Version 6 is the current paper; the others are its preserved sources | [paper/README.md](paper/README.md) |
+| [paper/](paper/README.md) | The consolidated v6 paper, the standalone paper on sharp constants and the preserved sources | [paper/README.md](paper/README.md) |
 | [lean/](lean/README.md) | The Lean 4 formalization, about 1,800 modules | [lean/README.md](lean/README.md) |
 | [docs/](docs/README.md) | Guides: results and scope, verification commands, work plan, and one note for each result | [docs/README.md](docs/README.md) |
 | [tools/](tools/README.md) | Audit scripts that check exact statements and axioms, their tests, and the manuscript generators | [tools/README.md](tools/README.md) |
