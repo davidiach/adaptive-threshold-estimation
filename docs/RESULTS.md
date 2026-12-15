@@ -197,6 +197,16 @@ transfers the expected-budget lower bound to the historical infinite-tape
 model. The reverse inequality is a written proof. There has been no
 independent specialist review.
 
+**How often a coin must be sampled (15 December 2026).**
+For $m=\lfloor B\rfloor$ and $B\ge39$, a hard-budget rule that
+spends at most $\lfloor m/7\rfloor$ flips per coin has worst RMS
+coefficient above $0.50060$. At $256\le B<257$ the coefficient exceeds
+$0.50055042$ even with a limit of 100 flips per coin. Each pair of
+experiments uses a single gap law, which may be known. Counts include
+all revisits. The [Lean proofs](../research/2026-12-15-revisits/README.md)
+allow private randomization, arbitrary label choices and early stopping.
+These necessary conditions leave the unrestricted optimum open.
+
 **Balance scores and the cost of a hard cap (written proof, 12 December 2026).**
 The [second walk note](../research/2026-12-12-balance/balance.pdf) gives
 a single rule for all $\mu,q$ with RMS at most $0.507\,\omega_\mu(B^{-1/2})$
