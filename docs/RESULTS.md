@@ -256,6 +256,20 @@ report moments. The reduction from full randomized transcripts to that
 representation is written. The lower bound is specific to this sampling
 policy. The reference implementation is tested separately.
 
+**Two rounds for small drifts (research draft, 15 December 2026).**
+For $m=\lfloor B\rfloor\ge39$ and $0<2D\le3/\sqrt m$ almost surely,
+[one stay-or-switch decision](../research/2026-12-15-deep/README.md)
+achieves coefficient at most $0.50050$ without the gap law. Any
+preassigned allocation has worst coefficient above $0.50064$ even
+given the law. This makes the five-flip window worst over all budgets
+in this support class under either information convention. Both arguments
+use written proofs and exact arithmetic. The
+[Lean package](../research/2026-12-15-deep/lean/README.md) checks
+the sign reduction and the product inequality for binary experiments.
+It also quantifies the probability of exceeding the earlier per-label
+limits on their respective hard pairs. The four-type pair includes
+drifts outside this support class.
+
 **Adaptive exit probabilities (research draft, 15 December 2026).**
 A [revised rule](../research/2026-12-15-adaptive/README.md) attains
 $0.5051$ uniformly over hard budgets and populations. For $39\le B<44$
