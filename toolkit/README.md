@@ -1,34 +1,66 @@
 # Threshold toolkit
 
-A budget calculator and ready-to-run estimators for one question:
+Estimate the share of items whose success probability exceeds 50%.
+For example, how many questions can a model usually answer correctly?
+Each attempt costs one **flip**. Two questions with success rates
+of 90% and 51% both count as positive.
 
-> **What share of my items succeed more often than not?**
+[Quick start](#quick-start) · [Install](#install) · [Choose an estimator](#choosing-an-estimator) · [Research implementations](#research-implementations) · [Tests](#tests)
 
-Each item has a hidden success rate, and you learn about an item only by trying
-it, with each try costing something. Some examples:
+## Quick start
 
-- the share of test questions an AI model answers correctly more often than not
-  (an item is a question, a try is one graded answer);
-- the share of machines in a batch that fail more often than they work;
-- the share of simulated market scenarios in which a portfolio usually loses money.
+Run this in Python 3.10 or later from the `toolkit/` directory.
+The estimator needs only the standard library.
 
-The research in this repository calls a try a "flip", as in flipping a slightly
-unfair coin, and the tool uses the same word.
+```python
+from random import Random
+from threshold_toolkit import balance_estimate
 
-For a **known finite gap law and a known bound on the positive fraction**, the
-[rare-event calculator](#3-compute-the-rare-event-rate-for-a-known-finite-law)
-evaluates the paper's quantile rate functional and its inverse. To run an
-observable estimator for a known law, use the [known-law estimator and
-oracle guide](../docs/KNOWN_LAW_ESTIMATOR.md). It accepts finite atom tables
-or certified integrals for a continuous or mixed law.
+rng = Random(7)
+
+def new_item():
+    rate = rng.choice([0.2, 0.3, 0.8])
+    return lambda: rng.random() < rate
+
+result = balance_estimate(new_item, budget=4096, seed=3)
+print(round(result.estimate, 3), result.flips)  # 0.321 4096
+```
+
+The true share is one third. Only the 80% item clears the threshold.
+Each call to `new_item` draws a fresh item, and its returned function
+keeps the same hidden rate across retries. The walk uses its own seed
+for stopping decisions. Changing the seeds can change the estimate.
+
+| Goal | Where to start |
+|---|---|
+| Estimate a fraction with real data | [Connect a sampler](#2-run-it-on-your-items) · [Assumptions](#assumptions-and-limits) |
+| Choose a budget from guessed rates | [Budget calculator](#1-plan-the-budget) |
+| Study rare positives with a known gap law | [Calculate the rate for a finite law](#3-compute-the-rare-event-rate-for-a-known-finite-law) · [Run the estimator for a finite, continuous or mixed law](../docs/KNOWN_LAW_ESTIMATOR.md) |
+| Use a confidence interval, adapt to unknown gaps or certify a calculation | [Advanced modules](#advanced-modules) |
+
+## Install
+
+To use the toolkit from any directory, install it from the repository root.
+This also installs NumPy and SciPy for the budget planner. The second
+command compares four estimators on simulated questions.
+
+```sh
+python -m pip install ./toolkit
+python toolkit/examples/quickstart.py
+```
+
+Without installation, run `python -m threshold_toolkit` commands from
+`toolkit/` with the planner dependencies available. Run commands that
+name a path such as `toolkit/examples/quickstart.py` from the repository root.
 
 ## Choosing an estimator
 
-For a fixed number of attempts with no information about the items, start
-with **`balance_estimate`**. It uses exactly the whole number of flips in the
-budget, one at a time. The [written proof](../research/2026-12-12-balance/balance.pdf)
-assumes independent fresh items, conditionally independent flips and no
-items exactly at 50/50. The new proof has no Lean audit.
+For a fixed total budget and unknown item rates, start with
+**`balance_estimate`**. Both walks spend exactly $\lfloor B\rfloor$
+flips, one at a time. Their guarantees assume independent fresh items,
+independent attempts conditional on each item's rate, and no items
+exactly at 50/50. The table shows root-mean-square (RMS) error in
+percentage points for the [example population](#1-plan-the-budget).
 
 | Method | What you supply | Budget | On the ten rates below at 16,384 flips |
 |---|---|---|---:|
@@ -38,49 +70,63 @@ items exactly at 50/50. The new proof has no Lean audit.
 | `estimate_fraction` | Just the budget | Average | 25.08 points RMS, simulated |
 
 The [six comparisons](../research/2026-12-12-balance/README.md#comparison-on-the-same-six-populations)
-use 1,000 runs per simulation. The balance score reduces error sharply on
+use 1,000 runs per simulation. The balance walk reduces error sharply on
 the 49/51 example. The [first walk](../research/2026-12-12-walk/README.md#numerical-comparison)
-does better at 10/90. Majority voting supports parallel batches. `estimate_fraction` implements the
-original dyadic construction with a Lean-checked mathematical guarantee.
-Its 200-run example below uses a different seed and sample size.
+does better at 10/90. Majority voting supports parallel batches.
+`estimate_fraction` implements the original dyadic construction with a
+Lean-checked mathematical guarantee. Its 200-run example below uses a
+different seed and sample size.
 
 For a three-point RMS target on these gaps, the balance bound gives
 **42,279 flips**, compared with 54,826 for the first walk and 258,153 for
-the calculator's majority plan. All three calculations allow any split of signs at those gaps. The walk uses
-the guess only for planning. You can run it without a guess.
+the calculator's majority plan. All three calculations allow any split
+of signs at those gaps. Both walks use the guess only for planning.
 
-## Install
+## Research implementations
 
-Python 3.10 or newer with NumPy and SciPy. Either install it:
+The [packaged balance walk](threshold_toolkit/walk.py) has a
+[written bound](../research/2026-12-12-balance/balance.pdf) of
+$0.507\,\omega$ on RMS error. For a success rate $p$, the gap is
+$D=|p-1/2|$ and $\omega=\mathbb E\min(1,1/(D\sqrt B))$. The planner
+uses the guessed gaps to evaluate this multiplier. The sampler needs
+only a budget and access to attempts.
 
-```sh
-pip install ./toolkit
-```
+The following reference implementations live under [research/](../research/README.md).
+Use the full checkout and follow each guide from its own directory.
+The single-flip callbacks take a coin label and return **−1 or +1**.
+Repeated labels must reuse the same hidden rate. The toolkit's
+`new_item` interface instead returns a function producing Boolean outcomes.
 
-or run from the `toolkit/` folder without installing. The estimators themselves
-need only the standard library; NumPy and SciPy are used by the calculator.
+| Goal | Reference implementation | Evidence |
+|---|---|---|
+| Reproduce the $0.505\,\omega$ bound for every $B\ge1$ | [Quintic rule](../research/2026-12-15-quintic/README.md#using-the-rule) | Written proof and exact arithmetic with [Lean proofs of specific reductions](../research/2026-12-15-quintic/lean/README.md) |
+| Follow the $0.5055\,\omega$ theorem | [Renewal rule, `age_estimate`](../research/2026-12-15-universal/README.md#reproduction-and-example) | [Lean proof](../research/2026-12-15-universal/lean/README.md) for the mathematical rule. Python tests check the rounded weights separately. |
+| Allocate flips in a fixed number of rounds | [Batched sampler](../research/2026-12-15-batches/README.md#run-the-construction) | Written rate proof with Lean components. The callback receives a full round of requests. |
+| Try a two-round rule for small drifts | [Stay or switch](../research/2026-12-15-deep/README.md#use-and-verification) for $m=\lfloor B\rfloor\ge39$ and $0<2D\le3/\sqrt m$ | Written proof and exact checks with Lean components. The gap restriction depends on the budget. |
 
-Commands below that begin `python -m threshold_toolkit` work from any folder
-once the package is installed, and from `toolkit/` without installing.
-Commands that name a path, such as `python toolkit/examples/rare_events.py`,
-run from the repository root.
+These bounds concern worst-case error. A smaller bound gives no guarantee of
+a smaller error on a particular population. The [tests](#tests) cover Python
+behavior. Lean verifies mathematical statements and selected
+[numerical outputs](#kernel-checked-numerical-outputs).
 
 ## 1. Plan the budget
 
-Tell the calculator roughly what the items' success rates look like. There are
-three ways:
+Choose one way to describe the rates you expect.
 
 - `--rates 0.9,0.8,0.55,0.3` lists guessed rates, one per typical item;
 - `--rates-file rates.txt` reads them from a UTF-8 text file (commas, spaces or
   new lines; `#` starts a comment; a leading byte-order mark is ignored);
 - `--evenly-spread` means rates anywhere from 0% to 100%, equally likely.
 
-Then give either the flips you can afford (`--budget`) or the accuracy you need
-(`--target-error`):
+Give either the flips you can afford (`--budget`) or the accuracy you need
+(`--target-error`). This example uses 16,384 flips and ten equally likely rates.
 
 ```sh
 python -m threshold_toolkit --rates 0.9,0.8,0.7,0.6,0.55,0.52,0.45,0.3,0.2,0.1 --budget 16384
 ```
+
+<details>
+<summary>Sample calculator output for the ten rates</summary>
 
 ```
 Your guess: 10 guessed items, 60% of them above 50/50.
@@ -122,7 +168,9 @@ the versions pinned in the repository's
 digits of the simulated figures. The bounds and the simple plan are computed,
 not simulated, and do not depend on the version.
 
-How to read it:
+</details>
+
+### Reading the report
 
 - **Hard to call** counts items within $B^{-1/2}$ of 50/50. This is the gap
   scale in the theorem's modulus, not a lower bound on misclassification probability.
@@ -158,11 +206,15 @@ How to read it:
   items whose sides are merely unknown: a single item at 90% or 10% is settled
   far more accurately by flipping it repeatedly. The floor's constant, 1/6,
   is the best possible for a bound of this form
-  ([`SharpRMS/Full.lean`](../lean/ThresholdHC/SharpRMS/Full.lean)); the
-  ceiling's 512 is not. The two limits are a factor of 3,072 apart, which is
-  why the simulation is there.
+  ([`SharpRMS/Full.lean`](../lean/ThresholdHC/SharpRMS/Full.lean)).
+  The calculator prints the original dyadic ceiling of 512. The
+  [sharper analysis](../lean/ThresholdHC/UpperMoment/Full.lean) gives 36
+  for the same mathematical estimator. The [v6 bound of 12](../docs/RESULTS.md#minimax-law-and-unbiasedness)
+  uses a different calibration.
 - **Returns on more flips**: when many items sit near 50/50, extra flips buy
   less.
+
+### Choosing an error target
 
 The calculator searches a 1.25× grid of odd flip counts, so it does not promise
 the best plan among all possible counts. With `--target-error 0.03` instead of
@@ -193,9 +245,11 @@ the search meets the target before attempting a simulation above this limit.
 
 ## 2. Run it on your items
 
-Write two small functions. One picks a fresh item at random from your
-population, with replacement. The other tries that item once and returns `True`
-for a success:
+Replace the simulation in the [quick start](#quick-start) with your own
+`questions`, `ask_model` and `grade`. Sample questions with replacement.
+Each retry should produce a fresh answer and return `True` for success
+or `False` for failure. The three calls below are alternatives, each
+with its own budget.
 
 ```python
 import random
@@ -235,7 +289,7 @@ For majority voting and the dyadic method, pass `batched=True` to use
 parallel tries. The function for an item
 then takes a number `k` and returns how many of `k` fresh tries succeeded.
 
-`toolkit/examples/quickstart.py` runs the whole flow on simulated questions.
+[quickstart.py](examples/quickstart.py) runs the whole flow on simulated questions.
 
 ## 3. Compute the rare-event rate for a known finite law
 
@@ -326,8 +380,9 @@ python toolkit/examples/rare_events.py
 
 ## Assumptions and limits
 
-- Items are drawn independently at random, and repeated tries of one item are
-  independent. Drifting success rates or related items are not covered.
+- Draw fresh items independently. Repeated attempts must be independent
+  conditional on the selected item's fixed rate. Drifting success rates
+  or dependence across draws fall outside this model.
 - The line is fixed at 50/50: "succeeds more often than not". Other thresholds are
   not supported.
 - The simple plan's figures are only as good as your guess of how close items
@@ -335,24 +390,35 @@ python toolkit/examples/rare_events.py
   more clear-cut than they are. Guessed rates of exactly 0.5 are rejected:
   the cited theorems assume no mass at that rate. Do not change a genuine tie
   just to pass validation; such populations need a model that includes ties.
-- The proven method uses at most the budget you give it on average, and often
-  noticeably less, because it rounds the budget down to four times a power of
-  two. A single run can use several times the average.
-- The execution API requires a finite budget of at least four flips. The
-  standalone `two_success_average` requires iid calls, independent of its
+- Both `balance_estimate` and `walk_estimate` take a finite budget of at
+  least **one** flip. Majority voting takes positive item and trial counts
+  with an odd number of flips per item.
+- The dyadic method `estimate_fraction` takes a finite average budget of at
+  least **four** flips. It rounds down to four times a power of two. Expected
+  work stays within budget, but a single run can cost several times that amount.
+- The standalone `two_success_average` requires iid calls, independent of its
   random generator, with finite values and strictly positive costs bounded by
   a finite positive cap. Zero-cost calls are rejected to prevent a nonterminating
   pilot, as are calls whose cost divided by the cap underflows to zero.
-- What is machine-checked is the mathematical guarantee of the proven method, in
-  [`BlindUpper/Full.lean`](../lean/ThresholdHC/BlindUpper/Full.lean), and the
-  floor the calculator prints, difficulty / 6, in
-  [`SharpRMS/Full.lean`](../lean/ThresholdHC/SharpRMS/Full.lean) (the frozen
-  [`Tier6/Full.lean`](../lean/ThresholdHC/Tier6/Full.lean) proves difficulty / 64). This Python
-  code is not itself verified. Its tests check it against a separate
-  implementation of the paper's definitions, exact enumeration and the
-  calibration identities.
+- Lean checks the mathematical guarantee of the
+  [dyadic method](../lean/ThresholdHC/BlindUpper/Full.lean) and the
+  [floor of difficulty divided by six](../lean/ThresholdHC/SharpRMS/Full.lean).
+  The [frozen lower theorem](../lean/ThresholdHC/Tier6/Full.lean)
+  divides by 64. Python execution remains outside the proof. The tests
+  use a separate implementation of the paper's definitions, exact
+  enumeration and the calibration identities.
 
-## Research module: the rare-event selection functional
+## Advanced modules
+
+| Task | Guide |
+|---|---|
+| Bound the selection functional | [Exact and approximate selection](#research-module-the-rare-event-selection-functional) |
+| Impose a hard cap on an average-budget program | [Observation caps](#research-module-hard-observation-caps) |
+| Control error across repeated looks | [Confidence and sequential stopping](#research-modules-high-confidence-and-sequential-stopping) |
+| Learn an unknown gap law | [Finite candidates](#identify-a-law-from-supplied-finite-candidates) · [Small-gap mass](#certify-small-gap-mass-without-a-known-law) · [Arbitrary law](#adapt-to-an-arbitrary-unknown-gap-law) |
+| Check individual outputs in Lean | [Numerical certificates](#kernel-checked-numerical-outputs) |
+
+### Research module: the rare-event selection functional
 
 `threshold_toolkit.rare_event_functional` is a separate research computation,
 not part of the calculators or the estimators. For a known finite gap law, the
@@ -392,7 +458,7 @@ is Lean-checked, with its [entropy perturbation and compression components](../l
 the polynomial bit-complexity argument and this Python implementation are not. Resource
 or precision exhaustion raises an error instead of returning a partial result.
 
-## Research module: hard observation caps
+### Research module: hard observation caps
 
 `threshold_toolkit.budget_ladders` is a research driver, not a ready-made
 estimator. It turns *your* estimator, which uses at most `b` flips on average,
@@ -433,7 +499,7 @@ Python driver is not itself checked. The original paper proof is in the
 [hard-budget RMS package](../research/2026-10-30-hard-budget-rms/README.md).
 The module is not imported by the package itself.
 
-## Research modules: high confidence and sequential stopping
+### Research modules: high confidence and sequential stopping
 
 For an unknown gap distribution, `unknown_law_confidence` runs a sequence of
 observable sign-classification experiments. Its nested intervals cover the
@@ -487,7 +553,12 @@ samples, which gap-$1/2$ coins provide. It is not valid for repeated flips of
 coins with hidden, differing gaps.
 
 ```python
+from fractions import Fraction
 from threshold_toolkit.confidence_ladders import ConfidenceLadder, bernoulli_interval
+
+def coin_factory(rng):
+    sign = int(rng.random() < 0.1)
+    return lambda: sign
 
 def stage_program(cap, delta, rng):   # one stage: at most cap flips, failure delta
     heads = 0
@@ -525,20 +596,7 @@ themselves checked. The original paper proofs are in the
 [confidence-transfer package](../research/2026-10-30-confidence-transfer/README.md).
 Neither module is imported by the package itself.
 
-## Tests
-
-The [budget controller transition contract and audit](../docs/BUDGET_CONTROLLER_TRANSITIONS.md)
-documents cumulative authorization, pause versus timeout, terminal and failed
-states, and rejection of overlapping `advance_to` calls, including callback
-re-entry. It also maps these behaviors to the regression tests.
-
-```sh
-python -m unittest discover -s toolkit/tests -v
-```
-
-Code is Apache-2.0 and this guide is CC BY 4.0, like the rest of the repository.
-
-## Identify a law from supplied finite candidates
+### Identify a law from supplied finite candidates
 
 `threshold_toolkit.law_identification` plans and runs a paid sign-neutral
 pilot using exact rational moments. The true gap law must be a member of the
@@ -559,7 +617,7 @@ For a known law, `threshold_toolkit.known_law_confidence.known_law_ladder`
 provides the same continuation directly. Both interfaces expose
 `advance_to(total_budget)`; repeated calls at one allowance do no extra work.
 
-## Certify small-gap mass without a known law
+### Certify small-gap mass without a known law
 
 `threshold_toolkit.tail_mass` plans and runs a capped median of adaptive
 single-coin probes. It returns an upper confidence bound on
@@ -574,7 +632,7 @@ paper proof are Lean-checked for probes that read the original experiment's
 coins; see the [formal scope](../docs/ARBITRARY_LAW_TAIL.md). The Python
 execution is not Lean-verified.
 
-## Adapt to an arbitrary unknown gap law
+### Adapt to an arbitrary unknown gap law
 
 `threshold_toolkit.arbitrary_law_confidence.arbitrary_law_confidence`
 builds a nested confidence ladder from a fresh-coin factory, known rarity
@@ -591,7 +649,7 @@ The oracle comparison has a universal constant and a law-dependent onset.
 The theorem has a [complete Lean proof](../docs/ARBITRARY_LAW_FORMALIZATION.md#full-arbitrary-law-all-budget-controller);
 this Python implementation, its numerical enclosures and its PRNG are not Lean-verified.
 
-## Kernel-checked numerical outputs
+### Kernel-checked numerical outputs
 
 The opt-in `threshold_toolkit.deterministic_certificates` module checks actual
 exact square-root, logarithm and entropy outputs using the pinned Lean project.
@@ -615,3 +673,17 @@ original all-submeasure optimum. It certifies complete suffix counts, global
 intervals, true optimizer flags and relative approximation. Internal solver
 traces and polynomial verification cost remain unverified. See
 [usage and exact scope](../docs/GLOBAL_SELECTION_CERTIFICATES.md).
+
+## Tests
+
+Run the [test suite](tests/) from the repository root with the planner
+dependencies installed. The [budget controller transition contract and audit](../docs/BUDGET_CONTROLLER_TRANSITIONS.md)
+documents cumulative authorization, pause versus timeout, terminal and failed
+states, and rejection of overlapping `advance_to` calls, including callback
+re-entry. It also maps these behaviors to the regression tests.
+
+```sh
+python -m unittest discover -s toolkit/tests -v
+```
+
+Code is Apache-2.0 and this guide is CC BY 4.0, like the rest of the repository.

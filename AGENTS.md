@@ -7,12 +7,12 @@ within its scope. Use this guide for repository operations and
 
 ## Find the current source of truth
 
-- [README.md](README.md): problem, main results, reading paths, and a map of every
-  top-level folder and file.
+- [README.md](README.md): problem, main results, reading paths, and a [repository map](docs/README.md#repository-map).
 - [docs/README.md](docs/README.md) and [paper/README.md](paper/README.md): indexes of
   the guides and of the manuscripts.
-- [docs/RESULTS.md](docs/RESULTS.md): current mathematical claims, assumptions,
-  and verification boundaries. Read the relevant section before changing a claim.
+- [docs/RESULTS.md](docs/RESULTS.md): the theorem directory and generated v6 status table.
+  Read the relevant [theory chapter](docs/README.md#theory-chapters) for the
+  assumptions and proof boundaries before changing a claim.
 - [lean/README.md](lean/README.md): concept-to-module map and formal audit commands.
   The linked Lean specifications give the exact formal statements.
 - [docs/VERIFY.md](docs/VERIFY.md#choose-checks-by-task): checks by task,
@@ -78,18 +78,21 @@ the Route A construction checks in a temporary copy. Newer audits use `.runtime/
 temporary directories; see the [tool index](tools/README.md). Do not replace
 published evidence with a local rerun as a side effect of validation.
 
-For navigation-only edits, check relative links and heading anchors, run
-`git -c core.whitespace=cr-at-eol diff --check` (plain `--check` reports the CR of CRLF files as trailing
-whitespace) and `python tools/verify_locks.py`, and inspect the final file
-list. `verify_locks.py` checks `FROZEN.sha256` (including a deleted line, which
+For navigation-only edits, inspect the final file list and run
+
+- `python tools/check_doc_links.py` for local paths and heading anchors
+- `python tools/build_status_docs.py --check` for the generated status blocks
+- `git -c core.whitespace=cr-at-eol diff --check` to allow CRLF files
+- `python tools/verify_locks.py` for frozen sources and published records
+
+`verify_locks.py` checks `FROZEN.sha256` (including deleted lines that
 `freeze.py --verify` misses), the tier locks and the five published
-checksum manifests named in the script, and pins the digests of the manifests
-no tier lock lists, so a line deleted from any of them fails too. A deliberate
-change to one of those manifests updates its pinned digest in the script; if the diff touches a path in a
-specification lock, run that
-lock's audit too. A full Lean rebuild is
-unnecessary when proof sources, specifications, tools, and dependencies are
-unchanged.
+checksum manifests named in the script. It pins digests for manifests that
+no tier lock lists, so a deleted line in any of them fails the check too.
+A deliberate change to one of those manifests updates its pinned digest
+in the script. If the diff touches a path in a specification lock, run
+that lock's audit too. A full Lean rebuild is unnecessary when proof
+sources, specifications, tools and dependencies are unchanged.
 
 ## Report accurately
 

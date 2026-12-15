@@ -1,22 +1,28 @@
 # Lean proof navigation
 
-Use this map to find a formal statement, its proof, and the audit that checks it.
-[Results and scope](../docs/RESULTS.md) explains the mathematical assumptions;
-[verification setup](../docs/VERIFY.md#setup) covers Python, Lean, and Mathlib.
-Commands below run from the repository root.
+[Core library](#start-here) · [Research proofs](#research-proofs) ·
+[All core topics](#main-theorem-entry-points) ·
+[Proof changes](#making-and-checking-a-proof-change)
 
-`ThresholdHC/` holds 1,784 Lean files: 151 top-level directories and seven root
-files beside them. Most results have a
-directory with a `Specification.lean`, which states the targets, and a
-`Full.lean`, which proves them. `ThresholdHC.lean` is the frozen root of the
-original 33 modules; a default `lake build` reaches only those.
+For a first check, follow the [setup instructions](../docs/VERIFY.md#setup)
+and [replay examples](../docs/VERIFY.md#verify-a-claim).
+Commands here run from the repository root. Read the
+[mathematical assumptions](../docs/RESULTS.md) alongside each formal statement.
 
 ## Start here
 
+The core library lives in [ThresholdHC/](ThresholdHC/). Its 1,784 Lean
+files span 151 directories and seven files at the top level. Most
+developments state their targets in `Specification.lean` and prove them
+in `Full.lean`. A default `lake build` follows the [frozen root](ThresholdHC.lean)
+and reaches only the original 33 modules. Use the result's audit for
+the proof you want to check. Run the tier audits in a disposable checkout
+because they overwrite tracked evidence.
+
 | To check | Open | Run |
 |---|---|---|
-| The main RMS law, lower side: sharp constant $1/6$ | [SharpRMS](ThresholdHC/SharpRMS/Specification.lean) | `python tools/verify_sharp_rms.py` |
-| The main RMS law, upper side: constant $12$ | [UpperScale](ThresholdHC/UpperScale/Specification.lean) | `python tools/verify_upper_scale.py` |
+| v6 expected-budget RMS lower bound, sharp constant $1/6$ | [SharpRMS](ThresholdHC/SharpRMS/Specification.lean) | `python tools/verify_sharp_rms.py` |
+| v6 expected-budget RMS upper bound, constant $12$ | [UpperScale](ThresholdHC/UpperScale/Specification.lean) | `python tools/verify_upper_scale.py` |
 | The frozen upper target, constant $512$ | [BlindUpper](ThresholdHC/BlindUpper/Specification.lean) | `python tools/verify_blind_upper_components.py --sequential` |
 | The original frozen lower target, constant $1/64$ | [Tier6](ThresholdHC/Tier6/Specification.lean) | `python tools/verify_tier6.py --sequential --require-complete` |
 | Confidence radius | [Confidence](ThresholdHC/Confidence/Specification.lean) | `python tools/verify_confidence.py` |
@@ -25,12 +31,33 @@ original 33 modules; a default `lake build` reaches only those.
 | The critical quadratic law | [CriticalEntropy](ThresholdHC/CriticalEntropy/CriticalMinimax.lean), [CriticalUpper](ThresholdHC/CriticalUpper/Full.lean) | `python tools/verify_critical_components.py --sequential`, `python tools/verify_critical_upper_components.py --sequential` |
 | Adaptation to an unknown gap law | [ArbitraryLawController](ThresholdHC/ArbitraryLawController/Full.lean) | `python tools/verify_arbitrary_law_controller.py` |
 
-The sections below list every development:
-[main theorem entry points](#main-theorem-entry-points) by topic,
-[foundations](#foundations-and-supporting-developments), and
-[how to make and check a proof change](#making-and-checking-a-proof-change).
+For shared lemmas and the original model see
+[foundations and supporting developments](#foundations-and-supporting-developments).
+
+## Research proofs
+
+The December 2026 packages live under [research/](../research/README.md).
+They use the pinned toolchain and have separate replay commands. The
+[core library audit](../docs/VERIFY.md#whole-project-build-axioms-and-kernel-replay)
+covers `lean/ThresholdHC/` only. Follow each topic link for the audit
+instructions and the boundary between the Lean proofs and written arguments.
+
+| Topic and audit | Exact types | What Lean verifies |
+|---|---|---|
+| [Sharp constants and five flips](../research/2026-12-15-sharp-lean/README.md) | [Audit](../research/2026-12-15-sharp-lean/Audit.lean) | Both fixed-law minimax limits in the observed-prefix model and the optimizer formulas for the five-flip window. The [historical model adapter](../research/2026-12-15-sharp-lean/Tier6.md) has its own check. |
+| [Hard-budget renewal-age rule](../research/2026-12-15-universal/lean/README.md) | [Statements](../research/2026-12-15-universal/lean/Statements.lean) | The full $0.5055$ RMS bound for every $B\ge1$ and a separate lower bound for a restricted family of balance walks. |
+| [Quintic rule](../research/2026-12-15-quintic/lean/README.md) | [Statements](../research/2026-12-15-quintic/lean/Statements.lean) | Conditional variance, interpolation and risk reductions. The [full $0.505$ bound](../research/2026-12-15-quintic/README.md) also uses written proofs and exact arithmetic. |
+| [Tilted walk](../research/2026-12-15-adaptive/lean/README.md) | [Statements](../research/2026-12-15-adaptive/lean/Statements.lean) | The stopping law, stationary mean age bound and a conditional renewal comparison. |
+| [Per-coin limits](../research/2026-12-15-revisits/README.md#proofs-and-verification) | [Statements](../research/2026-12-15-revisits/lean/Statements.lean) | Lower bounds under a one-seventh cap for $B\ge39$ and a 100-flip cap for $256\le B<257$, including revisits. |
+| [Two-label decisions](../research/2026-12-15-deep/lean/README.md) | [Statements](../research/2026-12-15-deep/lean/Statements.lean) | The sign reduction, a product bound for binary experiments and two lower bounds on long-visit probabilities. |
+| [Allocation rounds](../research/2026-12-15-batches/lean/README.md) | [Statements](../research/2026-12-15-batches/lean/Statements.lean) | Conditional risk, posterior and allocation calculations used in the rate proofs. |
+| [One unknown signed drift](../research/2026-12-15-pure/lean/README.md) | [Statements](../research/2026-12-15-pure/lean/Statements.lean) | Polynomial signs, Gaussian integral comparison and a conditional maximum theorem. The numerical limit requires separate checks. |
 
 ## Main theorem entry points
+
+- [Main law and unbiasedness](#the-original-experiment-the-main-law-confidence-unbiased-estimation) · [Critical law](#the-critical-quadratic-law) · [Power margins](#power-margins)
+- [Entropy and tails](#the-entropytail-law-and-ψ) · [Quantiles](#quantile-forms-and-the-selection-comparison) · [Stopping and caps](#stopping-programs-caps-and-hard-budgets) · [Confidence](#confidence-and-localization)
+- [Smooth densities and observed states](#smooth-densities-and-observed-states) · [Output certificates](#finite-law-computation-and-output-certificates) · [Unknown laws](#unknown-gap-law)
 
 Read a development's `Specification.lean` first, where one exists, then its
 final theorem and the imported model/proof modules. The audit checks exact target types and transitive
@@ -120,10 +147,10 @@ overwrite tracked files under `results/`. Run them in a disposable checkout.
 | The clipping boundary of the nonlinear-population audit note: under bounded kurtosis the clipped squared risk is at least $\min\{\sigma^2,\rho^2\}/(256K^2)$ (RMS $\min\{\rho,\sigma\}/(16K)$), with the uniform corollary; independent seed noise keeps $F$ unbiased, adds $\varepsilon M^2$ to the variance and at most $\varepsilon\rho^2$ to the risk, also in the original experiment | [Specification](ThresholdHC/ClippingBoundary/Specification.lean), [Pointwise](ThresholdHC/ClippingBoundary/Pointwise.lean), [Kurtosis](ThresholdHC/ClippingBoundary/Kurtosis.lean), [Uniform](ThresholdHC/ClippingBoundary/Uniform.lean), [Noise](ThresholdHC/ClippingBoundary/Noise.lean), [NoisyEstimator](ThresholdHC/ClippingBoundary/NoisyEstimator.lean), [Full](ThresholdHC/ClippingBoundary/Full.lean), [record](../results/clipping-boundary-20261121/README.md) | `python tools/verify_clipping_boundary.py --replay` |
 | The fixed-plan majority bound: $n$ coins with $2k+1$ flips each and the majority share have expected work $n(2k+1)$, bias at most $e_m$, extended variance at most $1/(4n)$ and RMS at most $\sqrt{e_m^2+1/(4n)}$ over all sign laws; for uniform rates $e_m=\binom{2a}{a}/2^{2a+1}=1/(2a\,\mathrm B(a,1/2))$ | [Specification](ThresholdHC/FixedPlan/Specification.lean), [Tail](ThresholdHC/FixedPlan/Tail.lean), [Output](ThresholdHC/FixedPlan/Output.lean), [Risk](ThresholdHC/FixedPlan/Risk.lean), [Integral](ThresholdHC/FixedPlan/Integral.lean), [Full](ThresholdHC/FixedPlan/Full.lean), [record](../results/fixed-plan-20261121/README.md) | `python tools/verify_fixed_plan.py --replay` |
 | The stopping-program factor of the rms-constants review: $R\le P_\infty\le(3\sqrt7/2)R$, so $R\le P_N\le3\sqrt7\,R<8R$ for $N\ge4B/9$, and the genie test with any $U\ge P_N$, $L\le G_N$, $U\le2L$ | [Specification](ThresholdHC/ProgramFactor/Specification.lean), [Absorption](ThresholdHC/ProgramFactor/Absorption.lean), [Population](ThresholdHC/ProgramFactor/Population.lean), [Modulus](ThresholdHC/ProgramFactor/Modulus.lean), [Full](ThresholdHC/ProgramFactor/Full.lean), [record](../results/program-factor-20261121/README.md) | `python tools/verify_program_factor.py --replay` |
-| The explicit fixed-cap estimate: if $1\notin\mathcal V_L$, then $h=1-\operatorname{proj}_{\mathcal V_L}1$ is nonzero with finite $L^\infty(\mu)$ norm, orthogonal to the odd monomials, $\int h=\int h^2>0$, and $\Delta_N/2\ge\rho\|h\|_2^2/(4\|h\|_\infty)$ | [Specification](ThresholdHC/CapIdentificationEstimate/Specification.lean), [Estimate](ThresholdHC/CapIdentificationEstimate/Estimate.lean), [Full](ThresholdHC/CapIdentificationEstimate/Full.lean), [record](../results/cap-identification-estimate-20261121/README.md) | `python tools/verify_cap_identification_estimate.py --replay` |
+| The explicit fixed-cap estimate: if $1\notin\mathcal V_L$, then $h=1-\operatorname{proj}_{\mathcal V_L}1$ is nonzero with finite $L^\infty(\mu)$ norm, orthogonal to the odd monomials, $\int h=\int h^2>0$, and $\Delta_N/2\ge\rho\lVert h\rVert_2^2/(4\lVert h\rVert_\infty)$ | [Specification](ThresholdHC/CapIdentificationEstimate/Specification.lean), [Estimate](ThresholdHC/CapIdentificationEstimate/Estimate.lean), [Full](ThresholdHC/CapIdentificationEstimate/Full.lean), [record](../results/cap-identification-estimate-20261121/README.md) | `python tools/verify_cap_identification_estimate.py --replay` |
 | The zero-atom split $K_\alpha=\min\{\rho,z+(1-z)K_{\eta,\rho/(1-z)}\}$ for $\alpha=z\delta_0+(1-z)\eta$, and its form for every law on $[0,1/2]$ with $\alpha\{0\}<1$ | [Specification](ThresholdHC/ZeroAtomSplit/Specification.lean), [Support](ThresholdHC/ZeroAtomSplit/Support.lean), [Full](ThresholdHC/ZeroAtomSplit/Full.lean), [record](../results/zero-atom-split-20261121/README.md) | `python tools/verify_zero_atom_split.py --replay` |
 | The threshold form of the target: $\theta=G_{\mu,q}(P>1/2)$ for every gap law and sign law | [Specification](ThresholdHC/LatentThreshold/Specification.lean), [Threshold](ThresholdHC/LatentThreshold/Threshold.lean), [Full](ThresholdHC/LatentThreshold/Full.lean), [record](../results/latent-threshold-20261121/README.md) | `python tools/verify_latent_threshold.py --replay` |
-| The population class and the $G$-form of the target: every $G_{\mu,q}$ has magnitude law $\mu$, every law of $P$ on $[0,1]$ with $|P-1/2|\sim\mu$ is some $G_{\mu,q}$, so $\mathcal G(\mu)$ is exactly that set, and $\theta=P_G(P>1/2)$ for every $q$ representing $G$ | [Specification](ThresholdHC/LatentDisintegration/Specification.lean), [Magnitude](ThresholdHC/LatentDisintegration/Magnitude.lean), [Disintegration](ThresholdHC/LatentDisintegration/Disintegration.lean), [Full](ThresholdHC/LatentDisintegration/Full.lean), [record](../results/latent-disintegration-20261121/README.md) | `python tools/verify_latent_disintegration.py --replay` |
+| The population class and the $G$-form of the target: every $G_{\mu,q}$ has magnitude law $\mu$, every law of $P$ on $[0,1]$ with $\lvert P-1/2\rvert\sim\mu$ is some $G_{\mu,q}$, so $\mathcal G(\mu)$ is exactly that set, and $\theta=P_G(P>1/2)$ for every $q$ representing $G$ | [Specification](ThresholdHC/LatentDisintegration/Specification.lean), [Magnitude](ThresholdHC/LatentDisintegration/Magnitude.lean), [Disintegration](ThresholdHC/LatentDisintegration/Disintegration.lean), [Full](ThresholdHC/LatentDisintegration/Full.lean), [record](../results/latent-disintegration-20261121/README.md) | `python tools/verify_latent_disintegration.py --replay` |
 | The time-uniform remark: every estimate from the seed and the first $n$ observations obeys the fixed-budget coefficient $10^{-17}$, so every time-uniform interval envelope satisfies display (TU1) with $10^{-22}$ at every $n\ge2$ with $\log\log n\le(10^{10}-1)\log(1/\delta)$ | [Specification](ThresholdHC/StoppedTimeUniform/Specification.lean), [Prefix](ThresholdHC/StoppedTimeUniform/Prefix.lean), [Full](ThresholdHC/StoppedTimeUniform/Full.lean), [record](../results/stopped-time-uniform-20261121/README.md) | `python tools/verify_stopped_time_uniform.py --replay` |
 | The two-sided time-uniform order in one model: the known-law stage family, run as one online policy in the original experiment, has joint coverage and width control with envelope at most $1500002\,\mathcal K(n/\Lambda(n,\delta))$ for $n\ge1$ and $3000004\,\mathcal K(n/\lambda(n))$ for $n\ge3$, and with the lower bound (TU1) its envelope lies between $10^{-22}\mathcal K(n/\lambda(n))$ at arbitrarily late budgets and $3000004\,\mathcal K(n/\lambda(n))$ | [Specification](ThresholdHC/TimeUniformTwoSided/Specification.lean), [Online](ThresholdHC/TimeUniformTwoSided/Online.lean), [Scale](ThresholdHC/TimeUniformTwoSided/Scale.lean), [Full](ThresholdHC/TimeUniformTwoSided/Full.lean), [record](../results/time-uniform-two-sided-20261121/README.md) | `python tools/verify_time_uniform_two_sided.py --replay` |
 | Corollaries `cor:one-gap` and `cor:mse` of the finite-gap manuscript: at a point mass $10^{-17}\le R/\min\{\rho,\sqrt\rho/(d\sqrt B)\}\le28000$; for finite laws the squared risk lies between $c_0^2$ and $2C_0^2$ times $\min\{\rho^2,T_h^2+\rho\Gamma_\kappa/B\}$, and with $(J_\nu^2+\rho\Gamma_\kappa)/B$ once $B\ge d^{-2}$ at every atom | [Specification](ThresholdHC/FiniteGapCorollaries/Specification.lean), [Corollaries](ThresholdHC/FiniteGapCorollaries/Corollaries.lean), [Full](ThresholdHC/FiniteGapCorollaries/Full.lean), [record](../results/finite-gap-corollaries-20261121/README.md) | `python tools/verify_finite_gap_corollaries.py --replay` |
