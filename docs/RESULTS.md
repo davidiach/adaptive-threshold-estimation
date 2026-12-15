@@ -225,6 +225,24 @@ respectively. This leaves the optimal universal expected-work coefficient
 for known laws in $[1/2,0.507]$. [Rational certificates, code and benchmarks](../research/2026-12-12-balance/README.md)
 accompany the proof. Neither walk note has a Lean audit.
 
+**Renewal ages, cubic scores and finite windows (research draft, 15 December 2026).**
+The [new construction](../research/2026-12-15-universal/README.md)
+lowers the common hard-budget upper coefficient to $0.5052$. It also
+applies with a supplied gap law and under an expected budget. Separate
+rules attain $0.50051$ on $1\le B<39$ outside $[5,6)$. Together with
+the five-flip optimizer formulas this identifies the worst window in
+that range for both problems. The cubic score, finite-window improvements
+and point-mass comparisons have written proofs with exact arithmetic
+certificates. The global sharp coefficient remains open.
+
+The [Lean audit](../research/2026-12-15-universal/lean/README.md)
+proves $0.5055$ for the simpler renewal-age rule at every real $B\ge1$.
+It also proves a coefficient strictly above $0.5033$ at every $B\ge4096$
+for repeated balance walks with predictable cap lotteries and conditional
+report moments. The reduction from full randomized transcripts to that
+representation is written. The lower bound is specific to this sampling
+policy. The reference implementation is tested separately.
+
 **A hard-budget walk (paper proof, 12 December 2026).** Under the same
 positive-gap and iid assumptions, the [walk note](../research/2026-12-12-walk/walk.pdf)
 gives one rule for all $\mu,q$, with exactly $\lfloor B\rfloor$ flips and

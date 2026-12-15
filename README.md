@@ -35,6 +35,14 @@ of $0.500513$ suffices. That puts the upper guarantee **within 1.3% of
 optimal**. For every budget there is a population where occasional longer
 runs strictly improve minimax error at the same expected cost.
 
+**15 December update.** A [cubic exit score](research/2026-12-15-universal/README.md)
+lowers the all-budget guarantee to **0.5052**, within 0.93% of the
+five-flip lower bound for a common rule. For fewer than 39 flips,
+every window except five admits 0.50051. These improvements have
+written proofs and exact arithmetic certificates. A separate
+[Lean verification](research/2026-12-15-universal/lean/README.md)
+proves **0.5055** for the simpler renewal-age rule at every budget.
+
 The [first walk](research/2026-12-12-walk/README.md) gave $1/\sqrt3$.
 The new note also improves the uncapped unbiased variance–work bound from
 $I^2/4$ to $I^2/6$ for finite $I=\mathbb E[1/D]$. Both notes have written
