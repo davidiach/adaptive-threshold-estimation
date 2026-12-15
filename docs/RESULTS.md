@@ -170,6 +170,33 @@ Here $r_\mu(B,\delta)$ is the minimax uniform error radius at failure probabilit
 The sharp lower constant for $B\ge1$ is settled. The Lean-checked sides
 are a factor $72$ apart.
 
+**Exact large-budget constants (research draft, 15 December 2026).**
+The [efficiency paper](../research/2026-12-15-efficiency/efficiency.pdf)
+takes a fixed known gap law and arbitrary measurable sign laws. If
+$I=\mathbb E[1/D]<\infty$, the limit of $B$ times minimax squared error
+under either budget equals the optimal unbiased variance–work product,
+attained by a one-coin procedure. It equals $I^2/16$ exactly for point
+masses. A [law-independent heat walk](../research/2026-12-15-efficiency/heat/README.md)
+gives an upper bound $I^2/8$ using a rational certificate.
+
+If $I=\infty$ and $F(td)/F(d)\to t$ as $d\downarrow0$ for every $t>0$,
+where $F(d)=\mu((0,d])$, both minimax RMS errors divided by
+$\omega_\mu(B^{-1/2})$ tend to $0.32673243\ldots$. A capped heat walk
+achieves that limit without knowing the law. The balance walk below
+has limiting coefficient $\sqrt3/4$ on the same class. The
+[package](../research/2026-12-15-efficiency/README.md) includes numerical
+examples where raw RMS rises and separate notes on five flips,
+unknown gaps and rare deterministic coins.
+A [separate Lean audit](../research/2026-12-15-sharp-lean/README.md)
+checks both minimax limits in the observed-prefix model, one-coin
+attainment, the inspection comparison, both clipped central limit
+theorems and the asymptotic saving. The audit also covers the uncapped
+$I^2/8$ bound for every law with finite $I$ and the exact five-flip
+optimizer formulas. A [supplementary proof](../research/2026-12-15-sharp-lean/Tier6.md)
+transfers the expected-budget lower bound to the historical infinite-tape
+model. The reverse inequality is a written proof. There has been no
+independent specialist review.
+
 **Balance scores and the cost of a hard cap (written proof, 12 December 2026).**
 The [second walk note](../research/2026-12-12-balance/balance.pdf) gives
 a single rule for all $\mu,q$ with RMS at most $0.507\,\omega_\mu(B^{-1/2})$
