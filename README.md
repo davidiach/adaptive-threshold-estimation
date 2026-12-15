@@ -7,14 +7,22 @@ estimate the fraction of coins that favour heads? This repository answers the
 question up to constant factors. It holds a research paper, proofs checked in
 Lean 4 with Mathlib, and a Python toolkit.
 
-**New research, 12 December 2026.** A [seven-page note](research/2026-12-12-walk/walk.pdf)
-gives a single estimator that spends exactly $\lfloor B\rfloor$ flips and
-bounds RMS error by $\omega_\mu(B^{-1/2})/\sqrt3$. Its uncapped version
-improves the stated unbiased variance–work bound from $713I^2$ to $I^2/4$
-when $I=\mathbb E[1/D]$ is finite.
-These are **written proofs**, separate from the Lean-checked v6 results below.
-[Run the walk](toolkit/README.md#2-run-it-on-your-items) ·
-[Proof checks and six comparisons](research/2026-12-12-walk/README.md)
+**12 December 2026 · [The cost of a hard flip budget](research/2026-12-12-balance/balance.pdf)**
+
+One estimator spends exactly $\lfloor B\rfloor$ flips and achieves RMS
+at most $0.507\,\omega_\mu(B^{-1/2})$ without knowing the gap distribution.
+Even with that distribution known, no universal hard-budget coefficient
+of $0.500513$ suffices. That puts the upper guarantee **within 1.3% of
+optimal**. For every budget there is a population where occasional longer
+runs strictly improve minimax error at the same expected cost.
+
+The [first walk](research/2026-12-12-walk/README.md) gave $1/\sqrt3$.
+The new note also improves the uncapped unbiased variance–work bound from
+$I^2/4$ to $I^2/6$ for finite $I=\mathbb E[1/D]$. Both notes have written
+proofs and exact arithmetic checks, separate from the Lean-checked v6 results.
+
+[Run the estimator](toolkit/README.md#2-run-it-on-your-items) ·
+[Proof checks and six comparisons](research/2026-12-12-balance/README.md)
 
 ## Start here
 
@@ -242,8 +250,8 @@ Use a disposable checkout for reproduction: some checks write diagnostic files.
   Hoeffding replication count of the finite-cell observable-state bound
   ([records](results/README.md)).
 - **Constants of the main law.** The Lean-checked bounds are $1/6$ and
-  $12$. The [walk proof](research/2026-12-12-walk/README.md) narrows the
-  ratio to $2\sqrt3$ on paper. Formal verification of the walk and the
+  $12$. The [balance proof](research/2026-12-12-balance/README.md) narrows the
+  ratio of upper to lower bounds to $3.042$ on paper. Formal verification of the walk and the
   sharp universal upper coefficient remain open. For budgets of at least 25
   the best lower constant is known only to lie in
   $[0.175198,\,0.186752]$.

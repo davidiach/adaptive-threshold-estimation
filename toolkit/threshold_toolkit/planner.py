@@ -1,12 +1,12 @@
 """Planning calculator: how accurate can an estimate be at a given flip budget?
 
 Everything here starts from a guess at the items' success probabilities.
-It compares three ways to spend the flips:
+It compares four ways to spend the flips:
 
 - the simple plan: flip each of n fresh items m times and count majority
   successes. Its error has an exact formula, given the guess.
-- the hard-budget walk in walk.py, using the separate paper bound on RMS
-  error. The walk itself does not use this guess.
+- two hard-budget walks in walk.py, using their written RMS bounds.
+  The walks themselves do not use this guess.
 - the proven no-tuning estimator in estimator.py, simulated on the guess.
   Simulation is numerical evidence for that guess, not a guarantee. Each
   simulation also gives a one-sided upper confidence bound on its error, and
@@ -41,6 +41,7 @@ from .estimator import R_LEVEL, budget_level, level_probability, threshold
 
 FLOOR_FACTOR = 1 / 6
 CEILING_FACTOR = 512
+BALANCE_FACTOR = 0.507  # Written proof in research/2026-12-12-balance.
 WALK_FACTOR = 1 / math.sqrt(3)  # Written proof in research/2026-12-12-walk.
 
 
@@ -187,6 +188,11 @@ def difficulty(population: Population, budget: float) -> float:
 def floor_budget(population: Population, target: float) -> float:
     """Invert the proven floor numerically; inf means beyond float range, not impossible."""
     return _modulus_budget(population, target, FLOOR_FACTOR)
+
+
+def balance_budget(population: Population, target: float) -> float:
+    """Numerically invert the 0.507 bound for balance_estimate. Round up."""
+    return _modulus_budget(population, target, BALANCE_FACTOR)
 
 
 def walk_budget(population: Population, target: float) -> float:
@@ -608,6 +614,11 @@ class BudgetPlan:
     proven_ceiling: float
     quadruple_ratio: float
     """difficulty at 4x the budget divided by difficulty now (0.5 is the best case)."""
+
+    @property
+    def balance_bound(self) -> float:
+        """RMS ceiling for balance_estimate under the guessed gap law."""
+        return BALANCE_FACTOR * self.difficulty
 
     @property
     def walk_bound(self) -> float:

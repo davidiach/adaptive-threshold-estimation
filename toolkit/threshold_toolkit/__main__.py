@@ -13,7 +13,7 @@ from typing import List, Optional
 
 from .planner import (FLOOR_FACTOR, MAX_SIMULATED_BUDGET, SEARCH_FACTOR, EvenlySpread,
                       GuessedRates, MajorityPlan, Population, Simulation, plan_budget,
-                      plan_target, walk_budget)
+                      balance_budget, plan_target, walk_budget)
 
 
 def read_rates(text: str) -> List[float]:
@@ -79,6 +79,10 @@ def _budget_report(population: Population, budget: float, runs: int, seed: int,
         f"    typical error on your guess: {_error(simple.error_on_guess)}",
         f"    at most {simple.worst_case_error:.3g} however these items fall on either side of 50/50",
         "",
+        "  Hard-budget walk (balance_estimate, written proof only):",
+        f"    RMS bound {plan.balance_bound:.3g} for these gaps under any split, "
+        f"{math.floor(budget):,} flips every run",
+        "",
         "  Hard-budget walk (walk_estimate, written proof only):",
         f"    RMS bound {plan.walk_bound:.3g} for these gaps under any split, "
         f"{math.floor(budget):,} flips every run",
@@ -128,12 +132,13 @@ def _target_report(population: Population, target: float, runs: int, seed: int,
             print(f"Simple plan: {_simple_plan(simple, total=True)}\n"
                   "  meets the target however these items fall on either side of 50/50\n"
                   f"  (at most {simple.worst_case_error:.3g}; {simple.error_on_guess:.3g} on your guess)\n")
-        cap = walk_budget(population, target)
-        print("Hard-budget walk (walk_estimate, written proof only):")
-        if math.isfinite(cap):
-            print(f"  about {math.ceil(cap):,} flips suffice for these gaps, any split.\n")
-        else:
-            print("  required bound exceeds floating-point budget range.\n")
+        for name, invert in (("balance_estimate", balance_budget), ("walk_estimate", walk_budget)):
+            cap = invert(population, target)
+            print(f"Hard-budget walk ({name}, written proof only):")
+            if math.isfinite(cap):
+                print(f"  about {math.ceil(cap):,} flips suffice for these gaps, any split.\n")
+            else:
+                print("  required bound exceeds floating-point budget range.\n")
         print(f"Proven no-tuning method (dyadic), simulated at doubling budgets ({runs} runs each):")
         print(f"  {'budget':>12}  {'typical error':>13}  {'upper bound*':>12}  {'avg flips':>11}  "
               f"{'99% of runs at most':>19}")

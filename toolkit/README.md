@@ -25,26 +25,28 @@ or certified integrals for a continuous or mixed law.
 ## Choosing an estimator
 
 For a fixed number of attempts with no information about the items, start
-with **`walk_estimate`**. It uses exactly the whole number of flips in the
-budget, one at a time. The [written proof](../research/2026-12-12-walk/walk.pdf)
+with **`balance_estimate`**. It uses exactly the whole number of flips in the
+budget, one at a time. The [written proof](../research/2026-12-12-balance/balance.pdf)
 assumes independent fresh items, conditionally independent flips and no
 items exactly at 50/50. The new proof has no Lean audit.
 
 | Method | What you supply | Budget | On the ten rates below at 16,384 flips |
 |---|---|---|---:|
+| `balance_estimate` | Just the budget | Hard cap | 3.59 points RMS, simulated |
 | `walk_estimate` | Just the budget | Hard cap | 4.26 points RMS, simulated |
 | `majority_vote_estimate` | Items and flips per item, planned from a guess | Hard cap | 5.91 points RMS, calculated |
 | `estimate_fraction` | Just the budget | Average | 25.08 points RMS, simulated |
 
-The [six comparisons](../research/2026-12-12-walk/README.md#numerical-comparison)
-use 1,000 runs per simulation. Majority voting wins on two examples near
-50/50 and supports parallel batches. `estimate_fraction` implements the
+The [six comparisons](../research/2026-12-12-balance/README.md#comparison-on-the-same-six-populations)
+use 1,000 runs per simulation. The balance score reduces error sharply on
+the 49/51 example. The [first walk](../research/2026-12-12-walk/README.md#numerical-comparison)
+does better at 10/90. Majority voting supports parallel batches. `estimate_fraction` implements the
 original dyadic construction with a Lean-checked mathematical guarantee.
 Its 200-run example below uses a different seed and sample size.
 
-For a three-point RMS target on these gaps, the walk bound gives about
-**54,826 flips**, compared with 258,153 for the calculator's majority plan.
-Both calculations allow any split of signs at those gaps. The walk uses
+For a three-point RMS target on these gaps, the balance bound gives
+**42,279 flips**, compared with 54,826 for the first walk and 258,153 for
+the calculator's majority plan. All three calculations allow any split of signs at those gaps. The walk uses
 the guess only for planning. You can run it without a guess.
 
 ## Install
@@ -91,6 +93,9 @@ At an average budget of 16,384 flips:
     typical error on your guess: 0.0591 (about 5.9 percentage points)
     at most 0.0713 however these items fall on either side of 50/50
 
+  Hard-budget walk (balance_estimate, written proof only):
+    RMS bound 0.0482 for these gaps under any split, 16,384 flips every run
+
   Hard-budget walk (walk_estimate, written proof only):
     RMS bound 0.0549 for these gaps under any split, 16,384 flips every run
 
@@ -130,7 +135,10 @@ How to read it:
   whichever side each one is on. You
   could have the sides wrong in your guess and it still holds; only the
   closeness has to be right.
-- **Hard-budget walk** shows the paper bound $\omega/\sqrt3$, evaluated
+- **Hard-budget walk** first shows the $0.507\,\omega$ RMS bound for
+  `balance_estimate`. Read it with `plan_budget(...).balance_bound` or
+  invert it with `balance_budget(population, target)`. Round up to whole flips.
+  The original `walk_estimate` uses the paper bound $\omega/\sqrt3$, evaluated
   in floating point. `plan_budget(...).walk_bound` gives the same number.
   `walk_budget(population, target)` numerically inverts that bound. Round
   up to a whole flip. The true error can be smaller, and incorrect guessed
@@ -191,14 +199,14 @@ for a success:
 
 ```python
 import random
-from threshold_toolkit import majority_vote_estimate, estimate_fraction, walk_estimate
+from threshold_toolkit import majority_vote_estimate, estimate_fraction, balance_estimate
 
 def new_item():
     question = random.choice(questions)
     return lambda: grade(ask_model(question))   # one try: True or False
 
 # The walk needs no planning inputs. Use only one method per budget.
-result = walk_estimate(new_item, budget=16384)
+result = balance_estimate(new_item, budget=16384)
 print(result.estimate, result.flips, result.completed)
 
 # The simple plan, using the numbers the calculator gave you:
@@ -209,18 +217,19 @@ result = estimate_fraction(new_item, budget=16384)
 print(result.estimate, result.flips)
 ```
 
-The walk accepts single flips only. `result.items` includes an unfinished
+Both walks accept single flips only. `result.items` includes an unfinished
 last item if there is one. `result.completed` counts the scores averaged.
 `result.variance_estimate` estimates the sampling variance of the raw
 average, excluding truncation bias. It is absent for a single call and
 is never a confidence bound. Use an independent random stream for the
 items and the walk. Pass `seed=` to reproduce the walk's decisions.
 
-For an unbiased score on one item, `unbiased_walk(new_item())` returns
+For an unbiased score on one item, `unbiased_balance(new_item())` returns
 `(score, flips)`. Work is unbounded, with mean one divided by the item's
 distance from 50/50. The score can be negative or greater than one.
 Clipping it or interrupting the call can destroy unbiasedness. Finite
-population mean work and variance require finite mean inverse gap.
+population mean work and variance require finite mean inverse gap $I$.
+The variance bound is $I/6$, compared with $I/4$ for `unbiased_walk`.
 
 For majority voting and the dyadic method, pass `batched=True` to use
 parallel tries. The function for an item
