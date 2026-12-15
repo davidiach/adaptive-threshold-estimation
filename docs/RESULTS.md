@@ -268,6 +268,16 @@ bound has a written proof with exact arithmetic. The
 covers the tilted single-coin law, stationary mean age bound $0.363N$
 for any mixture and a renewal comparison with explicit hypotheses.
 
+**Quintic scores and longer visits (research draft, 15 December 2026).**
+The [combined rule](../research/2026-12-15-quintic/README.md) attains
+$0.505$ for every real $B\ge1$. From $B=2048$ it uses a quintic
+payment and keeps a negative square in the risk estimate. For
+$44\le B<55$ new restart scores attain $0.50051$. This makes the
+five-flip window worst below 55 with or without the gap law.
+[Lean](../research/2026-12-15-quintic/lean/README.md) checks the
+variance, interpolation and risk reductions under explicit hypotheses.
+The complete argument uses written proofs and exact arithmetic.
+
 **A hard-budget walk (paper proof, 12 December 2026).** Under the same
 positive-gap and iid assumptions, the [walk note](../research/2026-12-12-walk/walk.pdf)
 gives one rule for all $\mu,q$, with exactly $\lfloor B\rfloor$ flips and

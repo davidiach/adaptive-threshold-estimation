@@ -7,14 +7,16 @@ estimate the fraction of coins that favour heads? This repository answers the
 question up to constant factors. It holds a research paper, proofs checked in
 Lean 4 with Mathlib, and a Python toolkit.
 
-**15 December 2026 · [Changing when to leave a coin](research/2026-12-15-adaptive/README.md)**
+**15 December 2026 · [A 0.505 hard-budget guarantee](research/2026-12-15-quintic/README.md)**
 
-The universal hard-budget guarantee improves to **0.5051**, about
-0.91% above the common-rule lower bound. Five flips are worst across
-all budget windows below 44. These results have written proofs and
-exact arithmetic certificates. [Lean](research/2026-12-15-adaptive/lean/README.md)
-checks the new stopping law and its stationary mean age bound. The
-sharp unrestricted coefficient remains open.
+The universal hard-budget guarantee improves to **0.505**, about
+0.89% above the common-rule lower bound. Five flips are worst across
+all budget windows below 55. The new rule builds on
+[adaptive stopping](research/2026-12-15-adaptive/README.md) with a
+quintic score and longer visits on selected restarts. The full bound
+uses written proofs and exact arithmetic. [Lean](research/2026-12-15-quintic/lean/README.md)
+checks the variance and risk reductions under explicit hypotheses.
+The sharp unrestricted coefficient remains open.
 
 **15 December 2026 · [Exact constants for adaptive threshold estimation](research/2026-12-15-efficiency/efficiency.pdf)**
 

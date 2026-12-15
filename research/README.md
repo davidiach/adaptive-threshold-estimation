@@ -21,6 +21,7 @@ later results do not rewrite those historical records.
 
 | Package | Accepted scope | Evidence |
 |---|---|---|
+| [A 0.505 hard-budget guarantee](2026-12-15-quintic/README.md) | A common rule attains 0.505 for every real budget of at least one flip. The five-flip window is worst below 55. | Written proofs with exact arithmetic, a reference estimator and [Lean proofs](2026-12-15-quintic/lean/README.md) of variance and risk reductions. |
 | [Changing when to leave a coin](2026-12-15-adaptive/README.md) | A common rule attains 0.5051 at every hard budget. The five-flip window is worst below 44. | Written proofs with exact arithmetic, a reference estimator and [Lean proofs](2026-12-15-adaptive/lean/README.md) of the stopping law, stationary mean age bound and renewal comparison. |
 | [Exact constants for adaptive threshold estimation](2026-12-15-efficiency/README.md) | Draft with fixed-law limits for finite inverse moment and critical margins, an unbiased product bound of $I^2/8$, and sharp five-flip and sparse-law examples. | [Lean proofs of both main limits and coverage of the companion results](2026-12-15-sharp-lean/README.md), written proofs, finite arithmetic checks and numerical comparisons. No independent specialist review. |
 | [Allocation rounds](2026-12-15-batches/README.md) | The minimax RMS coefficient with $R$ rounds grows as $B^{1/(2(2^{R+1}-1))}$ up to absolute factors. | Written proofs, [Lean components](2026-12-15-batches/lean/README.md) and a tested Python implementation. |
