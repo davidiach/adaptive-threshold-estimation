@@ -106,6 +106,19 @@ class FiniteCertificateTests(unittest.TestCase):
             with patch.object(fc.subprocess, "run", return_value=run), self.assertRaises(fc.VerificationError):
                 fc.verify(r, fc.produce(r), lean_dir=Path("lean"))
 
+    def test_negative_cost_for_zero_band_is_rejected_before_kernel(self):
+        request = self.request("oracle")
+        certificate = fc.produce(request)
+        costs = certificate["output"]["band_costs"]
+        self.assertNotIn("2", costs)
+        costs["2"] = "0"
+        fc.proof_source(request, certificate)
+        costs["2"] = "-1"
+        with patch.object(fc.subprocess, "run") as run:
+            with self.assertRaisesRegex(fc.VerificationError, "Band costs must be nonnegative"):
+                fc.verify(request, certificate, lean_dir=Path("lean"))
+            run.assert_not_called()
+
     def test_snapshot_survives_caller_mutation(self):
         r = self.request()
         c = fc.produce(r)

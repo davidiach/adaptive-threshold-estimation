@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from threading import Barrier
+from threading import Barrier, Event, current_thread
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -171,6 +171,49 @@ class PersistenceTests(unittest.TestCase):
         self.worker.side_effect = inspect
         guarded.advance(self.run, "train")
         self.assertEqual(self.worker.call_count, 1)
+
+    @unittest.skipUnless(os.name == "nt", "Windows replacement requires closed readers")
+    def test_status_reader_does_not_break_heldout_publication(self):
+        self.complete_through("lock")
+        child_started, read_open, release_reader, publishing = (Event() for _ in range(4))
+        read_json, atomic_json = guarded.read_json, guarded.atomic_json
+
+        def heldout_child(work, stage, n):
+            child_started.set()
+            self.assertTrue(read_open.wait(10))
+            synthetic_child(work, stage, n)
+
+        def hold_state_open(path):
+            if path.name == "state.json" and current_thread().name.startswith("status"):
+                with path.open(encoding="utf-8") as stream:
+                    read_open.set()
+                    self.assertTrue(release_reader.wait(10))
+                    return json.load(stream)
+            return read_json(path)
+
+        def announce_publication(path, state):
+            if state["stages"]["test"]["status"] == "completed":
+                publishing.set()
+            return atomic_json(path, state)
+
+        self.worker.side_effect = heldout_child
+        with (patch.object(guarded, "read_json", side_effect=hold_state_open),
+              patch.object(guarded, "atomic_json", side_effect=announce_publication),
+              ThreadPoolExecutor(1, thread_name_prefix="status") as reader,
+              ThreadPoolExecutor(1) as writer):
+            attempt = writer.submit(guarded.advance, self.run, "test")
+            try:
+                self.assertTrue(child_started.wait(10))
+                poll = reader.submit(guarded.status, self.run)
+                self.assertTrue(publishing.wait(10))
+                with self.assertRaises(TimeoutError):
+                    attempt.result(timeout=0.25)
+            finally:
+                release_reader.set()
+            self.assertEqual(poll.result(timeout=10)["stages"]["test"]["status"], "running")
+            self.assertEqual(attempt.result(timeout=10)["stages"]["test"]["status"], "completed")
+
+        self.assertEqual(guarded.status(self.run)["stages"]["test"]["status"], "completed")
 
     def test_heldout_interruptions_never_retry_or_retune(self):
         self.complete_through("lock")

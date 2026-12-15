@@ -212,7 +212,7 @@ class RMSLadder:
     def advance_to(self, total_budget: int) -> RMSState:
         n = _budget(total_budget)
         if self._failed:
-            raise RuntimeError('A callback failed; this ladder is invalidated.')
+            raise RuntimeError('A stage failed; this ladder is invalidated.')
         if n < self._authorized:
             raise ValueError('Cumulative authorized budget cannot decrease.')
         self._authorized = n
@@ -224,11 +224,11 @@ class RMSLadder:
                     self._factory(s.expected_budget, prng), self._coins, srng, s.flip_cap)
                 if not timed_out:
                     self._estimate = _clip(output, self.upper)
+                self._flips += used
+                self._reserved += s.flip_cap
+                self._runs.append(StageRun(s.index, used, made, timed_out))
             except BaseException:
                 self._failed = True
                 raise
-            self._flips += used
-            self._reserved += s.flip_cap
-            self._runs.append(StageRun(s.index, used, made, timed_out))
         assert self._flips <= self._reserved <= n
         return RMSState(n, self._reserved, self._flips, self._estimate, tuple(self._runs))

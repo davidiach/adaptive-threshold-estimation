@@ -36,9 +36,11 @@ replace them: the lock pins what the definitions are, not what they mean.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -299,6 +301,28 @@ def check_build(output: str, returncode: int) -> None:
         raise ValueError("A project module uses sorry")
 
 
+def _build_commands(lake: str, modules: list[str], *, windows: bool) -> Iterator[list[str]]:
+    prefix = [lake, "build"]
+    if not windows:
+        yield prefix + modules
+        return
+
+    # CreateProcessW counts UTF-16 code units, including quotes and the NUL.
+    limit = 32767
+    prefix_size = len(subprocess.list2cmdline(prefix).encode("utf-16-le")) // 2 + 1
+    command, size = prefix.copy(), prefix_size
+    for module in modules:
+        argument_size = len(subprocess.list2cmdline([module]).encode("utf-16-le")) // 2 + 1
+        if prefix_size + argument_size > limit:
+            raise ValueError(f"Lake target exceeds the Windows command-line limit: {module}")
+        if size + argument_size > limit:
+            yield command
+            command, size = prefix.copy(), prefix_size
+        command.append(module)
+        size += argument_size
+    yield command
+
+
 def import_closure(roots: tuple[str, ...], root: Path = LEAN) -> list[str]:
     """Project modules reachable from the given modules, themselves included."""
     seen: set[str] = set()
@@ -319,9 +343,9 @@ def import_closure(roots: tuple[str, ...], root: Path = LEAN) -> list[str]:
 
 
 def kernel_checker(lake: str) -> Path:
-    sysroot = subprocess.run([lake, "env", "printenv", "LEAN_SYSROOT"], cwd=LEAN, check=True,
+    sysroot = subprocess.run([lake, "env", "lean", "--print-prefix"], cwd=LEAN, check=True,
                              capture_output=True, text=True, encoding="utf-8").stdout.strip()
-    checker = Path(sysroot) / "bin" / "leanchecker"
+    checker = Path(sysroot) / "bin" / ("leanchecker.exe" if os.name == "nt" else "leanchecker")
     if not sysroot or not checker.is_file():
         raise ValueError("The pinned toolchain has no leanchecker")
     return checker
@@ -359,12 +383,13 @@ def main() -> None:
     lock = read_lock(args.definition_lock)
     modules = project_modules()
     if not args.no_build:
-        build = subprocess.run([args.lake, "build", *modules], cwd=LEAN, capture_output=True,
-                               text=True, encoding="utf-8")
-        output = build.stdout + build.stderr
-        if build.returncode:
-            print(output[-4000:], end="")
-        check_build(output, build.returncode)
+        for command in _build_commands(args.lake, modules, windows=os.name == "nt"):
+            build = subprocess.run(command, cwd=LEAN, capture_output=True,
+                                   text=True, encoding="utf-8")
+            output = build.stdout + build.stderr
+            if build.returncode:
+                print(output[-4000:], end="")
+            check_build(output, build.returncode)
         print(f"Built {len(modules)} project modules")
     run = subprocess.run([args.lake, "env", "lean", "--stdin"], cwd=LEAN,
                          input=audit_source(modules), capture_output=True, text=True,

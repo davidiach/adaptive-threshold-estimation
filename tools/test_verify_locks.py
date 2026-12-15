@@ -52,12 +52,12 @@ class LockTests(unittest.TestCase):
     def test_changed_missing_or_unreadable_entries_fail(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
-            (base / "a.txt").write_text("a\n", encoding="utf-8")
+            (base / "a.txt").write_bytes(b"a\n")
             good = "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
             manifest = base / "SHA256SUMS"
             manifest.write_text(f"{good}  a.txt\n", encoding="utf-8")
             self.assertEqual(locks.mismatches(manifest, base), [])
-            (base / "a.txt").write_text("b\n", encoding="utf-8")
+            (base / "a.txt").write_bytes(b"b\n")
             self.assertEqual(len(locks.mismatches(manifest, base)), 1)
             manifest.write_text(f"{good}  missing.txt\n", encoding="utf-8")
             self.assertEqual(len(locks.mismatches(manifest, base)), 1)

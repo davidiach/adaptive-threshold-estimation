@@ -1,7 +1,10 @@
 """Reject incomplete, unsound or malformed whole-project axiom reports."""
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import verify_project_axioms as audit
 
@@ -17,6 +20,33 @@ def report(modules=3, constants=10, theorems=7, declared="[]",
 
 
 class ProjectAxiomAuditTests(unittest.TestCase):
+    def test_windows_build_batches_fit_and_include_every_module(self):
+        modules = audit.project_modules() + ["ThresholdHC." + "\U0001d49c" * 100]
+        lake = r"C:\Program Files\Lean\lake.exe"
+        commands = list(audit._build_commands(lake, modules, windows=True))
+        self.assertGreater(len(commands), 1)
+        self.assertEqual([module for command in commands for module in command[2:]], modules)
+        for command in commands:
+            self.assertEqual(command[:2], [lake, "build"])
+            self.assertGreater(len(command), 2)
+            units = len(subprocess.list2cmdline(command).encode("utf-16-le")) // 2 + 1
+            self.assertLessEqual(units, 32767)
+        self.assertEqual(list(audit._build_commands(lake, modules, windows=False)),
+                         [[lake, "build", *modules]])
+
+    def test_kernel_checker_uses_lean_sysroot_and_native_executable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            checker = root / "bin" / ("leanchecker.exe" if os.name == "nt" else "leanchecker")
+            checker.parent.mkdir()
+            checker.touch()
+            command = ["lake", "env", "lean", "--print-prefix"]
+            result = subprocess.CompletedProcess(command, 0, stdout=f"{root}\n")
+            with patch.object(audit.subprocess, "run", return_value=result) as invoke:
+                self.assertEqual(audit.kernel_checker("lake"), checker)
+                invoke.assert_called_once_with(command, cwd=audit.LEAN, check=True,
+                                               capture_output=True, text=True, encoding="utf-8")
+
     def test_every_source_file_is_a_module(self):
         modules = audit.project_modules()
         sources = list((audit.LEAN / "ThresholdHC").rglob("*.lean"))

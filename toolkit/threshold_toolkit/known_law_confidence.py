@@ -25,7 +25,7 @@ def _capped_block(plan: RarePlan, rng: Random, cap: int, offset: int):
         try:
             query = next(program)
         except StopIteration as done:
-            return _exact(done.value), 0
+            return done.value, 0
         while True:
             if type(query) is not int or query < 0:
                 raise ValueError("Coin IDs must be nonnegative integers.")
@@ -40,7 +40,7 @@ def _capped_block(plan: RarePlan, rng: Random, cap: int, offset: int):
             try:
                 query = program.send(bit)
             except StopIteration as done:
-                return _exact(done.value), len(labels)
+                return done.value, len(labels)
     finally:
         program.close()
 

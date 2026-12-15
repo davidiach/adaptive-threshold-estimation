@@ -124,6 +124,13 @@ class LeanRoutingTests(unittest.TestCase):
             self.assertEqual(select_jobs(changed_paths(base, "HEAD")), self.all_jobs)
         self.assertEqual(select_jobs(set()), set())
 
+    def test_pushes_have_independent_concurrency_groups(self):
+        workflow = Path(".github/workflows/checks.yml").read_text(encoding="utf-8")
+        group = re.search(r"^concurrency:\n(?:  #.*\n)*  group: (.+)$", workflow, re.M)
+        self.assertIsNotNone(group)
+        self.assertIn("github.event_name == 'pull_request' && github.ref || github.run_id",
+                      group.group(1))
+
     def test_each_workflow_verifier_triggers_its_job(self):
         workflow = Path(".github/workflows/checks.yml").read_text(encoding="utf-8")
         for job in self.all_jobs:

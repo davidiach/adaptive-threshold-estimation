@@ -90,6 +90,8 @@ source snapshot also prevents changing the configuration menu between attempts.
 | Failure after the completed state was replaced | Keep the committed generation; never roll it back to an earlier state |
 
 On Windows the writer lock uses `msvcrt.locking`; on Unix it uses `flock`.
+On Windows a second byte of the same lock lets status poll during an advance
+and ensures any open status reader finishes before the writer replaces the state file.
 The lock file is retained permanently. Liveness does not depend on PID reuse,
 timestamps or a stale-file timeout. `status` takes a point-in-time observation;
 `writer_active` refers to the wrapper, not an orphaned child process.

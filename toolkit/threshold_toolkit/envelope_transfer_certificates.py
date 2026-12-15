@@ -188,10 +188,8 @@ def _output(r: Request, cert: Any) -> dict:
         raise VerificationError("Unknown envelope mode.")
     normalized=_atoms_output(out["normalized"])
     if type(out["core"]) is not list or len(out["core"])!=len(normalized): raise VerificationError("Malformed core.")
-    bands=out["band_costs"]
     allowed={str(band_index(F(d))) for d,_ in atoms}
-    if type(bands) is not dict or any(type(k) is not str or k not in allowed for k in bands):
-        raise VerificationError("Unknown band label.")
+    bands=fc._band_costs_output(out["band_costs"],allowed)
     if out["mode"]=="active":
         if not normalized: raise VerificationError("Active mode needs a positive probability law.")
         conditional,threshold=_number(out["conditional_rho"]),_number(out["threshold"])
@@ -200,7 +198,7 @@ def _output(r: Request, cert: Any) -> dict:
             raise VerificationError("Fallback must not claim a conditional oracle.")
         conditional=threshold=None
     return dict(mode=out["mode"],atoms=atoms,normalized=normalized,core=[_number(x) for x in out["core"]],
-                conditional_rho=conditional,threshold=threshold,band_costs={k:_number(v) for k,v in bands.items()},
+                conditional_rho=conditional,threshold=threshold,band_costs=bands,
                 prefix=_interval_output(out["prefix"]),**{k:_number(out[k]) for k in
                     ("zero_mass","unresolved_mass","tail_inverse","resolved_error","tail_work")})
 
