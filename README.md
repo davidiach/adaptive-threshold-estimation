@@ -18,6 +18,14 @@ cover both limits in the observed-prefix model. The
 [finite-budget comparisons](research/2026-12-15-efficiency/README.md#finite-budgets)
 include cases where the new walk does worse. The toolkit is unchanged.
 
+**15 December 2026 · [How often must a good estimator sample one coin?](research/2026-12-15-revisits/README.md)**
+
+With 256 flips, matching the five-flip benchmark requires allowing
+**at least 101 flips on one coin** on some path. The Lean proof
+allows arbitrary switching, revisits and knowledge of the gap law.
+A second theorem rules out a per-coin limit of one seventh of the
+budget at every real budget of at least 39.
+
 **12 December 2026 · [The cost of a hard flip budget](research/2026-12-12-balance/balance.pdf)**
 
 One estimator spends exactly $\lfloor B\rfloor$ flips and achieves RMS
