@@ -1,6 +1,6 @@
 # Threshold toolkit
 
-A budget calculator and two ready-to-run estimators for one question:
+A budget calculator and ready-to-run estimators for one question:
 
 > **What share of my items succeed more often than not?**
 
@@ -22,26 +22,30 @@ observable estimator for a known law, use the [known-law estimator and
 oracle guide](../docs/KNOWN_LAW_ESTIMATOR.md). It accepts finite atom tables
 or certified integrals for a continuous or mixed law.
 
-## Read this first: what building it showed
+## Choosing an estimator
 
-The paper proves a method that needs no tuning. It never needs to know how close
-your items are to 50/50, and its mathematical guarantee is machine-checked.
-In the example below, it was **much less accurate than a simple plan**: try
-each item a fixed number of times and take a majority vote per item.
+For a fixed number of attempts with no information about the items, start
+with **`walk_estimate`**. It uses exactly the whole number of flips in the
+budget, one at a time. The [written proof](../research/2026-12-12-walk/walk.pdf)
+assumes independent fresh items, conditionally independent flips and no
+items exactly at 50/50. The new proof has no Lean audit.
 
-For the ten-item guess used in the examples below:
+| Method | What you supply | Budget | On the ten rates below at 16,384 flips |
+|---|---|---|---:|
+| `walk_estimate` | Just the budget | Hard cap | 4.26 points RMS, simulated |
+| `majority_vote_estimate` | Items and flips per item, planned from a guess | Hard cap | 5.91 points RMS, calculated |
+| `estimate_fraction` | Just the budget | Average | 25.08 points RMS, simulated |
 
-| | Simple plan | Proven no-tuning method |
-|---|---:|---:|
-| Typical error at 16,384 flips | 5.9 points | 28 points (simulated) |
-| A plan found for a 3-point typical error | 258,153 flips | none confirmed; simulated error first meets it at about 4.2 million flips |
+The [six comparisons](../research/2026-12-12-walk/README.md#numerical-comparison)
+use 1,000 runs per simulation. Majority voting wins on two examples near
+50/50 and supports parallel batches. `estimate_fraction` implements the
+original dyadic construction with a Lean-checked mathematical guarantee.
+Its 200-run example below uses a different seed and sample size.
 
-In theory the proven method's error shrinks at the minimax rate as budgets
-grow. In this example, the simple plan uses far fewer flips. The calculator
-gives you the simple plan's numbers and shows the proven method
-beside them. The proven method's real advantage is
-robustness: the simple plan is only as good as your guess of how close the items
-are to 50/50, while the proven method needs no guess at all.
+For a three-point RMS target on these gaps, the walk bound gives about
+**54,826 flips**, compared with 258,153 for the calculator's majority plan.
+Both calculations allow any split of signs at those gaps. The walk uses
+the guess only for planning. You can run it without a guess.
 
 ## Install
 
@@ -87,7 +91,10 @@ At an average budget of 16,384 flips:
     typical error on your guess: 0.0591 (about 5.9 percentage points)
     at most 0.0713 however these items fall on either side of 50/50
 
-  Proven no-tuning method, simulated 200 times on your guess:
+  Hard-budget walk (walk_estimate, written proof only):
+    RMS bound 0.0549 for these gaps under any split, 16,384 flips every run
+
+  Proven no-tuning method (dyadic), simulated 200 times on your guess:
     typical error: 0.277 (about 28 percentage points), give or take 0.012
     at most 0.363 with 95% confidence, given these 200 runs
     flips used: 15,540 on average; 90% of runs used at most 31,058, 99% at most 46,556
@@ -123,6 +130,11 @@ How to read it:
   whichever side each one is on. You
   could have the sides wrong in your guess and it still holds; only the
   closeness has to be right.
+- **Hard-budget walk** shows the paper bound $\omega/\sqrt3$, evaluated
+  in floating point. `plan_budget(...).walk_bound` gives the same number.
+  `walk_budget(population, target)` numerically inverts that bound. Round
+  up to a whole flip. The true error can be smaller, and incorrect guessed
+  gaps can invalidate the planned accuracy.
 - **The proven method's numbers are simulations** of the actual algorithm on your
   guess. Its budget is an average, so single runs vary; the 90% and 99% figures
   show by how much. The "at most … with 95% confidence" figure is a one-sided
@@ -179,11 +191,15 @@ for a success:
 
 ```python
 import random
-from threshold_toolkit import majority_vote_estimate, estimate_fraction
+from threshold_toolkit import majority_vote_estimate, estimate_fraction, walk_estimate
 
 def new_item():
     question = random.choice(questions)
     return lambda: grade(ask_model(question))   # one try: True or False
+
+# The walk needs no planning inputs. Use only one method per budget.
+result = walk_estimate(new_item, budget=16384)
+print(result.estimate, result.flips, result.completed)
 
 # The simple plan, using the numbers the calculator gave you:
 share = majority_vote_estimate(new_item, items=96, flips_per_item=169)
@@ -193,7 +209,21 @@ result = estimate_fraction(new_item, budget=16384)
 print(result.estimate, result.flips)
 ```
 
-If your tries can run in parallel, pass `batched=True`. The function for an item
+The walk accepts single flips only. `result.items` includes an unfinished
+last item if there is one. `result.completed` counts the scores averaged.
+`result.variance_estimate` estimates the sampling variance of the raw
+average, excluding truncation bias. It is absent for a single call and
+is never a confidence bound. Use an independent random stream for the
+items and the walk. Pass `seed=` to reproduce the walk's decisions.
+
+For an unbiased score on one item, `unbiased_walk(new_item())` returns
+`(score, flips)`. Work is unbounded, with mean one divided by the item's
+distance from 50/50. The score can be negative or greater than one.
+Clipping it or interrupting the call can destroy unbiasedness. Finite
+population mean work and variance require finite mean inverse gap.
+
+For majority voting and the dyadic method, pass `batched=True` to use
+parallel tries. The function for an item
 then takes a number `k` and returns how many of `k` fresh tries succeeded.
 
 `toolkit/examples/quickstart.py` runs the whole flow on simulated questions.

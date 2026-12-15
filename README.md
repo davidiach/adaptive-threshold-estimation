@@ -7,6 +7,15 @@ estimate the fraction of coins that favour heads? This repository answers the
 question up to constant factors. It holds a research paper, proofs checked in
 Lean 4 with Mathlib, and a Python toolkit.
 
+**New research, 12 December 2026.** A [seven-page note](research/2026-12-12-walk/walk.pdf)
+gives a single estimator that spends exactly $\lfloor B\rfloor$ flips and
+bounds RMS error by $\omega_\mu(B^{-1/2})/\sqrt3$. Its uncapped version
+improves the stated unbiased variance–work bound from $713I^2$ to $I^2/4$
+when $I=\mathbb E[1/D]$ is finite.
+These are **written proofs**, separate from the Lean-checked v6 results below.
+[Run the walk](toolkit/README.md#2-run-it-on-your-items) ·
+[Proof checks and six comparisons](research/2026-12-12-walk/README.md)
+
 ## Start here
 
 | If you want to | Open |
@@ -40,7 +49,7 @@ $\omega_\mu(h)=\mathbb E_\mu[\min(1,h/D)]$ for $h>0$. Then
 
 Both bounds are proved in Lean for the observable adaptive experiment.
 The lower constant $1/6$ is sharp: no larger constant holds for every gap
-law and budget. The upper constant $12$ is not optimized: a
+law and budget. The Lean-checked upper constant $12$ is not optimized: a
 [numerical study](research/2026-11-19-upper-constant-12/README.md) puts the
 actual worst ratio of the algorithm behind it near $5.4$. One upper algorithm works
 for every gap law without knowing $\mu$. The v6 paper states $12$ and
@@ -232,9 +241,11 @@ Use a disposable checkout for reproduction: some checks write diagnostic files.
   the remark that clipping the output to $[0,1]$ can only help, and the
   Hoeffding replication count of the finite-cell observable-state bound
   ([records](results/README.md)).
-- **Constants of the main law.** The lower constant $1/6$ is sharp and the
-  upper constant is $12$, so the two sides are a factor $72$ apart. For
-  budgets of at least 25 the best lower constant is known only to lie in
+- **Constants of the main law.** The Lean-checked bounds are $1/6$ and
+  $12$. The [walk proof](research/2026-12-12-walk/README.md) narrows the
+  ratio to $2\sqrt3$ on paper. Formal verification of the walk and the
+  sharp universal upper coefficient remain open. For budgets of at least 25
+  the best lower constant is known only to lie in
   $[0.175198,\,0.186752]$.
 - **Toolkit verification.** The Python toolkit is tested and not formally
   verified; #85 and #86 track the connection to the Lean statements.

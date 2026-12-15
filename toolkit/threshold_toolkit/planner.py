@@ -1,10 +1,12 @@
 """Planning calculator: how accurate can an estimate be at a given flip budget?
 
 Everything here starts from a guess at the items' success probabilities.
-It compares two ways to spend the flips:
+It compares three ways to spend the flips:
 
 - the simple plan: flip each of n fresh items m times and count majority
   successes. Its error has an exact formula, given the guess.
+- the hard-budget walk in walk.py, using the separate paper bound on RMS
+  error. The walk itself does not use this guess.
 - the proven no-tuning estimator in estimator.py, simulated on the guess.
   Simulation is numerical evidence for that guess, not a guarantee. Each
   simulation also gives a one-sided upper confidence bound on its error, and
@@ -39,6 +41,7 @@ from .estimator import R_LEVEL, budget_level, level_probability, threshold
 
 FLOOR_FACTOR = 1 / 6
 CEILING_FACTOR = 512
+WALK_FACTOR = 1 / math.sqrt(3)  # Written proof in research/2026-12-12-walk.
 
 
 class Population:
@@ -183,21 +186,35 @@ def difficulty(population: Population, budget: float) -> float:
 
 def floor_budget(population: Population, target: float) -> float:
     """Invert the proven floor numerically; inf means beyond float range, not impossible."""
-    _validate_target(target)
-    def floor(budget: float) -> float:
-        return FLOOR_FACTOR * difficulty(population, budget)
+    return _modulus_budget(population, target, FLOOR_FACTOR)
 
-    if floor(1) <= target:
+
+def walk_budget(population: Population, target: float) -> float:
+    """Invert the walk paper bound numerically. Round up for an integer budget.
+
+    This uses the guessed gaps for planning only. Returns infinity if the
+    inversion exceeds floating-point range. Not an interval certificate.
+    """
+    return _modulus_budget(population, target, WALK_FACTOR)
+
+
+def _modulus_budget(population: Population, target: float, factor: float) -> float:
+    _validate_target(target)
+
+    def bound(budget: float) -> float:
+        return factor * difficulty(population, budget)
+
+    if bound(1) <= target:
         return 1.0
     high = 1.0
-    while floor(high) > target:
+    while bound(high) > target:
         if high == sys.float_info.max:
             return math.inf
         high = min(sys.float_info.max, high * 1024)
     low = 1.0
     for _ in range(200):
         mid = math.exp((math.log(low) + math.log(high)) / 2)
-        if floor(mid) <= target:
+        if bound(mid) <= target:
             high = mid
         else:
             low = mid
@@ -591,6 +608,11 @@ class BudgetPlan:
     proven_ceiling: float
     quadruple_ratio: float
     """difficulty at 4x the budget divided by difficulty now (0.5 is the best case)."""
+
+    @property
+    def walk_bound(self) -> float:
+        """RMS ceiling for the hard-budget walk under the guessed gap law."""
+        return WALK_FACTOR * self.difficulty
 
 
 def plan_budget(population: Population, budget: float, runs: int = 200,

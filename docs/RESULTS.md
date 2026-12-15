@@ -156,7 +156,28 @@ Here $r_\mu(B,\delta)$ is the minimax uniform error radius at failure probabilit
 | Upper, $B\ge1$, earlier stage | $119$ | `minimax_upper_119` and `blind_upper_119` in [UpperConstant/Full.lean](../lean/ThresholdHC/UpperConstant/Full.lean) | CI, `tools/verify_upper_constant.py` | No |
 | Upper, frozen target | $512$ | `minimax_upper_bound` in [BlindUpper/Full.lean](../lean/ThresholdHC/BlindUpper/Full.lean) | CI, `tools/verify_blind_upper_components.py` | §18 derives $512$; §5 proves the bound with $\sqrt{8\cdot12666}<319$ |
 
-The lower constant is settled for $B\ge1$. The upper constant is not, so the two sides remain a factor $72$ apart.
+The sharp lower constant for $B\ge1$ is settled. The Lean-checked sides
+are a factor $72$ apart.
+
+**A hard-budget walk (paper proof, 12 December 2026).** Under the same
+positive-gap and iid assumptions, the [walk note](../research/2026-12-12-walk/walk.pdf)
+gives one rule for all $\mu,q$, with exactly $\lfloor B\rfloor$ flips and
+RMS at most $\omega_\mu(B^{-1/2})/\sqrt3$ for all $B\ge1$. This narrows
+the ratio to $2\sqrt3$ on paper. For $I=\mathbb E[1/D]<\infty$ an uncapped
+call has mean work $I$ and variance at most $I/4$ uniformly over signs,
+so the product of the separate suprema is at most $I^2/4$. At each fixed
+population with finite $I$, the raw capped MSE times $B$ tends to the
+uncapped variance times $I$.
+
+The smallest upper coefficient allowing a separate rule for each law lies
+in $[1/2,1/\sqrt3]$ by [oracle sharpness](#magnitude-oracle-lower-bounds)
+and the walk. With **one family fixed before the law**, page 7 rules out
+coefficients through $0.50000355$ for expected budgets and $0.500521$ for
+hard budgets. These are simultaneous lower bounds across laws. They do
+not increase the $1/6$ lower coefficient valid for each law.
+[Exact checks and simulations](../research/2026-12-12-walk/README.md)
+accompany the proof. Neither the general arguments nor the Python execution
+have been checked in Lean.
 
 **The upper constants 119, 45, 36, 27, 19, 17, 15, 13 and 12.** The constants $512$,
 $119$, $45$ and $36$ come from the same distribution-blind estimator, which
@@ -352,7 +373,7 @@ an integer certificate over 140 bias intervals elsewhere; the Lean kernel
 evaluates that certificate. For $B\ge25$, three sign biases compared under
 one reference law. Appendix AA of the v6 paper and the
 [research note](../research/2026-11-17-rms-constants/sharp-unrestricted.pdf)
-give the written proof. The upper constant is $12$ (below). The coefficient is
+give the written proof. The Lean-checked upper constant is $12$ (below). The coefficient is
 also exactly $1/6$ in the restricted settings of the
 [rms-gap note](../research/2026-11-17-rms-constants/README.md): budgets through
 four, both oracles there, and protocols with at most three flips per coin.
@@ -1570,7 +1591,11 @@ false for the fixed quadratic law and gives no arbitrary-law replacement.
 
 ## Hard observation caps for the RMS rates
 
-The results above charge a uniform *expected* budget, so a single run may use
+The [walk note](../research/2026-12-12-walk/README.md) gives a direct
+$1/\sqrt3$ upper coefficient for the ordinary hard-cap problem on paper.
+The reduction below remains the Lean-checked route, including for rare events.
+
+The original results charge a uniform *expected* budget, so a single run may use
 many more observations than $B$. The
 [hard-budget RMS package](../research/2026-10-30-hard-budget-rms/README.md)
 gives the original proof that the RMS rates survive a pathwise cap at a constant

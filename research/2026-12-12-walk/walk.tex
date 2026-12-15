@@ -1,0 +1,391 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,left=.94in,right=.94in,top=.95in,bottom=.93in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,xcolor,booktabs,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{123445}
+\definecolor{accent}{HTML}{006C69}
+\definecolor{pale}{HTML}{EBF5F3}
+\hypersetup{colorlinks=true,urlcolor=accent,pdftitle={A hard budget for adaptive threshold estimation}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{accent}ADAPTIVE THRESHOLD ESTIMATION}
+\fancyhead[R]{\sffamily\small\color{ink}12 DECEMBER 2026}
+\fancyfoot[L]{\sffamily\small\color{ink}Research note \enspace / \enspace Written proof, no Lean audit}
+\fancyfoot[R]{\sffamily\small\color{accent}\thepage\quad / \quad 7}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\heading}[1]{{\LARGE\sffamily\bfseries\color{ink}#1}\par\medskip}
+\newcommand{\lead}[1]{\textbf{\color{accent}#1}\enspace}
+\newcommand{\panel}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{10pt}%
+\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}\par\endgroup\smallskip}
+\begin{document}
+\heading{A hard budget for adaptive threshold estimation}
+A fresh coin has a hidden probability $p=\frac12+SD$ of heads. The gap $D$ has
+any law $\mu$ on $(0,1/2]$. The conditional chance $q(D)$ of $S=+1$ can be
+any measurable function into $[0,1]$. Coins are independent draws, and flips of
+one coin are conditionally iid. We observe only flips and private randomness.
+Our target is $\theta=\Pr(S=+1)$. Write
+\[
+  \omega_\mu(h)=\E\min(1,h/D), \qquad I=\E[1/D].
+\]
+\panel{\lead{Theorem 1} For each real $B\ge1$, the same rule for all $\mu,q$
+uses exactly $\lfloor B\rfloor$ flips on every path and satisfies
+\[
+  \RMS(\widehat\theta-\theta)\ \le\ \frac{1}{\sqrt3}\,\omega_\mu(B^{-1/2}).
+\]
+\lead{Theorem 2} A single uncapped call returns an unbiased estimate $Y$ of
+$\theta$ when $I<\infty$. Its mean work is $I$ and its variance is at most
+$I/4$, uniformly in $q$. Thus the product of the two separate suprema is
+at most $I^2/4$.}
+\lead{The rule} Set $N=\max(1,\lfloor B/8\rfloor)$. For each fresh coin, write
+$s$ for heads minus tails after $n$ flips of that coin. Before $n=N$, stop
+after each flip with probability
+\[
+  \frac{s^2}{n^2+s^2},\qquad
+  \text{and on stopping record the centered score}\quad Z=\frac{n}{2s}.
+\]
+A tie always continues. At $n=N$ record $Z=Ns/[2(N^2+s^2)]$ instead.
+Start another coin while flips remain. Include every completed call, even on
+the last flip. Omit an unfinished call. Add $1/2$ to the average of the
+recorded scores, then clip to $[0,1]$. For Theorem 2 omit both caps, use
+one coin and return $Y=1/2+Z$ without clipping.
+
+\lead{Why it works} Among words with the same head count, the fraction
+still running equals the probability of that count on a fair coin. This
+identity controls work, bias and second moment together. A symmetry of the
+completed calls then removes the need to reserve a pilot budget.
+
+\lead{Scale of the result} The v6 bounds are $12$ for expected work,
+$3000$ for a hard cap and $713$ for the unbiased product in units of $I^2$.
+Those are published guarantees for other constructions. The best universal
+RMS upper coefficient in the ordinary model, under either budget convention,
+is now between $1/2$ and $1/\sqrt3$ by this argument. The lower endpoint
+follows by taking a fixed budget and a point mass with gap tending to zero
+(v6 project, \texttt{OracleSharpness}). It concerns the worst ratio across
+laws, distinct from the sharp $1/6$ lower bound on every ratio.
+
+\lead{The price of adaptation} When the rule must also be chosen before
+$\mu$, the lower endpoint increases strictly. Page 7 gives explicit
+separations for both budget conventions.
+
+\newpage
+\heading{One walk controls three quantities}
+Fix $p$, put $\delta=p-1/2$, $d=|\delta|$, and let $T$ be the uncapped
+stopping time. Define
+\[
+ b_n(k)=\binom nkp^k(1-p)^{n-k},\qquad
+ a_n(k)=2^{-n}\binom nk,\qquad
+ g_n=\sum_{k=0}^n b_n(k)a_n(k).
+\]
+Use zero outside the binomial support. All formulas include deterministic
+coins, with $0^0=1$.
+
+\lead{Survival} With $H_n$ the head count on an infinite flip tape,
+$\Pr(T>n,H_n=k)=b_n(k)a_n(k)$. This holds at zero. From the two
+predecessors the mass reaching $(n,k)$ before the stop draw is
+\[
+ p b_{n-1}(k-1)a_{n-1}(k-1)+(1-p)b_{n-1}(k)a_{n-1}(k)
+ =b_n(k)a_n(k)\left(1+\frac{s^2}{n^2}\right),
+\]
+since $s=2k-n$ and $2[k^2+(n-k)^2]=n^2+s^2$. Multiplication by the
+continuation probability proves the induction. In particular,
+\[
+ c_N=\E\min(T,N)=\sum_{n=0}^{N-1}g_n.
+\]
+
+\lead{Score} At $(n,k)$ the stopping mass is $b_n(k)a_n(k)s^2/n^2$.
+Multiplication by $n/(2s)$ and summation give
+\[
+ \E[Z\,\mathbf 1_{\{T=n\}}]=\frac12\sum_k b_n(k)a_n(k)\frac{s}{n}
+ =\frac{\delta}{2}g_{n-1}.
+\]
+Indeed $s/n=(k/n)^2-((n-k)/n)^2$, so the two sums before the outer
+factor $1/2$ are $p g_{n-1}/2$ and $(1-p)g_{n-1}/2$.
+The squared score cancels the stopping factor off ties, giving
+$\E[Z^2\mathbf 1_{\{T=n\}}]=\sum_{2k\ne n}b_n(k)a_n(k)/4\le g_n/4$.
+Set the score to zero on survival past $N$, then average out the last
+private draw. This gives exactly the terminal score on page 1 and
+preserves the mean while reducing the second moment. Hence
+\[
+ \E Z_N=\delta c_N/2,\qquad
+ \E Z_N^2\le\tfrac14\sum_{n=1}^N g_n\le c_N/4. \tag{1}
+\]
+
+\lead{Total work} Let $u$ be uniform on $[0,2\pi]$, and put
+$\lambda=1/2+\sqrt{p(1-p)}\cos u$. Expanding
+$2^{-n}|\sqrt{1-p}+\sqrt p\,e^{iu}|^{2n}$ and integrating leaves exactly
+$g_n=\E_u\lambda^n$. Since $0\le\lambda<1$,
+\[
+ \E T=\sum_{n\ge0}g_n=\E_u(1-\lambda)^{-1}=1/d.
+\]
+Here $\E_u(a+b\cos u)^{-1}=1/\sqrt{a^2-b^2}$ for $a>|b|$, by the
+half-angle substitution. This proves termination. Summing the score
+identities gives $\E Z=S/2$ and $\E Z^2\le1/(4d)$. Integrating over the
+population proves Theorem 2, including integrability and the separate suprema.
+
+\newpage
+\heading{An average without a pilot budget}
+\lead{Lemma} Take iid pairs $(C_i,Z_i)$ of positive integer cost at most
+$N$ and square-integrable score. They may be dependent within each pair.
+Let $c=\E C_i$, $m=\E Z_i$, $v=\Var Z_i$. For $B>2N$, define
+\[
+ L_k=\sum_{i=1}^k C_i,\qquad K=\max\{k:L_k\le B\},\qquad
+ \bar Z_K=\frac1K\sum_{i=1}^K Z_i .
+\]
+Then $K\ge2$ and, with $s_K^2$ the sample variance with divisor $K-1$,
+\[
+ \E\bar Z_K=m,\qquad
+ \Var\bar Z_K=\E\frac{s_K^2}{K}\ \le\ \frac{cv}{B-2N}. \tag{2}
+\]
+The unfinished call is paid for up to the global limit. The infinite
+sequence here simply couples the experiment to hypothetical complete calls.
+
+\lead{Proof} Let $U_k$ be the average of an integrable function of $r$
+distinct pairs over all ordered $r$-tuples of indices from the first $k$,
+where $r=1$ or $2$. For $k>r$, the event $\{K\ge k\}=\{L_k\le B\}$
+is invariant under permutations of the first $k$ pairs. On multiplying by its
+indicator, each ordered tuple has the same expectation by exchangeability.
+This gives
+\[
+ \E[\mathbf 1_{\{K\ge k\}}(U_k-U_{k-1})]=0,\qquad
+ \E U_K=\E U_r
+\]
+by telescoping up to $\lfloor B\rfloor$. The functions $Z_i$ and $Z_i Z_j$
+give the mean and the variance identity, since
+\[
+ \bar Z_K^2-\frac{1}{K(K-1)}\sum_{i\ne j\le K}Z_iZ_j
+ =\frac{1}{K(K-1)}\sum_{i=1}^K(Z_i-\bar Z_K)^2.
+\]
+For each included $i$, $L_K-C_i>B-2N$ because the next call would exceed
+the budget. Replacing the sample mean by $m$ can only increase the sum of
+squared deviations. Consequently
+\[
+ (B-2N)\frac{s_K^2}{K}
+ \ \le\ \frac{1}{K(K-1)}
+    \sum_{i\ne j\le K}(Z_i-m)^2 C_j .
+\]
+The same ordered-pair identity makes the expectation on the right $vc$.
+This proves (2). In these sums both indices range from $1$ to $K$.
+
+\panel{\lead{Observable implementation} Run a call until it completes or
+the global supply of flips ends. A natural stop at the very last flip
+counts. Shortening the item cap to the remaining budget would change the
+score law. The policy uses successive fresh labels, one independent uniform
+draw per possible decision and the observed history. Each finite decision
+is measurable. The uncapped output is measurable by partitioning by finite
+stop time, with any fixed value assigned on nontermination.}
+
+\newpage
+\heading{From one gap to arbitrary populations}
+Take $B\ge8$, so $N=\lfloor B/8\rfloor$. For a given gap $d$ put
+\[
+ A=d c_N,\qquad F=1-A,\qquad x=\sqrt B\,d,\qquad y=(N+1)d^2.
+\]
+Here $0\le A\le1$ by the work identity. We use two estimates
+\[
+ c_N\le 2\sqrt{N/3},\qquad (1+6y)F\le2. \tag{3}
+\]
+For the first, $g_n$ is maximal at $p=1/2$ by expanding the cosine moment
+on page 2. Odd powers of cosine vanish and all remaining coefficients are
+nonnegative. There $g_n=\binom{2n}n/4^n=:b_n$ by Vandermonde's identity.
+The ratio $b_{n+1}/b_n=(2n+1)/(2n+2)$ gives both
+$\sum_{n<N}b_n=2N b_N$ and $b_N\le(3N+1)^{-1/2}$ by induction.
+The second estimate is proved on page 5.
+
+\lead{Mixtures} Now $c=\E_\mu c_N$. Equation (1) gives a population score
+variance at most $c/4$, including variation between coins. The absolute bias
+of $1/2+\bar Z_K$ is at most $\E_\mu F/2$, since the signed conditional bias
+is $-SF/2$ and (2) preserves the mean. As $B-2N\ge3B/4$, (2) gives
+\[
+ \RMS(\widehat\theta-\theta)
+ \le\left\|\E_\mu \left(\frac F2,\frac{c_N}{\sqrt{3B}}\right)\right\|_2
+ \le\E_\mu\left\|\left(\frac F2,\frac{c_N}{\sqrt{3B}}\right)\right\|_2 .
+\]
+Clipping toward $[0,1]$ is harmless. It remains to compare a two-dimensional
+norm at a single gap with $\min(1,1/x)/\sqrt3$.
+
+\lead{Unresolved gaps} If $x\le1$, its square is at most
+$1/4+4N/(9B)\le 11/36<1/3$.
+
+\lead{Resolved gaps} If $x>1$, multiply the squared norm by $x^2$.
+Since $x^2<8y$, (3) gives
+\[
+ \frac{x^2 F^2}{4}+\frac{A^2}{3}
+ \ \le\ 2yF^2+\frac{A^2}{3}
+ \ \le\ \frac{(2-F)F+A^2}{3}=\frac13.
+\]
+This proves the claim without requiring a finite inverse moment.
+
+\lead{Small budgets} For $1\le B<8$, average $\lfloor B\rfloor$ fresh
+scores $\pm1/4$, as the rule prescribes. The absolute bias is at most
+$\E_\mu(1-d)/2$, and the variance is at most $1/(16\lfloor B\rfloor)$.
+Use the same norm argument. For $x\le1$ its square is at most $5/16$.
+For $x>1$, multiply by $x^2$. The bias contribution is at most $B/64$
+as $d(1-d)\le1/4$, and the variance contribution is below $2/64$ since
+$B/\lfloor B\rfloor<2$. This finishes Theorem 1 subject to (3).
+
+\newpage
+\heading{A bound on the missing tail}
+We prove $(1+6y)(1-A)\le2$ for all $N\ge1$. Only this page needs finite
+polynomial checks. The accompanying \texttt{verify.py} uses rational arithmetic.
+
+\lead{Caps 1 through 12} Write $d=t/[2(1+t)]$, $t\ge0$, and $p=1/2+d$.
+Put $H=(1+t)^N A$. The binomial sum on page 2 gives the polynomial
+\[
+ H=\sum_{i=0}^{N-1}\sum_{k=0}^i
+ \frac{\binom ik^2}{2\cdot4^i}\,t(1+2t)^k(1+t)^{N-1-i}.
+\]
+Multiplying $1+A-6y(1-A)$ by $(1+t)^{N+2}$ gives
+\[
+ (1+t)^{N+2}+(1+t)^2 H-\tfrac32(N+1)t^2\big[(1+t)^N-H\big].
+\]
+Its minimum coefficient, including degree $N+2$, is $0$ for $N=1$,
+$5/8$ for $N=2$, and $1$ for each of $N=3,\dots,12$ by binomial
+expansion. This proves the claim, with $d=1/2$ by continuity.
+
+\lead{Larger caps} Put $m=N/2$, $T_0=1-\lambda$ and
+$D_0=1+m+m^2 d^2$. Since $(1-T_0)^N\le e^{-NT_0}\le(1+mT_0)^{-2}$,
+\[
+ A=d\,\E_u\frac{1-\lambda^N}{T_0}
+ \ \ge\ dm\,\E_u\left[\frac1{1+mT_0}+\frac1{(1+mT_0)^2}\right]
+ =\frac{dm}{\sqrt{D_0}}\left(1+\frac{1+m/2}{D_0}\right).
+\]
+The last equality uses the integral on page 2 and its derivative in $a$.
+Set $v=m^2d^2/(1+m)$. The right side is at least
+$f(v)=\sqrt{v/(1+v)}\,[1+1/(2(1+v))]$. This function increases, since
+$f(v)=(3w-w^3)/2$ with $w=\sqrt{v/(1+v)}$. For $N\ge13$,
+$v/y=N^2/[2(N+1)(N+2)]\ge2/5$.
+
+For $y\le1/6$ the claim is immediate. Otherwise it suffices to show
+$f(2y/5)\ge(6y-1)/(6y+1)$. Squaring and clearing positive denominators
+reduces this to $P(y)=384y^4+180y^3-2700y^2+2925y-250\ge0$.
+The table gives coefficients in ascending powers of $t\ge0$. For $[a,b]$
+use $(1+t)^4P((a+bt)/(1+t))$. For the last row use $P(2+t)$.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Interval & $1$ & $t$ & $t^2$ & $t^3$ & $t^4$\\
+\midrule
+$[1/6,1]$ & $4418/27$ & $21244/9$ & $8663/2$ & $4977/2$ & $539$\\
+$[1,2]$ & $539$ & $1757$ & $2181$ & $2963$ & $2384$\\
+$[2,\infty)$ & $2384$ & $6573$ & $7596$ & $3252$ & $384$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All entries are positive. This establishes (3).
+
+\newpage
+\heading{What the constants mean}
+\lead{Sharpness for this walk} The coefficient $1/4$ of Theorem 2 is
+optimal for this particular uncapped rule. For one gap $d$ with equally
+likely signs, $\E Z=0$. The exact second moment from page 2 gives
+\[
+ 4\Var Y=\frac1d-1-\sum_{j\ge1}
+       \left[\binom{2j}{j}4^{-j}\right]^2(1-4d^2)^j.
+\]
+Only ties have been subtracted. By the central-binomial bound on page 4 the
+sum is at most $-\log(4d^2)/3$. Thus $d\Var Y\to1/4$ as $d\downarrow0$.
+This leaves room for other rules. The project's uniform lower bound on
+the variance--work product is $I^2/16$.
+
+\lead{Large budgets} For any fixed population with $I<\infty$ the
+unclipped estimate $\widehat\theta_{\rm raw}$ actually satisfies
+\[
+ \lim_{B\to\infty} B\,\E(\widehat\theta_{\rm raw}-\theta)^2
+   = I\,\Var Y . \tag{4}
+\]
+To see this, couple successive budgets to the same iid sequence of
+uncapped calls. The strong law gives $\sum_{i\le k}T_i/k\to I$ almost
+surely, whence $T_k/k\to0$ and $\max_{i\le b}T_i/b\to0$ for integer $b$.
+Eventually no call among the first $\lfloor B\rfloor$ even reaches $N$.
+Thus almost surely $K/B\to1/I$ by the partial-sum bounds at $K,K+1$,
+and $s_K^2\to\Var Y$ by the strong law on scores and squares.
+
+For passage to expectations put $m_N=\E Z_N$. By page 3,
+$B s_K^2/K$ is bounded above by $4/3$ times the ordered-pair average of
+$(Z_{N,i}-m_N)^2 C_{N,j}$ for $i\ne j$. These kernels are uniformly
+integrable. Indeed $C_{N,j}\le T_j$, $|m_N|\le1/2$ and
+$|Z_{N,i}|\le |Z_i|+1/4$ pathwise by the terminal formula.
+The resulting integrable bound uses independence of distinct calls.
+The averages inherit uniform integrability, since the positive part above
+a fixed threshold is convex and its expectation for the averaged kernels
+is bounded by that for a single pair by the symmetry on page 3.
+Hence (2) yields the variance limit. Finally $\sqrt B\,F\to0$ for fixed
+$d>0$ by (3), and $\sqrt B\,F\le 2/(\sqrt3\,d)$ by page 4. Dominated
+convergence removes the squared bias and proves (4).
+
+\lead{Related work} \href{https://arxiv.org/abs/1904.09228}{Lee and Valiant, arXiv:1904.09228},
+Algorithm 1, use a ballot-path survival probability to correct a score
+for separated coins. Here a randomized stopping rule targets a fair
+binomial mass at every depth. The completed-call mean identity is classical,
+see \href{https://web.stanford.edu/~glynn/papers/1990/GH90.pdf}{Glynn and Heidelberger,
+\emph{Operations Research} 38 (1990), 801--814}. Page 3 gives the
+ordered-pair argument and the finite variance bound needed here.
+
+\lead{Verification boundary} This is a separate AI-assisted research note
+for \href{https://github.com/davidiach/adaptive-threshold-estimation/tree/086d89bb6470193bb8b6f1f2c76a87a560015e02}{the v6 project at 086d89b}.
+The comparison constants appear in Appendix AB, Appendix R and the
+unbiased construction of v6. The proofs above have no independent specialist
+review or Lean audit. The examples cover only six populations. The toolkit's variance diagnostic
+estimates sampling variance only, excluding truncation bias.
+
+\newpage
+\heading{A strict cost of hiding the law}
+\lead{Theorem 3} Let $C$ be a uniform RMS coefficient for one family chosen
+before $\mu$, for all real $B\ge1$. Then $C>0.50000355$ under uniform
+expected work and $C>0.500521$ under a hard budget. These lower bounds
+concern a simultaneous guarantee. They do not lower-bound the best upper
+coefficient when each law can use its own rule.
+
+\lead{Three experiments} Clip the output and subtract $1/2$ to obtain $Z$.
+Use point masses with all signs equal. Every observation is iid even under
+revisits. As the gap tends to zero from either side, the fair experiment
+satisfies
+\[
+  \E_0 Z^2\le C^2-1/4 .
+\]
+Indeed, the probability of each finite word for a given seed is continuous
+in $p$. Passing first at each finite horizon in the expected truncated work
+gives $\E_0 T\le B$ by monotone convergence, hence termination. Applying the
+same argument to losses on paths stopped by that horizon bounds both
+$\E_0(Z\pm1/2)^2$ by $C^2$. Average the two inequalities.
+
+On the deterministic tapes of sign $\sigma=\pm1$, let $t_\sigma$ be the
+stopping time and $z_\sigma=\max(0,\sigma Z)$ the directional score as
+functions of the seed. For $B>4$,
+\[
+ \E(1/2-z_\sigma)^2\le 4C^2/B,\qquad
+ \E_0 Z^2\ge\sum_\sigma\E[2^{-t_\sigma}z_\sigma^2]. \tag{5}
+\]
+The directional loss can only decrease. For the second claim a fair tape
+copies the corresponding stopped word with probability $2^{-t_\sigma}$.
+Charge its contribution to the corresponding positive or negative part of
+$Z$. This also handles a stop at zero.
+
+\lead{Hard budget} Take $5\le B<6$. By (5) and the triangle inequality in
+$L^2$, $C^2-1/4\ge(1/2-2C/\sqrt B)_+^2/16$. Let $B$ increase to six.
+At $C=0.500521$ the right side is strictly larger than the left, and the
+two sides are monotone in opposite directions.
+
+\lead{Expected work} Take $B=8$, $\eta=7/32768$. For integer $t\ge1$,
+\[
+ 2^{-t}z^2+\eta(1/2-z)^2
+ \ge \frac{\eta/4}{1+\eta 2^t}
+ \ge \frac{\eta}{4}(1-7t/120).
+\]
+Minimize the quadratic, then check $(120-7t)2^t\le32768t$ for
+$t=1,\ldots,17$ (equality at $15,16$). For $t=0$ both tapes stop
+together and their two original losses sum to at least $1/2$. Thus use the
+original losses $(\sigma/2-Z)^2$ throughout and sum
+before averaging. By (5) and $\E t_\sigma\le8$,
+\[
+ C^2-1/4+\eta C^2\ge \frac{\eta}{2}(1-56/120),
+ \qquad C^2\ge\frac{1+16\eta/15}{4(1+\eta)}.
+\]
+\end{document}
