@@ -1,15 +1,58 @@
 # Full verification commands
 
-Choose the checks for the area you changed, then follow the setup below.
-Commands run from the repository root unless a block explicitly changes directory.
-The [tool index](../tools/README.md) explains script families and output behavior;
-the [evidence index](../results/README.md) explains published checkpoints.
+[Setup](#setup) · [Checks by task](#choose-checks-by-task) ·
+[Lean proof map](../lean/README.md) · [Tools and outputs](../tools/README.md) ·
+[Published evidence](../results/README.md)
+
+## Verify a claim
+
+Start with the [statement and assumptions](RESULTS.md), then pick the
+matching check below. Run commands from the repository root after
+[setup](#setup). A full project build is unnecessary for a single result.
+
+**Expected work in the v6 paper.** For the two sides of the
+[main RMS law](theory/minimax.md#minimax-law-and-unbiasedness), run the lower
+bound ($1/6$) and upper bound ($12$) audits independently. Each checks
+the target types and transitive axioms. The `--replay` flag also sends
+the registered modules through Lean's kernel checker.
+
+```sh
+python tools/verify_sharp_rms.py --replay
+python tools/verify_upper_scale.py --replay
+```
+
+**Hard flip budget.** For the end-to-end Lean proof of the
+[0.5055 renewal-age guarantee](../research/2026-12-15-universal/lean/README.md),
+run the separate package audit. Some integer comparisons take several
+minutes per module.
+
+```sh
+LEAN_NUM_THREADS=1 python research/2026-12-15-universal/lean/verify_lean.py
+```
+
+The [0.505 guarantee](../research/2026-12-15-quintic/README.md#reproduction)
+uses a different rule. The first command checks the new arithmetic
+certificates and tests the estimator. The second checks the Lean
+reductions under their stated hypotheses. The full argument also uses
+the written proofs and earlier certificates linked in the package.
+
+```sh
+python -OO research/2026-12-15-quintic/verify.py
+LEAN_NUM_THREADS=1 python research/2026-12-15-quintic/lean/verify_lean.py
+```
+
+For the sharp limits, five-flip game and other recent results, use
+[research proofs](../lean/README.md#research-proofs). Those packages
+run separately from the [core library audit](#whole-project-build-axioms-and-kernel-replay).
+For rare events, see the [entropy-tail](#entropy-tail-selection-functional),
+[stopping program](#stopping-program-identification-and-genie-certificates)
+and [unknown-law](#full-arbitrary-law-all-budget-controller) audits.
 
 ## Choose checks by task
 
 | Task | Commands or command guide | Output and scope |
 |---|---|---|
-| Navigation or ordinary documentation | `git -c core.whitespace=cr-at-eol diff --check`; `python tools/verify_locks.py`; check relative links and heading anchors | No proof rebuild needed when sources, specifications, tools, and dependencies are unchanged. This file and some others use CRLF line endings, which plain `--check` reports as trailing whitespace. `verify_locks.py` covers `FROZEN.sha256` (including a deleted line, which `freeze.py --verify` misses), the Tier 3 to Tier 6 locks and the published checksum manifests; run the matching audit for a path in a specification lock. Inspect the final diff for unintended files. |
+| Navigation or ordinary documentation | `python tools/check_doc_links.py` for relative paths and heading anchors, `python tools/verify_locks.py` for integrity and `git -c core.whitespace=cr-at-eol diff --check` for whitespace | No proof rebuild needed when sources, specifications, tools, and dependencies are unchanged. This file and some others use CRLF line endings, which plain `--check` reports as trailing whitespace. `verify_locks.py` covers `FROZEN.sha256` (including a deleted line, which `freeze.py --verify` misses), the Tier 3 to Tier 6 locks and the published checksum manifests; run the matching audit for a path in a specification lock. Inspect the final diff for unintended files. |
 | Python toolkit | `python -m pip install -e ./toolkit`; `python -m unittest discover -s toolkit/tests -v`; `python toolkit/examples/quickstart.py`; `python toolkit/examples/rare_events.py` | Python implementation tests and examples; do not certify the implementation in Lean. |
 | Consolidated v6 manuscript | `python tools/build_v6.py --check`; `python -m unittest discover -s tools -p 'test_build_v6.py' -v`; `python tools/build_status_docs.py --check`; `python tools/check_build_record.py` | Checks inherited source identities, the merge of the shared rare-event appendices, assembly, references, and citations. After changing `paper/v6/status.json`, run `python tools/build_v6.py` and `python tools/build_status_docs.py`, which regenerates the status tables in `README.md` and `docs/RESULTS.md`. `check_build_record.py` confirms that the build the [v6 README](../paper/v6/README.md) links as current still describes its PDF, and warns when the sources have changed since. The [manuscript workflow](../.github/workflows/manuscript.yml) compiles the PDF and keeps the abstract and provenance note on page 1; [build and visually review](../paper/v6/README.md#reproduce) it when typeset content changes. |
 | Consolidated v5 manuscript | `python tools/build_v5.py --check`; `python -m unittest discover -s tools -p 'test_build_v5.py' -v` | Checks inherited source identities, assembly, references, and citations. [Build and visually review](../paper/v5/README.md#reproduce) the PDF when typeset content changes. |
@@ -17,15 +60,16 @@ the [evidence index](../results/README.md) explains published checkpoints.
 | General-law rare-event manuscript (v2) | `python tools/verify_rare_event_manuscript.py` | Hashes and finite checks in a temporary copy; preserves the payload. Does not formally verify the general theorems. |
 | Finite-gap rare-event manuscript | `cd paper/finite-gap-rare-events && sha256sum -c SHA256SUMS`; for the [revision 2](../paper/finite-gap-rare-events/revision-2/README.md) sources, the same command in `revision-2/`; [build](../paper/finite-gap-rare-events/README.md) in a disposable copy | Checks the source and PDF identity of revision 1 and of revision 2. Run `python tools/verify_finite_quantile.py` for the explicit finite-law bounds and `python tools/verify_closed_quantile.py` for the general-law rate. |
 | Certified-selection research package | The [package replay commands](../research/2026-10-30-certified-selection/README.md#replay) | Unit tests, exact polynomial identities and exact rational certificates, written to `.runtime/certified-selection/` and compared byte for byte with the tracked evidence. They check finite computations, not the paper proofs; `--write-evidence` rewrites the tracked files. |
-| Hard-budget RMS research package | `python -m unittest discover -s toolkit/tests -p 'test_budget_ladders.py' -v`; `python research/2026-10-30-hard-budget-rms/verify.py` | Driver unit tests and exact rational recurrence, schedule and timeout-counterexample audits, written to `.runtime/hard-budget-rms/validation.json`. There are no tracked evidence records to compare with. They check finite computations, not the [paper proof](../research/2026-10-30-hard-budget-rms/NOTE.md). |
+| October 2026 hard-budget RMS package | `python -m unittest discover -s toolkit/tests -p 'test_budget_ladders.py' -v`; `python research/2026-10-30-hard-budget-rms/verify.py` | Driver unit tests and exact rational recurrence, schedule and timeout-counterexample audits, written to `.runtime/hard-budget-rms/validation.json`. There are no tracked evidence records to compare with. They check finite computations, not the [paper proof](../research/2026-10-30-hard-budget-rms/NOTE.md). |
 | Confidence-transfer research package | `python -m unittest discover -s toolkit/tests -p 'test_confidence*.py' -v`; `python research/2026-10-30-confidence-transfer/verify_transfer.py --output .runtime/confidence-transfer/transfer.json`; `python research/2026-10-30-confidence-transfer/verify_anytime.py` | Driver unit tests; exact rational smoothing, likelihood-factorization and null-work audits; exact error-spending identities and the optional-stopping path count, written to `.runtime/confidence-transfer/`. There are no tracked evidence records to compare with. They check finite computations, not the [paper proof](../research/2026-10-30-confidence-transfer/NOTE.md). |
 | Imported inputs and research packages | `python tools/verify_inputs.py`; `python tools/verify_research.py`; `python tools/verify_population_research.py` | Input identities and maintained research replay. Research diagnostics use temporary output and `.runtime/`; original records remain intact. |
-| Main RMS law | `python tools/verify_sharp_rms.py --replay`; `python tools/verify_large_budget_rms.py --replay`; `python tools/verify_upper_scale.py --replay`; `python tools/verify_upper_quarter.py --replay`; `python tools/verify_upper_sign.py --replay`; `python tools/verify_upper_disagreement.py --replay`; `python tools/verify_upper_cost.py --replay`; `python tools/verify_upper_mixture.py --replay`; `python tools/verify_upper_moment.py --replay`; `python tools/verify_upper_work.py --replay`; `python tools/verify_upper_constant.py --replay`; `python tools/verify_blind_upper_components.py --sequential`; `python tools/verify_tier6.py --sequential --require-complete` | Exact formal audits of both directions. The first eleven check the sharp lower coefficient $1/6$, the large-budget bracket and the upper coefficients $12$, $13$, $15$, $17$, $19$, $27$, $36$, $45$ and $119$, and write nothing; `verify_blind_upper_components.py` checks the frozen upper coefficient $512$ and writes `.runtime/`; `verify_tier6.py` checks the original frozen lower target with $1/64$ and writes tracked `results/`, so use a disposable checkout. |
-| Any Lean source | `python tools/verify_project_axioms.py`; add `--replay-main-theorem` for the kernel replay | Builds every module under `lean/ThresholdHC` and checks the transitive axioms of every constant they declare, every exported instance (named, global, default priority, no new data-carrying instance on a type the project does not define) and the fingerprint of every project definition against `tools/definition_lock.json`. A changed or removed definition fails; a new one fails until `--add-definitions` adds it, which never rewrites an existing entry. Registers no theorem and writes only with `--add-definitions`. It does not check exact statement types; run the affected result's audit as well. |
+| [December 2026 research proofs](../lean/README.md#research-proofs) | [Hard-budget examples](#verify-a-claim) and [sharp constants audit](../research/2026-12-15-sharp-lean/README.md#reproduce-the-audit) | Each package specifies which conclusions Lean checks and which need further arguments or exact arithmetic. |
+| Main RMS law in v6 | `python tools/verify_sharp_rms.py --replay`; `python tools/verify_large_budget_rms.py --replay`; `python tools/verify_upper_scale.py --replay`; `python tools/verify_upper_quarter.py --replay`; `python tools/verify_upper_sign.py --replay`; `python tools/verify_upper_disagreement.py --replay`; `python tools/verify_upper_cost.py --replay`; `python tools/verify_upper_mixture.py --replay`; `python tools/verify_upper_moment.py --replay`; `python tools/verify_upper_work.py --replay`; `python tools/verify_upper_constant.py --replay`; `python tools/verify_blind_upper_components.py --sequential`; `python tools/verify_tier6.py --sequential --require-complete` | Exact formal audits of both directions. The first eleven check the sharp lower coefficient $1/6$, the large-budget bracket and the upper coefficients $12$, $13$, $15$, $17$, $19$, $27$, $36$, $45$ and $119$, and write nothing; `verify_blind_upper_components.py` checks the frozen upper coefficient $512$ and writes `.runtime/`; `verify_tier6.py` checks the original frozen lower target with $1/64$ and writes tracked `results/`, so use a disposable checkout. |
+| Any source under `lean/ThresholdHC/` | `python tools/verify_project_axioms.py`; add `--replay-main-theorem` for the kernel replay | Builds every module under `lean/ThresholdHC` and checks the transitive axioms of every constant they declare, every exported instance (named, global, default priority, no new data-carrying instance on a type the project does not define) and the fingerprint of every project definition against `tools/definition_lock.json`. A changed or removed definition fails; a new one fails until `--add-definitions` adds it, which never rewrites an existing entry. Registers no theorem and writes only with `--add-definitions`. It does not check exact statement types; run the affected result's audit as well. |
 | Finite-law relative approximation | `python tools/verify_finite_selection_approximation.py`; `python -m unittest discover -s tools -p 'test_finite_selection_approximation.py' -v`; for the two component targets, `python tools/verify_selection_approximation.py` | Checks the 79-file specification/dependency lock, 12 exact statements and 93 transitive reports; writes fresh `.runtime/finite-selection/` evidence. The [scope](FINITE_SELECTION_APPROXIMATION.md) separates mathematical endpoints and extension counts from bit complexity and numerical/Python execution. |
 | Another Lean result | [Theorem-to-audit map](../lean/README.md#main-theorem-entry-points), [baseline and tier sequence](#lean-kernel-checks) | Run the affected result's exact-target/axiom audit, including affected downstream results when shared dependencies change. Check locks first. |
 | Verification logic or registration | Relevant audit plus its matching `test_*.py` module; `python -m unittest discover -s tools -p 'test_*.py' -v` for all guard tests | Tests exercise validation guards; they do not replace the mathematical kernel audits. Use a disposable checkout for audits that overwrite published files. |
-| A check's pins, restated statements, locks, code or CI lines | `python tools/check_trust_anchors.py --base origin/main --head HEAD`; `python -m unittest discover -s tools -p 'test_check_trust_anchors.py' -v` | Lists each changed or removed trust anchor and the key to record in the [checker-change log](process/CHECKER_CHANGES.md); new checks pass, a grown allowlist does not. CI runs the base branch's copy of the guard on every pull request and push to `main`. Reads git objects only. |
+| A check's pins, restated statements, locks, code or CI lines | `python tools/check_trust_anchors.py --base origin/main --head HEAD`; `python -m unittest discover -s tools -p 'test_check_trust_anchors.py' -v` | Lists each changed or removed trust anchor and the key to record in the [checker-change log](process/CHECKER_CHANGES.md); new checks pass, a grown allowlist does not. See [trust-anchor checks](#trust-anchor-checks) for the distinction between the PR comparison and the independent guard. |
 | Numerical checks and recorded benchmarks | [Integrity and numerical sequence](#integrity-numerics-and-unit-tests), [benchmark protocol](../benchmark/README.md) | Some commands write `results/`. Replaying stored samples is distinct from rerunning held-out experiments. |
 
 CI runs on pull requests and on pushes to `main`. In
@@ -40,12 +84,37 @@ every module whose source, imports or toolchain changed. Pushes to `main` and
 manual runs build every module from scratch. A from-scratch `lean-kernel` run
 took more than 90 minutes on 21 November 2026 (about 41 with the cache), so
 its limit is 150 minutes, the same as `lean-all-modules`.
-Three further workflows cover the [toolkit](../.github/workflows/toolkit.yml),
-the [v6 PDF](../.github/workflows/manuscript.yml) and
-[experiment persistence](../.github/workflows/experiment-persistence.yml).
+Other workflows cover the [toolkit](../.github/workflows/toolkit.yml),
+[v6 PDF](../.github/workflows/manuscript.yml),
+[experiment persistence](../.github/workflows/experiment-persistence.yml)
+and [documentation links](../.github/workflows/docs.yml).
 For complete integration coverage and ordering, follow those files. Run only the relevant checks
 for a focused local change; report exactly what ran. The detailed sections below
 retain the scope and limitations of each audit.
+
+### Trust-anchor checks
+
+The [trust-anchor workflow](../.github/workflows/trust-anchors.yml) runs
+three different checks. Read the job name alongside its outcome.
+
+| Job | What it checks |
+|---|---|
+| `pr-comparison` | On ordinary pull requests, extracts the checker from the base commit and compares the PR head to its merge base. This check is advisory because a PR can edit the workflow itself. |
+| `guard` | On pushes to `main`, uses the previous tip's checker. Where policy allows `pull_request_target`, the PR guard runs with both the workflow and checker from the base repository. A startup failure for this event means the independent guard did not run. |
+| `self-test` | Runs the regression tests against the proposed checker on pull requests and the merged checker on pushes to `main`. |
+
+For a local comparison, fetch the base branch and point `HEAD` at the
+commit under review. This Bash command reads the checker from `origin/main`
+and inspects the proposed changes as Git objects.
+
+```bash
+git fetch origin main
+(
+  set -eo pipefail
+  git show origin/main:tools/check_trust_anchors.py |
+    python3 -I - --base origin/main --head HEAD
+)
+```
 
 ## Setup
 
@@ -107,7 +176,7 @@ The [build record](../paper/rare-event/v2/VERIFICATION.json) covers the delivere
 explain reproduction in a disposable copy. The current command verifies source
 and PDF identity, not bit-for-bit TeX rebuild reproducibility. These finite
 checks do not formally verify the manuscript's general statistical or limit
-theorems. See the [claim status](RESULTS.md#general-law-rare-event-characterization)
+theorems. See the [claim status](theory/rare-events.md#general-law-rare-event-characterization)
 and [audit qualifications](../paper/rare-event/audit/README.md).
 
 ## All-size finite-gap extension

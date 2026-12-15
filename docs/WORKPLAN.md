@@ -1,153 +1,65 @@
 # Current work and completion ledger
 
-Use this page to choose follow-up work. [RESULTS.md](RESULTS.md) records the
-current mathematical scope; [VERIFY.md](VERIFY.md#choose-checks-by-task) maps
-changes to checks. The detailed completion ledger is preserved below for source,
-review, and CI history.
+[Results](RESULTS.md) · [Research packages](../research/README.md) ·
+[Issue tracker](https://github.com/davidiach/adaptive-threshold-estimation/issues/76) ·
+[How to contribute](../CONTRIBUTING.md)
 
 ## Current priorities
 
-This section was brought up to date on 19 November 2026 with
-[#155](https://github.com/davidiach/adaptive-threshold-estimation/pull/155),
-which publishes the [release build](../paper/v6/README.md#release-build) of
-the v6 manuscript. An AI review of the proofs, the paper and the toolkit on
-that date found no mathematical error; its corrections to wording, the
-toolkit and the audit tools are in
-[#149](https://github.com/davidiach/adaptive-threshold-estimation/pull/149),
-[#151](https://github.com/davidiach/adaptive-threshold-estimation/pull/151),
-[#152](https://github.com/davidiach/adaptive-threshold-estimation/pull/152)
-and [#154](https://github.com/davidiach/adaptive-threshold-estimation/pull/154).
-The first table lists what is open. The second lists areas that are
-finished and where their evidence is.
+The central open question is the **sharp universal coefficient under a
+hard flip budget**. As of 15 December 2026, the best common rule guarantees
+0.505. The five-flip game forces at least 0.50054771533217610… in the
+worst case. The [comparison of constants](theory/budgets.md) separates
+this question from the sharp expected-work lower bound and fixed-law limits.
 
 ### Open work
 
-| Area | What is open | Starting point |
+| Research question | What would move it forward? | Starting point |
 |---|---|---|
-| Toolkit outputs and Lean statements ([#85](https://github.com/davidiach/adaptive-threshold-estimation/issues/85)) | The opt-in certificate path checks individual outputs. Full internal solver transcripts, other selection entry points, concrete planners and schedules, and the floating calculators are not connected yet. | [Deterministic verification](DETERMINISTIC_VERIFICATION.md) |
-| Stochastic execution ([#86](https://github.com/davidiach/adaptive-threshold-estimation/issues/86)) | No proof that the Python execution and its PRNG refine the observable model. | [Deterministic verification](DETERMINISTIC_VERIFICATION.md) |
-| Exact selection ([#87](https://github.com/davidiach/adaptive-threshold-estimation/issues/87)) | The complexity of exact selection with unrestricted band costs. A relative approximation is Lean-checked. | [Finite-law approximation](FINITE_SELECTION_APPROXIMATION.md) |
-| Finite-cap convergence ([#88](https://github.com/davidiach/adaptive-threshold-estimation/issues/88)) | The sharp rate and constants for the ordinary and genie programs. The best checked cap is $N\ge4B/9$ (`SquareRootCap`, Theorem Q.1 of the paper). | [Cap rate](FINITE_CAP_RATE.md), [Lean statement](../lean/ThresholdHC/SquareRootCap/Specification.lean) |
-| Balance estimator (12 December 2026) | Audit and formalize the $0.507$ upper coefficient, the unbiased product $I^2/6$ and the strict cost of a hard cap at every budget. Close the interval $(0.500513,0.507]$ for the universal hard-budget upper coefficient. Does the expected-budget optimum for known laws exceed $1/2$? | [Proof and exact checks](../research/2026-12-12-balance/README.md) |
-| Walk estimator (12 December 2026) | Audit the survival and score identities, the completed-call variance lemma, and the tail certificate, then formalize the hard-budget upper coefficient $1/\sqrt3$, the unbiased product $I^2/4$ and the strict lower bounds for one rule across laws. The optimal upper coefficient remains open. | [Proof, checks and implementation](../research/2026-12-12-walk/README.md) |
-| Constants of the main law in Lean (no issue yet) | The lower constant $1/6$ is sharp and the Lean-checked upper constant is $12$ (`UpperScale` with the call cost of `UpperCallCost`, after $119$ in `UpperConstant`, $45$ in `UpperWork`, $36$ in `UpperMoment`, $27$ in `UpperMixture`, $19$ in `UpperCost`, $17$ in `UpperDisagreement`, $15$ in `UpperSign` and $13$ in `UpperQuarter`; the paper proves $12$ in Appendix AB, and the frozen target states $512$). A [numerical study](../research/2026-11-19-upper-constant-12/README.md) puts the actual worst ratio of the algorithm behind $12$ near $5.4$ (that of the single-level algorithm behind $36$ is near $7.6$, [earlier study](../research/2026-11-18-upper-constant/README.md)). The remaining slack is in the Hoeffding bounds behind the call second moment $13/2$ and the padded call cost $26/5$, against exact values near $2.2$ and $3.6$, and in the bias bound. With the paper's thresholds, the method of the Lean proof gives at best about $11.2$ with the current bias bound. A [scoping study](../research/2026-11-19-one-coin-bounds/README.md) finds that Bahadur's binomial tail bound in place of Hoeffding's, with the same proof structure and estimator, would give about $7.75$ ($7.35$ with a bias bound near $1/2$), so $9$ is a safe target and $8$ needs a median bound or a sharp bias bound as well; interval arithmetic on exact one-coin values would gain little. For $B\ge25$ the best lower constant lies in $[0.175198,\,0.186752]$ (`LargeBudgetRMS`, Theorem AA.7 of the paper); its exact value is open. | [Results](RESULTS.md#minimax-law-and-unbiasedness), [Lean statement](../lean/ThresholdHC/LargeBudgetRMS/Specification.lean) |
-| The paper's status entry for the critical window | Corollary 14.14 and Remark 14.15 of v6 §14.8, the critical-window simplification, were the one tracked result with a paper proof only. Lean checks them since 20 November 2026 (`CriticalWindow`). The v6 status source and the manuscript still list them as a paper proof; the next manuscript update moves them, after which all 33 tracked results are Lean-checked. | [Results](RESULTS.md#the-variational-modulus-in-closed-form), [record](../results/critical-window-20261120/README.md) |
-| Remaining paper and guide claims (no issue yet) | Twelve claims stated with only a written proof, numerics or an existential constant are Lean-checked since 20 November 2026 (`PaperStatements`, fifteen targets with two bridging statements and one new corollary), after Corollary 14.14, Remark 14.15 and three corollaries (`CriticalWindow`, `PaperCorollaries`). The pilot-feedback and scheduled-update separations are in the audited library since 20 November 2026 (`PilotFeedback`, [record](../results/pilot-feedback-20261120/README.md)); the one-update stopping-time package followed on 21 November 2026 with its certificate split into 27 pieces per row (`StoppingUpdate`, [record](../results/stopping-update-20261121/README.md)); the two-update package stays outside it until its certificate is split, since its research build of one row ran out of memory above 13.5 GB. Since 21 November 2026 Lean also checks the impossibility half of Proposition `prop:bounded` (`NonnegativeUnbiased`) and states the explicit constants $15/(256\sqrt2)$, $1/256$ and $28\rho$ (`ExplicitConstants`), and both corollaries of the finite-gap manuscript, `cor:one-gap` and `cor:mse` (`FiniteGapCorollaries`, [record](../results/finite-gap-corollaries-20261121/README.md)), the remark that stopping a time-uniform procedure at budget $n$ gives the fixed-budget coefficient (`StoppedTimeUniform`, [record](../results/stopped-time-uniform-20261121/README.md)), $\theta=G_{\mu,q}(P>1/2)$ for every law (`LatentThreshold`) and its converse, the $G$-form of the population class (`LatentDisintegration`, [record](../results/latent-disintegration-20261121/README.md)), the zero-atom split of the selection functional (`ZeroAtomSplit`), the explicit fixed-cap estimate (`CapIdentificationEstimate`), the bias-subtraction remark of Appendix H (`BiasSubtraction`), the common-pair RMS bound at the critical law (`CriticalPairRMS`), the coefficient $1/6$ in the restricted settings of the rms-gap note (`RestrictedRMS`), the strictness of the sharp bound for $B\ne4$ (`SharpStrict`), the global-cut bound of the certified-selection note (`GlobalCut`), and Proposition `prop:psi-null` with its corollary $R\ge\Psi/8192$, which proves the single-coin obstruction premise of the transfer theorems for every gap law (`PsiNull`, [record](../results/psi-null-20261121/README.md)), its confidence form $r^{\rm exp}\ge\Psi/8192$ and the exact-power-law confidence rate above two of the confidence-transfer note (`ConfidenceTransferSteps`, [record](../results/confidence-transfer-steps-20261121/README.md)), the three-piece form, $c<C$ and hard assignments of Theorem 13.2 (`EntropyTailForms`, [record](../results/entropy-tail-forms-20261121/README.md)), the noninterval optimal assignment of the rare-event discussion (`NonintervalSelection`, [record](../results/noninterval-selection-20261121/README.md)), the stopping-program factor $3\sqrt7/2$ of the rms-constants review (`ProgramFactor`, [record](../results/program-factor-20261121/README.md)), the fixed-plan majority bound of the toolkit comparison (`FixedPlan`, [record](../results/fixed-plan-20261121/README.md)), the sharpness of the magnitude-oracle coefficient $1/2$ (`OracleSharpness`, [record](../results/oracle-sharpness-20261121/README.md)), the clipping boundary of the nonlinear-population audit note (`ClippingBoundary`, [record](../results/clipping-boundary-20261121/README.md)), the oracle upper bound $R\le\omega/2$, which makes $1/2$ the exact oracle coefficient (`OracleUpper`, [record](../results/oracle-upper-20261121/README.md)), the upper-constant study's remark that clipping the output to $[0,1]$ can only help (`ClippedOutput`, [record](../results/clipped-output-20261121/README.md)), the 20+5 revisit witness of the rms-constants package (`RevisitUpper`, [record](../results/revisit-upper-20261121/README.md)), the Hoeffding replication count of Proposition `prop:outer` (`ObservedHoeffding`, [record](../results/observed-hoeffding-20261121/README.md)), and the Giles–Haji-Ali assumptions for the class of Corollary `cor:nested`, against transcriptions not yet compared with the paper's text (`NestedAssumptions`, [record](../results/nested-assumptions-20261121/README.md)), the constant $C_V<256$ of the light random contraction (`LightContractionConstant`, [record](../results/light-contraction-constant-20261121/README.md)), the 64-band selection example for the formal solver (`BandCostExample`, [record](../results/band-cost-example-20261121/README.md)), the repeated-check counterexample of the confidence-transfer package (`RepeatedCheck`, [record](../results/repeated-check-20261121/README.md)), the countable-reservoir termination counterexample of the minimax audit (`ReservoirTermination`, [record](../results/reservoir-termination-20261121/README.md)), the upper end $c_*<1.462554551280$ with the whole of `thm:sharp-quantile-factor` (`QuantileFactorUpper`, [record](../results/quantile-factor-upper-20261121/README.md)), the per-coin creation fee of the model paragraph (`CreationCharge`, [record](../results/creation-charge-20261121/README.md)), the pilot events (A8) and (A11) under the law of the whole learning stage (`StagePilotLaw`, [record](../results/stage-pilot-law-20261121/README.md)), the bias audit of the constant search (`BiasAudit`, [record](../results/bias-audit-20261121/README.md)), the obstruction to uniform adaptation to unknown rarity (`UnknownRarity`, [record](../results/unknown-rarity-20261121/README.md)), the hard-cap counterexamples of the hard-budget note (`HardCapNecessity`, [record](../results/hard-cap-necessity-20261121/README.md)), the restricted pilot correction of the population-step note (`PilotCorrection`, [record](../results/pilot-correction-20261121/README.md)), and the population half of the bounded-depth obstruction (`DepthObstruction`, [record](../results/depth-obstruction-20261121/README.md); the exit bound remains), Theorem `loc:thm:counter` with Proposition `loc:prop:noise` of the localization appendix (`LocalizationCounter`, [record](../results/localization-counter-20261121/README.md)), the categorical case of the affine comparison lemma of the full critical note (`AffineComparison`, [record](../results/affine-comparison-20261121/README.md)), the two-flip acquisition-feedback advantage against the normal-form comparison class (`TwoFlipFeedback`, [record](../results/two-flip-feedback-20261121/README.md)), the simpler unknown-law confidence sequence (`UnknownLawConfidence`, [record](../results/unknown-law-confidence-20261121/README.md)), the decimals and remarks of the upper-12 appendix (`UpperTwelveNumerics`, [record](../results/upper-twelve-numerics-20261121/README.md)), the calibrated radial upper bound of the population-step note (`RadialUpper`, [record](../results/radial-upper-20261121/README.md)), the two-sided time-uniform order in one model (`TimeUniformTwoSided`, [record](../results/time-uniform-two-sided-20261121/README.md)), the explicit odd-Legendre pair of the bounded-depth obstruction (`DepthLegendre`, [record](../results/depth-legendre-20261121/README.md)), the known-gap estimator of the minimax audit that needs no rarity (`KnownGapRarity`, [record](../results/known-gap-rarity-20261121/README.md); its shared-regression example was not taken up), the margin-class corollaries `cor:gap` and `cor:power` without its row $\alpha=1$ (`MarginClasses`, [record](../results/margin-classes-20261121/README.md)), Remark `rem:power-quantile` on the power-margin rows (`PowerQuantileRows`, [record](../results/power-quantile-rows-20261121/README.md)), Lemma `lem:weighted-sign` with the paper's coefficient 214 (`WeightedSignSharp`, [record](../results/weighted-sign-sharp-20261121/README.md)), the full-null bank of the zero-atom planner with its level certificates (`FullNullBank`, [record](../results/full-null-bank-20261121/README.md); the plan and planner rate with it remain), the literal forms of the robust planner asked for in issue 82: the named plan branch, the induced reference sign allocation and the pathwise bound (UA15) (`RobustContinuationForms`, [record](../results/robust-continuation-forms-20261121/README.md)), the explicit quantile formula (67)-(69) for finite laws (`FiniteQuantileFormula`, [record](../results/finite-quantile-formula-20261121/README.md); the constant bookkeeping of Appendix E remains), the early-stopping pilot of the arbitrary-law adaptation (`EarlyPilot`, [record](../results/early-pilot-20261121/README.md); not installed in the learning stage), the Bernoulli-subfamily time-uniform lower bound of the unknown-law note (`BernoulliTimeUniform`, [record](../results/bernoulli-time-uniform-20261121/README.md)), the dominance step of the two-flip feedback advantage, for an order-free local class (`TwoFlipDominance`, [record](../results/two-flip-dominance-20261121/README.md)), the horizon-eight finite-prior Bayes allocation example of the population-step package, for an explicit adaptive witness (`FiniteBayesAllocation`, [record](../results/finite-bayes-allocation-20261121/README.md)), and the Poisson case of the affine comparison lemma (`PoissonComparison`, [record](../results/poisson-comparison-20261121/README.md)). The six items of the ninth scoping batch and the ten of the tenth (21 November 2026, from `ClippedOutput` on) are all in the audited library, and so are the thirteen of the eleventh (from `CreationCharge` on), four of them in part: the exit bound of the bounded-depth obstruction (its explicit Legendre pair followed in the twelfth batch), the Poisson case of the affine comparison (it followed in the twelfth batch), the dominance reduction behind the two-flip comparison class (it followed in the twelfth batch) and the approximate values $5.182$, $5.185$ and $1.762$ of the upper-12 appendix remain. The radial counterexample of the population-step note was scoped and not taken up, as not worth its cost. Of the seventeen candidates of the twelfth batch (21 November 2026, from `TimeUniformTwoSided` on), sixteen are in the audited library, some in part, as the list notes; the seventeenth, the two-update pilot package, is not yet. Two further candidates of the tenth batch were not taken up: the 5/3 quantile note follows from the checked factors $8/5$ and $31/20$, and the drafted time-uniform profile statement was wrong as written for negative arguments. The two-update pilot package stays outside the library, as above. The known-law universal constant for general laws is open. | [Record](../results/paper-statements-20261120/README.md), [Lean map](../lean/README.md) |
-| Maintenance ([#90](https://github.com/davidiach/adaptive-threshold-estimation/issues/90), [#91](https://github.com/davidiach/adaptive-threshold-estimation/issues/91)) | Parameterize repeated entropy/base-cost and prefix-information/event-transfer arguments; extract shared audit code; simplify redundant premises and unused facts. These are non-blocking. Kernel replay covers the 204 main RMS modules, the twelve controller modules, the 54 `SharpRMS` modules, the 28 `LargeBudgetRMS` modules, the 4 `UpperConstant` modules, the 7 `UpperWork` modules, the 6 `UpperMoment` modules, the 3 `UpperMixture` modules, the 7 `UpperCost` modules, the 9 `UpperDisagreement` modules, the 11 `UpperSign` modules, the 12 `UpperQuarter` modules, the 8 `UpperCallCost` and `UpperScale` modules, the 5 `CriticalWindow` modules, the 4 `PaperCorollaries` modules, the 6 `PaperStatements` modules, the 18 `PilotFeedback` modules, the 2 `ExplicitConstants` modules, the 3 `NonnegativeUnbiased` modules, the 3 modules each of `FiniteGapCorollaries`, `StoppedTimeUniform`, `LatentThreshold`, `ZeroAtomSplit`, `CapIdentificationEstimate`, `BiasSubtraction`, `RestrictedRMS`, `SharpStrict` and `GlobalCut`, the 2 `CriticalPairRMS` modules, the 6 `PsiNull` modules, the 4 `ConfidenceTransferSteps` modules, the 4 `EntropyTailForms` modules, the 5 `NonintervalSelection` modules, the 5 `ProgramFactor` modules, the 6 `FixedPlan` modules, the 5 `OracleSharpness` modules, the 7 `ClippingBoundary` modules, the 7 `OracleUpper` modules, the 3 `ClippedOutput` modules, the 8 `RevisitUpper` modules, the 5 `ObservedHoeffding` modules, the 5 `NestedAssumptions` modules, the 5 `LightContractionConstant` modules, the 8 `BandCostExample` modules, the 8 `RepeatedCheck` modules, the 6 `ReservoirTermination` modules, the 8 `QuantileFactorUpper` modules, the 4 `CreationCharge` modules, the 4 `StagePilotLaw` modules, the 5 `BiasAudit` modules, the 5 `UnknownRarity` modules, the 6 `HardCapNecessity` modules, the 7 `PilotCorrection` modules, the 7 `DepthObstruction` modules, the 6 `LocalizationCounter` modules, the 6 `AffineComparison` modules, the 10 `TwoFlipFeedback` modules, the 9 `UnknownLawConfidence` modules, the 6 `UpperTwelveNumerics` modules, the 9 `RadialUpper` modules, the 4 `TimeUniformTwoSided` modules, the 9 `DepthLegendre` modules, the 4 `LatentDisintegration` modules, the 7 `KnownGapRarity` modules, the 6 `MarginClasses` modules, the 20 `StoppingUpdate` modules, the 6 `PowerQuantileRows` modules, the 5 `WeightedSignSharp` modules, the 5 `FullNullBank` modules, the 5 `RobustContinuationForms` modules, the 5 `FiniteQuantileFormula` modules, the 7 `EarlyPilot` modules, the 6 `BernoulliTimeUniform` modules, the 8 `TwoFlipDominance` modules, the 11 `FiniteBayesAllocation` modules and the 5 `PoissonComparison` modules; extending it to every module is open. | [Recorded refactoring scope](#pr-10-review-and-maintenance-follow-up), [Lean map](../lean/README.md), [tool index](../tools/README.md) |
+| Are five flips worst for arbitrary populations? | Improve the upper bound at budgets of 55 and above, or construct a harder law. Include mixtures of small and large drifts. | [Current estimator and certificates](../research/2026-12-15-quintic/README.md) |
+| How can an estimator handle mixed drifts? | Extend the small-drift pilot while allowing long visits on some paths. Enforce the budget on each path. | [Two-round rule](../research/2026-12-15-deep/README.md) · [Per-coin obstruction](../research/2026-12-15-revisits/README.md) |
+| Can the full 0.505 guarantee be checked in Lean? | Connect the renewal inputs and pointwise polynomial tests to the risk proof, and verify the short-budget rules. The 0.5055 proof uses a different estimator. | [Current formal scope](../research/2026-12-15-quintic/lean/README.md) · [Renewal-age theorem](../research/2026-12-15-universal/lean/README.md) |
+| What if the estimator knows the gap law? | Determine both optimal upper coefficients. With expected work, is $1/2$ attainable uniformly? With a hard cap, is the known-law five-flip value sharp? | [Cost of a hard cap](../research/2026-12-12-balance/README.md) · [Five-flip roots](../research/2026-12-15-sharp-lean/README.md#what-the-five-flip-roots-determine) |
+| How large is the lower coefficient valid for *every* law if $B\ge25$? | Close the interval $[0.175198,0.186752]$. | [Large-budget bracket](theory/minimax.md#budgets-of-at-least-25) |
+| Can finite selection be solved exactly in polynomial time? | Settle the complexity for arbitrary band costs. A relative approximation is already available. | [#87](https://github.com/davidiach/adaptive-threshold-estimation/issues/87) · [Approximation](FINITE_SELECTION_APPROXIMATION.md) |
+| How fast do capped stopping programs converge? | Determine sharp rates and constants for the ordinary and genie programs. | [#88](https://github.com/davidiach/adaptive-threshold-estimation/issues/88) · [Current rates](FINITE_CAP_RATE.md) |
 
-CI builds every Lean module and audits the axioms of every constant whenever
-a Lean input changes ([record](../results/project-axioms-20261109/README.md)).
-It also checks the exported instances and the
-[definition lock](../tools/definition_lock.json)
-([record](../results/project-definitions-20261114/README.md)).
+### Verification and maintenance
+
+- **Python outputs.** Extend the [deterministic certificates](DETERMINISTIC_VERIFICATION.md)
+  to internal solver transcripts, other selection entry points, planners,
+  schedules and floating-point calculators
+  ([#85](https://github.com/davidiach/adaptive-threshold-estimation/issues/85)).
+  Proving that stochastic execution implements the observation model is a
+  separate task ([#86](https://github.com/davidiach/adaptive-threshold-estimation/issues/86)).
+- **Formal proofs.** The [two-update pilot](../research/2026-11-18-two-stopping-updates/README.md)
+  has a research replay. Bringing it into the core library needs a
+  memory-efficient certificate. See the [one-update record](../results/stopping-update-kernel-20261123/README.md).
+- **Manuscript.** On the next v6 revision, reconcile the critical-window
+  entry in [status.json](../paper/v6/status.json) with the
+  [later proof](../results/critical-window-20261120/README.md). Follow the
+  [generation instructions](../CONTRIBUTING.md#where-to-edit) and keep the
+  original release and its evidence intact.
+- **Maintenance.** Share repeated proof arguments
+  ([#90](https://github.com/davidiach/adaptive-threshold-estimation/issues/90))
+  and common audit machinery
+  ([#91](https://github.com/davidiach/adaptive-threshold-estimation/issues/91))
+  while preserving exact statements, definitions and axiom checks.
 
 ### Finished areas
 
-| Area | State | Evidence |
-|---|---|---|
-| General-law rare-event results | All eight frozen entropy-tail targets, including the lower half and two-sided law, are Lean-checked. The universal closed-quantile minimax corollary is also Lean-checked. The direct finite-law bounds with coefficients $10^{-20}$ and 30001 are also Lean-checked. The [explicit general-law theorem](../lean/ThresholdHC/EntropyTailSharp/Full.lean) checks the lower coefficient $10^{-17}$ for both the entropy-tail and quantile functionals. The stopping-program, cap-identification and genie results are also Lean-checked. The [arbitrary-law $\Psi$ lower bound](../results/psi-selection-20261109/README.md) is Lean-checked as a corollary of the explicit entropy-tail bounds, through the comparison $\Psi\le\mathcal K$. | [Manuscript and audit](../paper/rare-event/README.md), [claim scope](RESULTS.md#general-law-rare-event-characterization), [audits](VERIFY.md#entropy-tail-selection-functional) |
-| Additional results | The [sublinear power-margin row](../results/sublinear-power-20261105/README.md) has checked two-sided RMS and confidence rates and envelope-uniform upper families. The [logarithmic and intermediate rows](../results/shifted-power-20261105/README.md) are also checked for RMS and hard-cap confidence, including uniformity over the margin class. The [smooth-density theorem](../results/smooth-density-20261105/README.md) is checked for both complexity bounds and unbiased impossibility. The [finite-cell observed-state lower bound](../results/finite-observed-20261105/README.md) is also checked. The [continuous-magnitude lower bounds and regularity](../results/continuous-observed-lower-20261105/README.md) are also checked. The [fresh-state upper-bound transfer](../results/observed-state-upper-20261105/README.md) completes the observed-state rates. The [ordinary stochastic-envelope corollary](../results/stochastic-envelope-20261105/README.md) is Lean-checked for RMS, fixed confidence and unbiased estimation. Lemmas 1–3 and the [full 8/5 comparison](../lean/ThresholdHC/QuantileSelection/Full.lean) are Lean-checked. The [finite-law bandwise-suffix theorem and search bound](../lean/ThresholdHC/BandwiseSuffix/Search.lean) are also Lean-checked. Lean also verifies [total-variation stability, band-preserving rounding and finite approximation](../results/selection-stability-20261104/README.md). The [hard-budget audit](../results/hard-budget-rms-20261104/README.md) verifies the advance statement, all valid observation paths, independent stages, the squared-risk recurrence and the ordinary, critical and general-law minimax bounds. The [quarter-smoothing bound](../results/quarter-smoothing-20261104/README.md) is Lean-checked. The [single-type adaptive KL transfer, stopped experiment and common-pair confidence lower bound](../results/confidence-population-20261104/README.md) are also Lean-checked. The [critical-law confidence lower bound](../results/critical-confidence-20261104/README.md) is now Lean-checked. The [fixed-confidence audit](../results/known-law-confidence-20261104/README.md) verifies the observable capped median and both minimax rates for every known law. The [known-law time-uniform controller, coverage and width](../results/anytime-confidence-20261105/README.md) are also checked. The [selected-type information transfer](../results/adaptive-types-20261105/README.md) is now checked through unbounded stopping. The [common-pair construction and its confidence consequence](../results/common-pair-20261105/README.md) are also Lean-checked. The [fractional-submeasure confidence localization](../results/additive-confidence-20261105/README.md) is also Lean-checked. The [generic RMS and additive obstruction transfers](../results/rms-localization-20261105/README.md) are also checked with coefficient $1/128$. The [direct stopping-program comparison](../results/entropy-confidence-20261105/README.md) also checks the sharper general-law confidence coefficient $10^{-17}$. | [Finite-gap manuscript](../paper/finite-gap-rare-events/README.md), [certified-selection package](../research/2026-10-30-certified-selection/README.md#limitations), [hard-cap scope](RESULTS.md#hard-observation-caps-for-the-rms-rates), [confidence scope](RESULTS.md#confidence-rates-and-sequential-stopping), [results guide](RESULTS.md), [research index](../research/README.md) |
-| Arbitrary-law completion | The full controller is Lean-checked: unconditional physical caps, consistent prefixes, nested all-budget coverage and eventual width `2^32 C_* K(B/Lambda)` on one event. The onset is deterministic and uniform over admissible sign laws. The thirty-three component audits cover 1,065 exact statements and 1,063 transitive reports. The [publication record](../results/adaptation-publication-20261116/README.md) reconciles the manuscript, proof evidence and tracker. Numerical enclosures and Python/PRNG execution remain outside the formal theorem. | [Exact scope](ARBITRARY_LAW_FORMALIZATION.md#full-arbitrary-law-all-budget-controller), [proof record](../results/arbitrary-law-controller-20261116/README.md), [current paper](../paper/v6/README.md) |
-| Closed form of $\Psi$ | Proposition 14.9, Theorem 14.11, Lemma 14.12 and Theorem 14.13 are Lean-checked in their stated scopes. The uniform power-law proof includes exponent two, arbitrary scale, entropy constants $1/2$ and $3.83$, the deterministic quantile comparison and the unconditional statistical consequences. [#100](https://github.com/davidiach/adaptive-threshold-estimation/issues/100) is complete through #118 (`533fa75`), including the [publication update](../results/power-window-publication-20261116/README.md); Corollary 14.14 and Remark 14.15 are Lean-checked separately, in `CriticalWindow`. | [Critical-window record](../results/critical-window-20261120/README.md), [Sharpness record](../results/psi-sharpness-20261116/README.md), [uniform power-law record](../results/power-window-complete-20261116/README.md), [scope](RESULTS.md#the-variational-modulus-in-closed-form) |
+| Milestone | Evidence and scope |
+|---|---|
+| v6 main law, unbiasedness, confidence and magnitude oracles | [Release status](RESULTS.md#verification-status) · [Main proof map](../lean/README.md#start-here) |
+| Rare-event rate for every known gap law and the sharp quantile comparison | [Entropy–tail law](theory/rare-events.md#general-law-rare-event-characterization) · [Quantile factor](theory/quantiles.md#sharp-finite-vector-quantile-factor) |
+| Time-uniform confidence for unknown gap laws, with law-dependent onset | [Controller](ARBITRARY_LAW_FORMALIZATION.md#full-arbitrary-law-all-budget-controller) · [Publication record](../results/adaptation-publication-20261116/README.md) |
+| Power margins and critical-window simplification | [Uniform power-law proof](../results/power-window-complete-20261116/README.md) · [Critical window](../results/critical-window-20261120/README.md) |
+| Sharp asymptotics in two fixed-law regimes and the exact five-flip game | [Sharp constants](../paper/sharp-constants/README.md) · [Formal model and results](../research/2026-12-15-sharp-lean/README.md) |
+| Worst hard-budget window below 55 and for small drifts at all budgets | [Finite windows](../research/2026-12-15-quintic/README.md) · [Restricted class](../research/2026-12-15-deep/README.md). Both use written proofs with exact arithmetic. |
 
-The core arbitrary-law mathematical milestone is complete through
-[#114](https://github.com/davidiach/adaptive-threshold-estimation/pull/114),
-merged at `39e3587b5a8f4d9466df7762f455ff587a40202e`.
-Publication issue [#84](https://github.com/davidiach/adaptive-threshold-estimation/issues/84)
-is complete through #115; #118 publishes the additional uniform power-law results. The
-[tracker](https://github.com/davidiach/adaptive-threshold-estimation/issues/76)
-separates these remaining extensions from the core theorem:
-
-- Numerical specification and stochastic Python/PRNG refinement: #85 and #86.
-- The [secondary-claim inventory](SECONDARY_CLAIMS.md) reconciles #89 by
-  recording existing checked components and explicit paper-only dispositions.
-  The [assembled finite-law approximation theorem](FINITE_SELECTION_APPROXIMATION.md)
-  for #93 is merged through #121 (`2e8e8b5`); #119 (`8ca1ddd`) closed #89.
-  The [deterministic verification work](DETERMINISTIC_VERIFICATION.md) now
-  adds an opt-in kernel checker for actual sqrt/log/entropy outputs and
-  [positive finite-law objective/oracle certificates](FINITE_LAW_CERTIFICATES.md).
-  The [envelope/transfer certificates](ENVELOPE_TRANSFER_CERTIFICATES.md) add
-  residual-zero integration, rounding and conditional transfer. The
-  [global selection certificates](GLOBAL_SELECTION_CERTIFICATES.md) add bounded
-  complete menus, original-`K` intervals, optimizer and approximation claims.
-  Full internal solver transcripts, other selection entry points, concrete
-  planners/schedules and floating calculators remain in #85.
-  The selected v6 §14.8 targets in #100 are complete; Corollary 14.14 and
-  Remark 14.15, first kept paper-only, are Lean-checked since 20 November 2026
-  ([record](../results/critical-window-20261120/README.md)). The localization
-  theorems keep their single-coin obstruction premise; since 21 November 2026
-  Lean proves that premise for every gap law in the form of Proposition
-  `prop:psi-null` ([record](../results/psi-null-20261121/README.md)).
-- Open research: exact-selection complexity with unrestricted costs (#87)
-  and sharp finite-cap convergence (#88).
-- Non-blocking proof and verifier maintenance: #90 and #91. A physical
-  zero-gap coin from #81 is not used by the completed adaptation construction;
-  its unresolved mass is handled by the positive-part split.
-
-The [consolidated v6 manuscript](../paper/v6/README.md) presents all of
-these results in one paper; the v5, general-law and finite-gap manuscripts
-remain preserved as its sources. When a paper-proof result is formalized,
-change its entry in [status.json](../paper/v6/status.json) and its evidence
-paths, run `python tools/build_v6.py` and `python tools/build_status_docs.py`,
-update the v6 verification section and any per-section status remark, and
-rebuild the PDF. The second command regenerates the status sentence in the
-[README](../README.md#scope-and-review) and the status table in the
-[results guide](RESULTS.md#verification-status).
-
-The original RMS law, critical quadratic law, unbiased existence
-characterization, confidence characterization, and canonical magnitude-oracle
-lower bounds already have formal results with the scopes recorded in
-[RESULTS.md](RESULTS.md). Preserve their specifications and evidence when
-extending them. The Python toolkit remains outside the Lean proof.
-
-The additive [lower-bound development](ENTROPY_TAIL_LOWER_PROGRESS.md)
-now completes the finite-certificate bound, retained-band packing and joint
-rarity allocation, one-sided finite-prefix comparison and vanishing-tail
-limit. The canonical lower and two-sided-law theorems inhabit the original
-frozen specifications. The [completion record](../results/entropy-tail-complete-20261101/README.md)
-records the supporting and eight-target native audits, with reused
-dependencies explicitly identified. The proof increments were developed in
-[PR #38](https://github.com/davidiach/adaptive-threshold-estimation/pull/38).
-The later [explicit comparison](../results/entropy-tail-explicit-20261104/README.md)
-verifies the general-law coefficient $10^{-17}$ and the estimator converse.
-
-Finite-law rate computation is now available in the
-[rare-event calculator](../toolkit/README.md#3-compute-the-rare-event-rate-for-a-known-finite-law):
-$O(n\log n)$ preprocessing and $O(\log n)$ evaluation or target-value
-inversion, without subset search. The accompanying
-[deterministic paper proof](RARE_EVENT_COMPUTATION.md) strengthens the
-comparison to $\mathcal K\le Q\le(5/3)\mathcal K$ for all positive-gap laws.
-Lean verifies the stronger [factor $8/5$](../results/quantile-selection-20261104/README.md)
-and the [finite-law suffix reduction](../results/bandwise-suffix-20261104/README.md)
-from the certified-selection package. The sufficient search family has at most
-$\prod_j(n_j+1)$ elements and can grow exponentially with the number of occupied
-bands. The Python calculator is unverified. The [known-law estimator](KNOWN_LAW_ESTIMATOR.md)
-implements the finite-level race with a certified integration oracle or finite
-atom table, an expected flip budget and a per-plan MSE bound. Its performance
-proof for this implementation's prices and rounding is on paper. A Lean
-variant of the plan, with the level price of the checked upper theorem and
-Poisson counts, has a checked certificate and rate, and the estimator its
-planner returns is [checked by name](ARBITRARY_LAW_FORMALIZATION.md#the-planners-output-as-a-named-estimator).
-
-The [sharp quantile factor](OPTIMAL_QUANTILE_FACTOR.md) has a Lean-checked unique scalar characterization and finite-law sharpness proof. A separate rational certificate gives a numerical bracket of width $10^{-12}$; its lower end is Lean-checked since 20 November 2026 ([record](../results/paper-statements-20261120/README.md)).
-Lean verifies the upper factor [$31/20$](../results/quantile-price-20261104/README.md).
-The [unique scalar root and finite-vector optimum](../results/optimal-quantile-root-20261105/README.md) are now Lean-checked. The [entropy Lipschitz bound and finite-core selection reduction](../results/quantile-core-reduction-20261105/README.md) are also checked. The [all-law upper comparison](../results/sharp-quantile-upper-20261105/README.md), including measure normalization, is also checked at the exact scalar-root coefficient. The [finite-law realization and optimality proof](../results/quantile-optimality-20261105/README.md) completes this characterization.
-
-For structured finite laws, [grouping repeated suffix costs](BAND_COST_SELECTION.md)
-reduces the search to a polynomial number of states when the number of distinct
-positive costs is fixed. The general many-band exact complexity remains open. A new
-[paper proof and rational prototype](../research/2026-11-06-selection-approximation/README.md)
-give a fully polynomial `(1+epsilon)` approximation without repeated costs.
-The [assembled theorem](FINITE_SELECTION_APPROXIMATION.md) now checks the
-concrete bins, parameters, all-stage state count, suffix witness and rational
-endpoint chain for the original K, with a proved finite precision bound.
-The polynomial bit-complexity claim remains paper-only; numerical-oracle and
-Python execution remain #85's separate boundary. The new proof record does not
-upgrade the earlier component evidence or published PDFs.
-
-For a new contribution, follow [CONTRIBUTING.md](../CONTRIBUTING.md) and
-[AGENTS.md](../AGENTS.md). The project owner does not plan human specialist
-review; its absence remains a stated limitation, not a pending completion gate.
+The [evidence index](../results/README.md) records individual audits.
+The [previous work plan](https://github.com/davidiach/adaptive-threshold-estimation/blob/785d723e1dc7f8ead6ba701d5254ee3652c8f1e5/docs/WORKPLAN.md)
+retains the detailed November proof inventory and earlier research targets.
 
 ## Completion ledger
 

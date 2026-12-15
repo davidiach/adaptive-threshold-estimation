@@ -13,14 +13,19 @@ mathematical content; the release build corrects five wording slips in
 §14.8 and Appendix AB. The [upper constant build](#upper-constant-build)
 before that stated $15$; earlier builds stated $512$.
 
-[status.json](status.json) tracks 33 results. Lean checks 32 of them. One,
-the critical-window simplification (Corollary 14.14 and Remark 14.15), has a
-paper proof only. `paper.pdf` in this folder is the earliest v6 build kept in
-the repository, from commit `ac1fbb7`, with 134 pages; it predates `builds/`. The published builds are in `builds/`, and the
-[build history](#build-history) lists them. Every published build keeps its
-original PDF and verification scope.
+The [release record](status.json) lists 32 of 33 tracked results as
+Lean-checked. A [subsequent audit](../../results/critical-window-20261120/README.md)
+covers the remaining entry, Corollary 14.14 and Remark 14.15. See
+[verification status](#verification-status) for the scope of each check.
 
-This is the current single research paper. It combines three manuscripts:
+Use the release PDF above for the full manuscript. `paper.pdf` in this
+folder is the earliest preserved v6 build, from commit `ac1fbb7`, with
+134 pages. The [build history](#build-history) keeps each published
+version and its original verification scope.
+
+The [sharp constants paper](../sharp-constants/README.md) and later
+[hard-budget results](../../docs/theory/budgets.md) are separate.
+Version 6 combines three manuscripts.
 
 - the [consolidated v5 paper](../v5/README.md): the original minimax law,
   unbiased characterization, 713 construction, confidence and oracle lower
@@ -67,12 +72,13 @@ unchanged.
 
 ## Verification status
 
-Lean checks 32 of the 33 tracked results. The exception is the
-critical-window simplification: Corollary 14.14 and Remark 14.15 are paper
-proofs. The [status table](../../docs/RESULTS.md#verification-status),
-generated from [status.json](status.json), lists every result with its
-status and evidence. Section 18 of the paper states each formal scope and
-links the fixed source revisions.
+The [status table](../../docs/RESULTS.md#verification-status) comes from
+[status.json](status.json) and describes the 19 November release. Section 18
+states each formal scope and links the fixed source revisions. The table
+records a written proof for the critical-window simplification. On
+20 November the [library audit](../../results/critical-window-20261120/README.md)
+checked the [formal statements](../../lean/ThresholdHC/CriticalWindow/Specification.lean)
+for Corollary 14.14 and Remark 14.15. The release files retain the earlier status.
 
 For finite laws a [direct Lean proof](../../lean/ThresholdHC/FiniteQuantile/Full.lean)
 now establishes both explicit coefficients, $10^{-20}$ and $30001$. The
@@ -695,10 +701,11 @@ its PDF and the current sources.
 ### Closed form of Ψ and the critical window
 
 *Source change of 9 November 2026. What this section says about Lean
-describes that date. Since then Lean checks Proposition 14.9, Theorem
-14.11, Lemma 14.12 and Theorem 14.13; only Corollary 14.14 and Remark 14.15
-remain paper proofs. See the [Psi sharpness build](#psi-sharpness-build) and
-the [uniform power-law build](#uniform-power-law-build).*
+describes that date. The [Psi sharpness build](#psi-sharpness-build) and
+[uniform power-law build](#uniform-power-law-build) record later checks
+of Proposition 14.9, Theorem 14.11, Lemma 14.12 and Theorem 14.13. The
+[20 November audit](../../results/critical-window-20261120/README.md)
+covers Corollary 14.14 and Remark 14.15.*
 
 [§14.8](psi-window.tex) is new mathematics, with paper proofs and no
 independent review. Lean checks one part of it, the inequality

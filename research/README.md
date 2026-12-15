@@ -1,101 +1,377 @@
 # Research packages and current status
 
-For the current mathematical narrative and full proofs, start with the
-[consolidated v6 manuscript](../paper/v6/README.md). It combines the
-[v5 manuscript](../paper/v5/README.md) with the
-[general-law rare-event manuscript](../paper/rare-event/README.md), which keeps
-the 29 October entropy-tail characterization's audit records, and the
-[finite-gap rare-event manuscript](../paper/finite-gap-rare-events/README.md).
-The packages below preserve the detailed provenance and evidence behind its
-appendices. Sections 14 and 18 of v6 now include the certified-selection
-comparison and finite-law suffix theorem. Appendix R gives the hard-budget
-RMS reduction and applications. Appendix S carries the statistical transfer of
-the confidence package, §14.8 the closed form of $\Psi$, and Appendix AA the
-sharp RMS constant. Each row below says what its package proved at its own
-checkpoint and what has been checked in Lean since.
+[Project overview](../README.md) · [Papers](../paper/README.md) · [Results and assumptions](../docs/RESULTS.md) · [Reproduction](#reproduction)
 
-These packages preserve the reviewed sources, failed approaches, exact source
-locks, diagnostics and numerical evidence from separate research passes.
-Their original reports and acceptance records describe their own checkpoints;
-later results do not rewrite those historical records.
+Each dated folder preserves a research question, the argument and the
+evidence available at that checkpoint. Older notes sometimes describe an
+open problem that a later package solved. This guide connects the two and
+links to the relevant proofs. The [v6 manuscript](../paper/v6/README.md)
+covers the general theory. The [sharp constants paper](../paper/sharp-constants/sharp-constants.pdf)
+develops the fixed-law limits. See the [review scope](../docs/RESULTS.md#paper-review-scope)
+for the limits of the audits.
 
-| Package | Accepted scope | Evidence |
-|---|---|---|
-| [A 0.505 hard-budget guarantee](2026-12-15-quintic/README.md) | A common rule attains 0.505 for every real budget of at least one flip. The five-flip window is worst below 55. | Written proofs with exact arithmetic, a reference estimator and [Lean proofs](2026-12-15-quintic/lean/README.md) of variance and risk reductions. |
-| [Changing when to leave a coin](2026-12-15-adaptive/README.md) | A common rule attains 0.5051 at every hard budget. The five-flip window is worst below 44. | Written proofs with exact arithmetic, a reference estimator and [Lean proofs](2026-12-15-adaptive/lean/README.md) of the stopping law, stationary mean age bound and renewal comparison. |
-| [Exact constants for adaptive threshold estimation](2026-12-15-efficiency/README.md) | Draft with fixed-law limits for finite inverse moment and critical margins, an unbiased product bound of $I^2/8$, and sharp five-flip and sparse-law examples. | [Lean proofs of both main limits and coverage of the companion results](2026-12-15-sharp-lean/README.md), written proofs, finite arithmetic checks and numerical comparisons. No independent specialist review. |
-| [One unknown signed drift](2026-12-15-pure/README.md) | The minimax RMS coefficient tends to a value between 0.500395465 and 0.500395467 from below when all labels have the same drift, including its sign. | Written proofs with certified quadrature and [Lean proofs](2026-12-15-pure/lean/README.md) of the polynomial signs and a conditional maximum theorem. |
-| [Allocation rounds](2026-12-15-batches/README.md) | The minimax RMS coefficient with $R$ rounds grows as $B^{1/(2(2^{R+1}-1))}$ up to absolute factors. | Written proofs, [Lean components](2026-12-15-batches/lean/README.md) and a tested Python implementation. |
-| [Two labels and one decision](2026-12-15-deep/README.md) | Five flips are worst over all budgets for absolute drifts at most $3/\sqrt{\lfloor B\rfloor}$. From 39 flips onward two rounds suffice and one fails to reach this benchmark. | Written proofs with exact arithmetic, two estimators and [Lean proofs](2026-12-15-deep/lean/README.md) of probability inequalities and visit frequencies. |
-| [How often must a good estimator sample one coin?](2026-12-15-revisits/README.md) | A per-coin limit of one seventh rules out the five-flip benchmark for all budgets from 39. At 256 flips a limit of 100 is still too small. | Lean proofs for adaptive decision trees with private randomness and revisits, plus an exact Python certificate. |
-| [The cost of a hard flip budget](2026-12-12-balance/README.md) | The universal hard-budget upper coefficient lies in $(0.500513,0.507]$. For every budget there exists a two-point law with strictly lower risk under expected work. A separate unbiased call achieves product at most $I^2/6$. | Written proof, rational polynomial and Bayes certificates, toolkit and six comparisons. No Lean audit. |
-| [Renewal ages, cubic scores and short-budget rules](2026-12-15-universal/README.md) | The common hard-budget guarantee is 0.5052 for all budgets and 0.50051 below 39 flips outside the five-flip window. | Written proofs with exact arithmetic and a reference estimator. [Lean](2026-12-15-universal/lean/README.md) proves 0.5055 for the renewal-age rule and a lower bound for predictable balance caps. |
-| [A hard budget for adaptive threshold estimation](2026-12-12-walk/README.md) | One rule attains RMS at most $\omega/\sqrt3$ with a hard budget. An uncapped call has variance–work product at most $I^2/4$. The optimal upper coefficient for one family chosen before the gap law strictly exceeds $1/2$. | Written proofs with rational checks of finite inequalities, a toolkit implementation and six numerical comparisons. No Lean audit. |
-| [Which one-coin bounds would bring the upper constant to 8?](2026-11-19-one-coin-bounds/README.md) | Keeping the structure of the Lean proof of 12, Bahadur's binomial tail bound in place of Hoeffding's would give a constant of about 7.75 for the same estimator (7.35 with a bias bound near 1/2), and a median bound for central probabilities about 7.3. With these, 9 is a safe target and 8 is within reach; exact one-coin values from interval arithmetic would gain at most 0.04. | Floating-point evaluation of the proof's bounds with rigorous lattice tail bounds and with tail proxies, compared with exact one-coin quantities. Numerical evidence only; no proof and no Lean check. |
-| [How far is the upper constant 12 from its estimator's risk?](2026-11-19-upper-constant-12/README.md) | For the estimator behind the Lean constant 12, the worst RMS-to-modulus ratio found is 5.07 at budgets below $2^{17}$, tending to about 5.37. Lean's proof method, with exact sums in place of its certificates, gives at best about 11.2 with the current bias bound and 10.85 to 10.93 with a sharp one, at the paper's thresholds; retuned thresholds bring it to about 10.1 to 10.3. The level ratio $r=2^{-1/2}$ is forced. | Exact floating-point risk formula over finite grids of gaps, sign laws and budgets, and its large-budget limit; floating-point evaluation of the Hoeffding bounds behind the Lean certificates. Numerical evidence only; no proof and no Lean check. |
-| [How loose is the upper constant 512?](2026-11-18-upper-constant/README.md) | For the distribution-blind algorithm behind the upper constant, the worst RMS-to-modulus ratio found is about 7.6, and a proof along the paper's route with sharp per-gap constants would give about 9; the proven constant is 512. | Exact floating-point risk formula over finite grids of gaps, sign laws and budgets, cross-checked by simulation of the toolkit implementation. Numerical evidence only; no proof and no Lean check. Lean has since checked smaller constants for the same algorithm; the [results guide](../docs/RESULTS.md#minimax-law-and-unbiasedness) states the current one. Its elementary point-mass bound, $R_{\delta_d}(B)\le\omega_{\delta_d}(B^{-1/2})/2$ for a known point mass and $B\ge1$, is Lean-checked since 20 November 2026 ([record](../results/paper-statements-20261120/README.md)), and its remark that clipping the output to $[0,1]$ can only help since 21 November 2026 ([ClippedOutput](../lean/ThresholdHC/ClippedOutput/Full.lean), [record](../results/clipped-output-20261121/README.md)); the simulated clipped ratios remain numerical. |
-| [Two updates at stopping times](2026-11-18-two-stopping-updates/README.md) | Even two schedule replacements triggered by observed answers give worst-case RMS at least 0.186764460. | Exact rational optimization and Lean proof of strict separation from the fully adaptive witness. |
-| [One update at a stopping time](2026-11-18-stopping-update/README.md) | A single schedule replacement triggered by observed follow-up answers has worst-case RMS at least 0.186844275. | Exact rational stopping calculation and Lean comparison with the fully adaptive policy in the population experiment. In the audited library since 21 November 2026, with the certificate split by row and first actions ([record](../results/stopping-update-20261121/README.md)). |
-| [One scheduled update after the pilot](2026-11-18-scheduled-update/README.md) | With a pilot-chosen split and a second batch chosen from ordered first-batch answers, worst RMS is at least 0.186960371. | Lean population-risk lower bound and strict comparison against the adaptive witness, with an independent integer calculation. Also in the audited library since 20 November 2026 ([record](../results/pilot-feedback-20261120/README.md)). |
-| [Feedback after the 18-flip pilot](2026-11-18-pilot-feedback/README.md) | At gap 1/5, every policy committing to its seven distinct-label follow-ups after the pilot has worst RMS at least 0.18735887. The adaptive policy attains less than 0.186752. | Exact rational Bayes calculation and Lean proofs of ordered-transcript reconstruction and the strict comparison in the original randomized experiment. Also in the audited library since 20 November 2026 ([record](../results/pilot-feedback-20261120/README.md)). |
-| [RMS constants, oracle efficiency and stopping caps](2026-11-17-rms-constants/README.md) | The sharp unrestricted RMS lower coefficient is $1/6$ in the ordinary model and both magnitude oracles. For $B\ge25$ the best coefficient lies in $[0.175198,\,0.186752]$; its exact value is open. Its earlier 20+5 revisit witness ($0.188087$) is in the audited library since 21 November 2026 ([record](../results/revisit-upper-20261121/README.md)). Also gives sharp oracle asymptotics and a smaller sufficient cap for the optimized stopping programs. | In the audited library and checked in CI: the constant $1/6$, its optimality, equality at $B=4$, $\sqrt{59/2100}$ for $B\ge25$, both oracles ([SharpRMS](../lean/ThresholdHC/SharpRMS/Full.lean)) and the cap comparison ([SquareRootCap](../lean/ThresholdHC/SquareRootCap/Full.lean)); see the [audit record](../results/sharp-rms-20261117/README.md). The paper proves $1/6$ in Appendix AA. Since 18 November 2026 also in the audited library and CI: the bracket for $B\ge25$ ([LargeBudgetRMS](../lean/ThresholdHC/LargeBudgetRMS/Full.lean), [audit record](../results/large-budget-rms-20261118/README.md)), stated in Appendix AA as Theorem AA.7. Paper proofs with exact-arithmetic checks: the oracle asymptotics. Of the oracle upper coefficient $1/2$, the sharpness half (no smaller coefficient holds, by point masses at small gaps) is Lean-checked since 21 November 2026 ([OracleSharpness](../lean/ThresholdHC/OracleSharpness/Full.lean), [record](../results/oracle-sharpness-20261121/README.md)), and so is the upper bound $R\le\omega_\mu(B^{-1/2})/2$ for both oracles, which makes $1/2$ exact ([OracleUpper](../lean/ThresholdHC/OracleUpper/Full.lean), [record](../results/oracle-upper-20261121/README.md)). The $3\sqrt7/2$ bound for the infinite stopping program, with $R\le P_N\le3\sqrt7\,R<8R$ for $N\ge4B/9$ and the genie test, is Lean-checked since 21 November 2026 ([ProgramFactor](../lean/ThresholdHC/ProgramFactor/Full.lean), [record](../results/program-factor-20261121/README.md)). Since 21 November 2026 the coefficient $1/6$ for budgets through four (and for both oracles there) and for protocols with at most three flips per coin is in the audited library as a corollary of the all-protocol theorem; the two unlimited-revisit classes are covered only conditionally, since Lean does not define them ([RestrictedRMS](../lean/ThresholdHC/RestrictedRMS/Full.lean), [record](../results/restricted-rms-20261121/README.md)). The strictness of the bound for $B\ne4$ (the remark after Theorem AA.1) is Lean-checked since the same date ([SharpStrict](../lean/ThresholdHC/SharpStrict/Full.lean), [record](../results/sharp-strict-20261121/README.md)). |
-| [$\Psi$ in closed form and the critical window](2026-11-09-psi-closed-form/README.md) | $\Psi$ equals the entropy-free quantile form within a factor $\sqrt2$; $\Psi\le\mathcal K$, which derives the $\Psi$ lower bound from the entropy-tail law; the distance of $\Psi$ from the rate; power-margin rates with constants independent of the exponent. | Paper proofs in v6 §14.8, resting on Corollary 14.6 and Theorem S.6. Floating-point check of every inequality and constant. Not Lean-checked at this checkpoint. Since then Lean checks $\Psi\le\mathcal K$ ([PsiSelection](../lean/ThresholdHC/PsiSelection/Full.lean)) and Proposition 14.9, Theorem 14.11, Lemma 14.12 and Theorem 14.13 ([PsiClosedForm](../lean/ThresholdHC/PsiClosedForm/Full.lean), [PsiGap](../lean/ThresholdHC/PsiGap/Full.lean), [PsiSharpness](../lean/ThresholdHC/PsiSharpness/Full.lean), [PowerWindow](../lean/ThresholdHC/PowerWindow/Full.lean)). Corollary 14.14 and Remark 14.15, paper proofs at this checkpoint, are Lean-checked since 20 November 2026 ([CriticalWindow](../lean/ThresholdHC/CriticalWindow/Full.lean), [record](../results/critical-window-20261120/README.md)). |
-| [Prescribed-accuracy finite-law selection](2026-11-06-selection-approximation/README.md) | A fully polynomial `(1+epsilon)` approximation to the capped entropy-tail functional, with an actual suffix witness and no repeated-cost assumption. Exact efficient selection remains open. | Paper proof and rational prototype with exhaustive subset comparisons. Entropy perturbation and certified-bin state compression are Lean-checked. The assembled approximation theorem is since Lean-checked as well ([note](../docs/FINITE_SELECTION_APPROXIMATION.md)); the polynomial bit-complexity argument and Python execution are not. No independent review. |
-| [General-law rare-event manuscript v2](../paper/rare-event/README.md) | Arbitrary known-law entropy-tail characterization, stopping dual, and qualified genie certificates. | Audited paper proof with exact finite certificates. Both entropy-tail halves, the two-sided law, the stopping dual, factor-sixteen certificate, cap identification and genie results have since been [Lean-checked](../docs/RESULTS.md#general-law-rare-event-characterization), including the paper's explicit lower coefficient $10^{-17}$ for the entropy-tail risk. Existing manuscripts and historical audit identities are preserved. |
-| [Certified selection](2026-10-30-certified-selection/README.md) | Quantile-to-selection factor 8/5 (1 + 2 sqrt 2 in finite-gap revision 2, 5/3 in the [computation note](../docs/RARE_EVENT_COMPUTATION.md)), bandwise-suffix exact finite selection, total-variation and band-preserving rounding stability of the selection functional, and an exact-rational evaluator in the toolkit. A [later result](../docs/OPTIMAL_QUANTILE_FACTOR.md), since Lean-checked ([QuantileOptimality](../lean/ThresholdHC/QuantileOptimality/Full.lean)), identifies the sharp factor as a unique scalar root. | Lean checks the [full comparison](../results/quantile-selection-20261104/README.md), its [sharpening to $31/20$](../results/quantile-price-20261104/README.md) and [finite-law suffix theorem](../results/bandwise-suffix-20261104/README.md). Lean also checks [stability, rounding and finite approximation](../results/selection-stability-20261104/README.md), and since 21 November 2026 Corollary 6, the global-cut bound $\mathcal K\le V\le Q$ with its non-exactness counterexample ([GlobalCut](../lean/ThresholdHC/GlobalCut/Full.lean), [record](../results/global-cut-20261121/README.md)). Exact rational certificates from unverified Python. An integration review adds the 1.4604 obstruction and a separately written high-precision cross-check. |
-| [Hard-budget RMS](2026-10-30-hard-budget-rms/README.md) | Independent geometric-fallback reduction from expected work to a pathwise observation cap at factor sqrt(32) in RMS; hard-cap corollaries for the distribution-blind RMS law, the critical quadratic law and the known general-law entropy-tail rate; an observation-capping driver in the toolkit. | The [Lean audit](../results/hard-budget-rms-20261104/README.md) proves the observable reduction and all three hard-cap applications. The new general-law upper coefficient is $160000$. Exact finite recurrence and schedule audits and timeout counterexamples; the counterexamples are Lean-checked since 21 November 2026 ([record](../results/hard-cap-necessity-20261121/README.md)). Scoped extraction from a delivered archive that is not in the repository. |
-| [Confidence transfer](2026-10-30-confidence-transfer/README.md) | Smoothed Hellinger-to-KL transfer giving high-confidence rates at budget B/log(1/delta) for the general law and the critical law, under expected or hard budgets; capped independent-block median amplification; nested intervals with error spending, valid under data-dependent stopping; two toolkit drivers. | Lean checks the [two-sided quarter-smoothing inequality](../results/quarter-smoothing-20261104/README.md). Lean checks the [single-type adaptive transfer and common-pair lower bound](../results/confidence-population-20261104/README.md). The [critical confidence lower bound](../results/critical-confidence-20261104/README.md) is verified in Lean. The adaptive-type extension is now [Lean-checked through unbounded stopping](../results/adaptive-types-20261105/README.md), and so is the capped median, in the [fixed-confidence audit](../results/known-law-confidence-20261104/README.md). The repeated-check counterexample of its ANYTIME.md, displays (28) and (29), is [Lean-checked](../results/repeated-check-20261121/README.md) since 21 November 2026, with the exact value $0.42809100970105133\ldots$ just below the displayed float digits. The note's equations (17), $r^{\rm exp}\ge\Psi(\sqrt{\log(1/\delta)/B})/8192$ for every gap law, and (22), the exact-power-law confidence rate above two under both budget conventions, are [Lean-checked](../results/confidence-transfer-steps-20261121/README.md) since 21 November 2026, (22) with an existential constant per exponent. The [unknown-law confidence sequence and lower bound](../docs/UNKNOWN_LAW_CONFIDENCE.md) are later paper results. Exact finite smoothing, factorization and path-counting audits. AI integration review, no specialist review. Scoped extraction from delivered archives that are not in the repository. |
-| [Power margins above two](2026-10-27-route-a/CHECKPOINT.md) | Known-rarity power-margin rate for alpha greater than two. | Reviewed paper proof; exact finite diagnostics; separate conditional-kernel Lean bridge. The rate itself is later proved in Lean by a different construction, [RareAboveTwo/Full.lean](../lean/ThresholdHC/RareAboveTwo/Full.lean). |
-| [Minimax audit](2026-10-27-minimax-audit/FINAL_REPORT.md) | Critical upper construction, scope audit and numerical comparison. | Reviewed paper components and explicitly limited numerical evidence. The critical upper theorem is later proved in Lean, [CriticalUpper/Full.lean](../lean/ThresholdHC/CriticalUpper/Full.lean). Its stopping-bridge counterexample (finite work under one law does not transfer termination with a countable coin reservoir) is Lean-checked since 21 November 2026 ([record](../results/reservoir-termination-20261121/README.md)), and so is the known-gap estimator of its adaptation note that needs no rarity, with its interval ([record](../results/known-gap-rarity-20261121/README.md)).
-| [Earlier critical result](2026-10-27-critical-two/CHECKPOINT.md) | Sharp critical rate for the specified noninteractive additive class. | Reviewed paper proof; its then-open interactive converse is addressed by the later full result. |
-| [Full critical result](2026-10-27-nonlinear-critical/CHECKPOINT.md) | Sharp rarity-constrained minimax rate for the fixed quadratic law, permitting interaction and nonlinear output; counterexample to the general matching-Psi upper conjecture. | Reviewed paper proof, not externally specialist-reviewed. Both minimax bounds and a matching-Psi counterexample were later proved in Lean; see [the results guide](../docs/RESULTS.md#critical-power-margin-full-minimax-characterization). Both cases of the affine comparison lemma `lem:comparison`, categorical and Poisson, are Lean-checked since 21 November 2026, with the constant 6 and the note's 12 ([categorical record](../results/affine-comparison-20261121/README.md), [Poisson record](../results/poisson-comparison-20261121/README.md)). |
-| [Population step](2026-10-27-population-step/FINAL_REPORT.md) | Single-coin obstruction, conditional information reduction, radial counterexample and calibrated radial upper bound. | Reviewed paper proofs and exact finite experiments. The radial counterexample rules out one proposed proof route, not the later full critical theorem. The restricted pilot correction of the upper-bound note is Lean-checked since 21 November 2026 for an abstract mixture model ([record](../results/pilot-correction-20261121/README.md)), the calibrated radial upper bound on its submodel ([record](../results/radial-upper-20261121/README.md)) and the horizon-eight finite Bayes comparison for an explicit adaptive witness ([record](../results/finite-bayes-allocation-20261121/README.md)). |
-| [Nonlinear feedback](2026-10-27-nonlinear-population/FINAL_REPORT.md) | Strict feedback advantage at a deterministic two-flip cap, bounded-depth obstruction, finite approximation framework, and a synthetic feedback experiment. | Reviewed paper proofs, exact rational certificates, and numerical evidence. No general finite minimax program or arbitrary-law sharp rate was solved. The audit note on the clipping boundary (the bounded-kurtosis transfer and the seed-noise counterexample) is Lean-checked since 21 November 2026 ([ClippingBoundary](../lean/ThresholdHC/ClippingBoundary/Full.lean), [record](../results/clipping-boundary-20261121/README.md)), and so is the bounded-depth obstruction without its exit bound: the population half ([record](../results/depth-obstruction-20261121/README.md)) and the explicit Legendre pair ([record](../results/depth-legendre-20261121/README.md)), and the two-flip feedback advantage against the normal-form comparison class ([record](../results/two-flip-feedback-20261121/README.md)) and, through the dominance reduction, against an order-free local class ([record](../results/two-flip-dominance-20261121/README.md)). |
+| Question | Start here |
+|---|---|
+| Which estimator can I run with a strict flip limit? | [Current rule and example](2026-12-15-quintic/README.md#using-the-rule) · [Hard budgets](#hard-budgets) |
+| When should I stay on a coin or switch? | [Allocation and feedback](#allocation-and-feedback) |
+| What is the best possible error at a fixed gap distribution? | [Sharp constants](#sharp-constants) |
+| What changes if positive coins are rare? | [Rare events and confidence](#rare-events-and-confidence) |
+| Which proofs can I replay? | [Research checks](#reproduction) · [Main Lean library](../lean/README.md) · [Recorded audits](../results/README.md) |
 
-The full critical theorem concerns the fixed law F(d)=(4d)^2. The later
-[general-law manuscript](../paper/rare-event/README.md) supplies an entropy-tail
-replacement for Psi as an audited paper proof; both directions are now Lean-checked
-with conservative universal constants. Earlier statements that the
-matching-Psi conjecture itself remained open record the state before the full
-critical proof. The finite feedback advantage uses a deterministic cap and
-does not claim an asymptotic rate improvement under a uniform expected budget.
+## Hard budgets
 
-Current mathematical scopes are collected in [the results guide](../docs/RESULTS.md).
-The completed Tier 5/6 formal results are independent of these paper-proof labels.
+The target is the fraction of coins whose heads probability $p$ exceeds
+one half. Each coin has gap $D=|p-1/2|>0$. A hard budget
+$B\ge1$ allows at most $m=\lfloor B\rfloor$ flips on every path. The
+coefficient is root-mean-square error (RMS) divided by
+$\omega_\mu(B^{-1/2})=\mathbb E_\mu\min(1,1/(D\sqrt B))$. A common rule
+uses the same procedure across all gap distributions $\mu$ and all
+conditional sign laws.
 
-From the repository root, replay the integrated identities and diagnostics with:
+**Best current guarantee.** The [quintic rule](2026-12-15-quintic/README.md)
+achieves **0.505** for every such budget. The
+[five-flip calculation](2026-12-15-sharp-lean/README.md#what-the-five-flip-roots-determine)
+gives a lower bound of $0.50054771533217610\ldots$ for the best common
+coefficient. The window $5\le B<6$ is worst among all windows below 55,
+both for a common rule and for a rule supplied the gap distribution.
+The all-budget optimum is open.
+
+**Proof scope.** The 0.505 result uses a written proof and exact arithmetic.
+[Lean](2026-12-15-quintic/lean/README.md) proves the variance, interpolation
+and risk reductions under explicit hypotheses. The
+[renewal-age rule](2026-12-15-universal/lean/README.md) has a complete
+Lean proof of **0.5055**. Each proof concerns the mathematical estimator.
+Use the [reference implementation](2026-12-15-quintic/rule.py) for the
+0.505 rule and the [toolkit guide](../toolkit/README.md) for the packaged estimators.
+
+### How the guarantee improved
+
+| Construction | Upper coefficient | What changed |
+|---|---:|---|
+| [First walk](2026-12-12-walk/README.md) | $1/\sqrt3$ | A direct hard cap. A common rule needs a coefficient strictly above $1/2$. |
+| [Balance walk](2026-12-12-balance/README.md) | 0.507 | Even a supplied gap law can require more than 0.500513. At every budget some two-point law benefits from an expected-work allowance. |
+| [Renewal ages and cubic scores](2026-12-15-universal/README.md) | 0.5052 | Outside the five-flip window, 0.50051 suffices below 39 flips. [Lean also bounds the predictable balance policies](2026-12-15-universal/lean/README.md#which-policies-the-lower-bound-covers). |
+| [Adaptive stopping](2026-12-15-adaptive/README.md) | 0.5051 | The short-budget comparison extends through 43 flips. [Lean](2026-12-15-adaptive/lean/README.md) checks the stopping law, stationary mean age and a renewal comparison. |
+| [Quintic scores and longer visits](2026-12-15-quintic/README.md) | 0.505 | A fifth-degree payment improves the long-budget bound. [Restart scores](2026-12-15-quintic/deep.md) extend the short-budget comparison through 54 flips. |
+
+All five upper coefficients in the table use written proofs with exact
+arithmetic. The first two notes each include six numerical comparisons
+and have no Lean audit. For the earlier
+general reduction from expected work to a hard cap, see
+[Appendix R and its checks](#transferring-rates-to-caps-and-confidence-intervals).
+
+## Allocation and feedback
+
+An allocation round fixes counts for all labels before observing any
+outcomes of that round. The next round can use those observations.
+
+- **Arbitrary populations.** With $R$ rounds the optimal coefficient
+  grows as $B^{1/(2(2^{R+1}-1))}$ up to absolute factors, with or without
+  the gap law. [Allocation rounds](2026-12-15-batches/README.md) gives
+  the written proof and a tested estimator. [Lean](2026-12-15-batches/lean/README.md)
+  checks parts of the risk, posterior and allocation arguments.
+- **Small drifts.** If $2D\le3/\sqrt m$ almost surely, the five-flip
+  window is worst across all budgets. For $m\ge39$,
+  [two labels and one decision](2026-12-15-deep/README.md) attain a
+  coefficient at most 0.50050. Every allocation fixed in advance exceeds
+  0.50064 on some admissible population. The proof uses exact arithmetic.
+  [Lean](2026-12-15-deep/lean/README.md) checks the sign and product
+  inequalities and two lower bounds on the probability of long visits.
+- **Limits per coin.** For $B\ge39$ a cap of $\lfloor m/7\rfloor$ flips
+  per coin rules out the five-flip benchmark. At 256 flips a cap of 100
+  still fails. The [Lean proofs and integer checks](2026-12-15-revisits/README.md)
+  allow private randomness, early stopping and revisits. All visits to
+  the same label count.
+
+### A controlled comparison at 25 flips
+
+At gap $1/5$, take 18 pilot flips on distinct coins and seven follow-ups
+from a fixed menu. The [adaptive policy](2026-11-17-rms-constants/AuditPilot.lean)
+attains RMS below 0.186752. Each restricted policy class below has a
+strictly larger lower bound. These are **raw RMS values** for this
+experiment. Each package includes exact arithmetic and a Lean comparison.
+
+| When the follow-ups can change | RMS lower bound | Evidence |
+|---|---:|---|
+| [All actions fixed after the pilot](2026-11-18-pilot-feedback/README.md) | 0.18735887 | [Library audit](../results/pilot-feedback-20261120/README.md) |
+| [One scheduled update](2026-11-18-scheduled-update/README.md) | 0.186960371 | [Library audit](../results/pilot-feedback-20261120/README.md) |
+| [One update at a stopping time](2026-11-18-stopping-update/README.md) | 0.186844275 | [Library audit](../results/stopping-update-20261121/README.md) |
+| [Two updates at stopping times](2026-11-18-two-stopping-updates/README.md) | 0.186764460 | [Package audit](2026-11-18-two-stopping-updates/README.md#replay) |
+
+## Sharp constants
+
+### Fixed gap law at large budgets
+
+The [standalone paper](../paper/sharp-constants/README.md) and
+[efficiency draft](2026-12-15-efficiency/README.md) ([PDF](2026-12-15-efficiency/efficiency.pdf)) give the same two
+main results in opposite order. The [Lean proof guide](2026-12-15-sharp-lean/README.md)
+maps both numberings to exact statements in the observed-prefix model.
+Both limits hold for expected work and for hard caps.
+
+- If $I=\mathbb E[1/D]<\infty$, the limit of $B$ times minimax squared
+  error is the best unbiased variance–work product. One coin suffices to
+  attain the product. The uncapped heat rule bounds it by $I^2/8$,
+  improving the earlier walk bounds of $I^2/4$ and $I^2/6$.
+- For critical margins such as $\Pr(D\le d)\sim cd$ with $c>0$, the
+  limiting coefficient is about 0.326732. The heat walk uses about 43%
+  fewer flips than the balance walk at equal asymptotic worst-case RMS.
+  [Finite-budget comparisons](2026-12-15-efficiency/README.md#finite-budgets)
+  include cases where heat performs worse.
+
+The [companion proofs](2026-12-15-sharp-lean/README.md#separate-notes-in-the-efficiency-package)
+also cover the five-flip formulas and rare deterministic coins. The
+[model comparison](2026-12-15-sharp-lean/Tier6.md) explains the separate
+transfer of expected-budget lower bounds to the historical model.
+The reverse inequality has a written proof. The drafts have had no
+independent specialist review.
+
+**One unknown signed drift** is a different problem. Every label has
+the same gap *and* sign. The [hard-budget minimax coefficient](2026-12-15-pure/README.md)
+tends to a value in $(0.500395465,0.500395467)$ from below. The proof
+uses certified quadrature. [Lean](2026-12-15-pure/lean/README.md) checks
+the polynomial signs and a conditional maximum theorem.
+
+### Universal lower bounds under expected work
+
+The [RMS constants package](2026-11-17-rms-constants/README.md) underlies
+Appendix AA of [v6](../paper/v6/README.md). The sharp **lower**
+coefficient valid for every gap law and budget $B\ge1$ is $1/6$.
+It is attained at $B=4$ and gap $1/2$. Restricting to $B\ge25$ gives the
+bracket $[0.175198,0.186752]$ for the best such lower coefficient.
+Its exact value remains open. See [SharpRMS](../lean/ThresholdHC/SharpRMS/Full.lean)
+and [LargeBudgetRMS](../lean/ThresholdHC/LargeBudgetRMS/Full.lean).
+
+<details>
+<summary>Library proofs, oracle comparisons and stopping caps</summary>
+
+- The [sharp RMS audit](../results/sharp-rms-20261117/README.md) includes
+  both magnitude oracles and the earlier $\sqrt{59/2100}$ bound for
+  $B\ge25$. See the [large-budget audit](../results/large-budget-rms-20261118/README.md)
+  for Theorem AA.7 and the [20+5 revisit witness](../results/revisit-upper-20261121/README.md)
+  for the earlier 0.188087 bound.
+- [SharpStrict](../lean/ThresholdHC/SharpStrict/Full.lean) checks strictness
+  for $B\ne4$ ([record](../results/sharp-strict-20261121/README.md)).
+  [RestrictedRMS](../lean/ThresholdHC/RestrictedRMS/Full.lean) covers
+  budgets through four and protocols using at most three flips per coin.
+  The two unlimited-revisit classes enter only conditionally
+  ([record](../results/restricted-rms-20261121/README.md)).
+- Both magnitude oracles have sharp upper coefficient $1/2$.
+  See [OracleUpper](../lean/ThresholdHC/OracleUpper/Full.lean)
+  ([record](../results/oracle-upper-20261121/README.md)) and
+  [OracleSharpness](../lean/ThresholdHC/OracleSharpness/Full.lean)
+  ([record](../results/oracle-sharpness-20261121/README.md)). The original
+  package also gives written asymptotic arguments.
+- [SquareRootCap](../lean/ThresholdHC/SquareRootCap/Full.lean) checks the
+  cap comparison. [ProgramFactor](../lean/ThresholdHC/ProgramFactor/Full.lean)
+  gives the $3\sqrt7/2$ factor for the infinite stopping program and
+  $R\le P_N\le3\sqrt7\,R<8R$ for $N\ge4B/9$, with the genie test
+  ([record](../results/program-factor-20261121/README.md)).
+
+</details>
+
+<details>
+<summary>Numerical studies of the earlier upper bounds 512 and 12</summary>
+
+These studies evaluate particular estimators and proof methods on
+finite grids. The reported ratios and projections are numerical evidence.
+
+- The [512 study](2026-11-18-upper-constant/README.md) found a worst
+  ratio near 7.6 and projected about 9 with sharper per-gap bounds.
+  Later Lean proofs cover the [known point-mass bound](../results/paper-statements-20261120/README.md)
+  of $\omega/2$ and [clipping](../lean/ThresholdHC/ClippedOutput/Full.lean)
+  ([record](../results/clipped-output-20261121/README.md)).
+- The [12 study](2026-11-19-upper-constant-12/README.md) found 5.07
+  below $2^{17}$ flips and a limiting ratio near 5.37. The same proof
+  route projected 11.2 with the current bias bound, 10.85–10.93 with a
+  sharp bias bound and 10.1–10.3 with retuned thresholds. The level ratio
+  was constrained to $2^{-1/2}$. See the [v6 theorem](../docs/RESULTS.md#minimax-law-and-unbiasedness).
+- The [one-coin study](2026-11-19-one-coin-bounds/README.md) projected
+  about 7.75 with Bahadur’s tail bound, 7.35 with sharper bias control
+  and 7.3 with a median bound. Exact one-coin values would improve the
+  estimate by at most 0.04.
+
+</details>
+
+## Rare events and confidence
+
+The [general-law manuscript](../paper/rare-event/README.md) characterizes
+the rate for a known gap law when the positive fraction has a known
+upper bound $0<\rho\le1/4$. Its entropy–tail selection functional $\mathcal K$
+replaces the proposed modulus $\Psi$. The
+[results guide](../docs/RESULTS.md#general-law-rare-event-characterization)
+links Lean proofs of both directions, including the conservative lower
+coefficient $10^{-17}$, the stopping dual, the factor-sixteen certificate,
+cap identification and genie results.
+
+For the consolidated treatment, [v6](../paper/v6/README.md) combines
+[v5](../paper/v5/README.md), the general-law paper and the
+[finite-gap paper](../paper/finite-gap-rare-events/README.md). The
+general-law folder retains the October audit. The original paper and
+acceptance records describe the evidence at the time.
+
+### Selection and computation
+
+- [Certified selection](2026-10-30-certified-selection/README.md) gives
+  the comparison and finite-law suffix construction in v6 §§14 and 18,
+  together with an [exact-rational evaluator](../toolkit/threshold_toolkit/rare_event_functional.py). Lean verifies the
+  [suffix theorem](../results/bandwise-suffix-20261104/README.md) and
+  [stability, rounding and finite approximation](../results/selection-stability-20261104/README.md).
+- [Prescribed-accuracy selection](2026-11-06-selection-approximation/README.md)
+  gives a fully polynomial $(1+\epsilon)$ approximation with a suffix
+  witness. [Lean](../docs/FINITE_SELECTION_APPROXIMATION.md) verifies the
+  approximation theorem. Bit complexity relies on the written proof,
+  and the Python implementation has exhaustive finite comparisons.
+  Efficient exact selection remains open.
+- [Closed form for $\Psi$](2026-11-09-psi-closed-form/README.md) in
+  v6 §14.8 gives an entropy-free quantile expression within $\sqrt2$,
+  the comparison $\Psi\le\mathcal K$, the gap from the true rate and
+  power-margin rates uniform in the exponent. The original computations
+  used floating point. Later Lean results include the critical window.
+
+<details>
+<summary>Quantile factors and formal statements</summary>
+
+The comparison factor improved from $1+2\sqrt2$ in the finite-gap
+revision to $5/3$ in the [computation note](../docs/RARE_EVENT_COMPUTATION.md),
+then to [8/5](../results/quantile-selection-20261104/README.md) and
+[31/20](../results/quantile-price-20261104/README.md). The integration
+review includes the 1.4604 obstruction and a high-precision cross-check.
+The [sharp factor](../docs/OPTIMAL_QUANTILE_FACTOR.md) is now the unique
+root of a scalar equation ([QuantileOptimality](../lean/ThresholdHC/QuantileOptimality/Full.lean)).
+[GlobalCut](../lean/ThresholdHC/GlobalCut/Full.lean) checks
+$\mathcal K\le V\le Q$ and a counterexample to exactness
+([record](../results/global-cut-20261121/README.md)).
+
+For §14.8 see [PsiSelection](../lean/ThresholdHC/PsiSelection/Full.lean),
+[PsiClosedForm](../lean/ThresholdHC/PsiClosedForm/Full.lean),
+[PsiGap](../lean/ThresholdHC/PsiGap/Full.lean),
+[PsiSharpness](../lean/ThresholdHC/PsiSharpness/Full.lean) and
+[PowerWindow](../lean/ThresholdHC/PowerWindow/Full.lean).
+[CriticalWindow](../lean/ThresholdHC/CriticalWindow/Full.lean)
+covers Corollary 14.14 and Remark 14.15
+([record](../results/critical-window-20261120/README.md)).
+
+</details>
+
+### Transferring rates to caps and confidence intervals
+
+[Hard-budget RMS](2026-10-30-hard-budget-rms/README.md) in Appendix R
+converts expected work to a pathwise cap at a cost of $\sqrt{32}$ in
+RMS. The [Lean audit](../results/hard-budget-rms-20261104/README.md)
+covers the reduction and its ordinary, critical and general-law
+applications. The last has upper coefficient 160000. The toolkit
+includes a capping driver. See also the
+[timeout counterexamples](../results/hard-cap-necessity-20261121/README.md).
+
+[Confidence transfer](2026-10-30-confidence-transfer/README.md) in
+Appendix S uses smoothing and independent blocks to obtain rates at
+budget $B/\log(1/\delta)$ under both budget conventions. The package
+also gives nested intervals with error spending for data-dependent
+stopping and two toolkit drivers. The [unknown-law guide](../docs/UNKNOWN_LAW_CONFIDENCE.md)
+covers later Lean proofs of simultaneous coverage and a time-uniform
+lower bound.
+
+<details>
+<summary>Confidence proofs and finite checks</summary>
+
+The Lean records cover [quarter smoothing](../results/quarter-smoothing-20261104/README.md),
+[single-type transfer and common pairs](../results/confidence-population-20261104/README.md),
+the [critical lower bound](../results/critical-confidence-20261104/README.md),
+[adaptive types through unbounded stopping](../results/adaptive-types-20261105/README.md)
+and the [capped median](../results/known-law-confidence-20261104/README.md).
+The [repeated-check counterexample](../results/repeated-check-20261121/README.md)
+in displays (28)–(29) of the anytime note has value $0.42809100970105133\ldots$.
+The [transfer audit](../results/confidence-transfer-steps-20261121/README.md)
+covers (17), the $\Psi/8192$ lower bound at the confidence scale for
+every gap law, and (22), the exact power-law confidence rate above
+exponent two with an existential constant for each exponent.
+
+The cap and confidence packages preserve selected parts of external
+archives. Their finite checks cover recurrences, schedules, smoothing,
+factorization and path counting. The full delivery archives are absent.
+
+</details>
+
+### Critical laws and early feedback experiments
+
+The [full critical result](2026-10-27-nonlinear-critical/CHECKPOINT.md)
+settles the fixed quadratic law $F(d)=(4d)^2$ even with interaction and
+nonlinear output. It refutes the proposed general upper bound matching
+$\Psi$. See [both Lean bounds and the counterexample](../docs/RESULTS.md#critical-power-margin-full-minimax-characterization).
+The [earlier critical result](2026-10-27-critical-two/CHECKPOINT.md)
+concerned a noninteractive additive class.
+
+<details>
+<summary>Earlier approaches, failed proof routes and later Lean checks</summary>
+
+- [Power margins above two](2026-10-27-route-a/CHECKPOINT.md) includes
+  a written proof, exact finite diagnostics and a conditional-kernel
+  argument. [RareAboveTwo](../lean/ThresholdHC/RareAboveTwo/Full.lean)
+  proves the rate by a different construction.
+- The [minimax audit](2026-10-27-minimax-audit/FINAL_REPORT.md)
+  includes the critical upper construction and numerical comparisons.
+  See [CriticalUpper](../lean/ThresholdHC/CriticalUpper/Full.lean), the
+  [failure of termination transfer](../results/reservoir-termination-20261121/README.md)
+  for a countable reservoir and the
+  [known-gap estimator without a rarity input](../results/known-gap-rarity-20261121/README.md).
+- The full critical proof uses affine comparisons. The
+  [categorical](../results/affine-comparison-20261121/README.md) and
+  [Poisson](../results/poisson-comparison-20261121/README.md) records
+  cover the constant 6 and the original 12.
+- The [population step](2026-10-27-population-step/FINAL_REPORT.md)
+  studies a single-coin obstruction and a conditional information
+  reduction. Its radial counterexample rules out one proof strategy.
+  Later checks cover the
+  [pilot correction for an abstract mixture](../results/pilot-correction-20261121/README.md),
+  the [calibrated radial bound](../results/radial-upper-20261121/README.md)
+  on its submodel and a
+  [horizon-eight Bayes comparison](../results/finite-bayes-allocation-20261121/README.md).
+- [Nonlinear feedback](2026-10-27-nonlinear-population/FINAL_REPORT.md)
+  proves a feedback advantage under a deterministic two-flip cap.
+  The comparison concerns this cap alone. The package also gives finite approximations and a
+  synthetic experiment. See the [normal-form comparison](../results/two-flip-feedback-20261121/README.md),
+  [order-free reduction](../results/two-flip-dominance-20261121/README.md),
+  bounded-depth obstruction ([population](../results/depth-obstruction-20261121/README.md)
+  and [Legendre pair](../results/depth-legendre-20261121/README.md), excluding
+  the exit bound) and [ClippingBoundary](../lean/ThresholdHC/ClippingBoundary/Full.lean)
+  on bounded kurtosis and seed noise
+  ([record](../results/clipping-boundary-20261121/README.md)).
+
+</details>
+
+## Reproduction
+
+Use the [setup guide](../CONTRIBUTING.md) and follow each package's
+working-directory instructions. Run the package verifier separately
+when a claim depends on it. A green [repository workflow](../.github/workflows/checks.yml)
+covers only the jobs and steps it selects. Exact Python checks validate
+the encoded calculations. Written arguments establish how those
+calculations apply to the statistical problem.
+
+| Check | Instructions |
+|---|---|
+| Current hard-budget estimator | [Quintic checks](2026-12-15-quintic/README.md#reproduction), [adaptive stopping](2026-12-15-adaptive/README.md#evidence-and-reproduction) and [earlier rules](2026-12-15-universal/README.md#reproduction-and-example) |
+| All-budget 0.5055 proof | [Renewal-age Lean replay](2026-12-15-universal/lean/README.md#reproduction) |
+| Fixed-law limits and five-flip constants | [Efficiency computations](2026-12-15-efficiency/README.md#reproduce) and [Lean rebuild](2026-12-15-sharp-lean/README.md#reproduce-the-audit) |
+| Allocation and visits | [Batches](2026-12-15-batches/README.md#run-the-construction), [small drifts](2026-12-15-deep/README.md#use-and-verification), [per-coin limits](2026-12-15-revisits/README.md#proofs-and-verification) and [identical drift](2026-12-15-pure/README.md#existence-and-arithmetic) |
+
+### Earlier package checks
+
+Run the two integrated research checks from the repository root.
 
 ```sh
 python tools/verify_research.py
 python tools/verify_population_research.py
 ```
 
-The second command checks all 200 sealed package files, runs exact arithmetic
-and policy certificates in disposable copies, audits the 7,680 recorded
-experiment rows, and replays the predesignated replicate in each of 240 cells.
-It creates fresh evidence under the ignored `.runtime/` directory and preserves
-all original checkpoints. Neither command certifies the continuum paper proofs.
-The certified-selection package has its own
-[replay commands](2026-10-30-certified-selection/README.md#replay), which also
-write to `.runtime/` and compare with its tracked evidence. The hard-budget RMS
-package's [exact audit](2026-10-30-hard-budget-rms/README.md#reproduction)
-writes only to `.runtime/hard-budget-rms/`; it has no tracked evidence records.
-The confidence-transfer package's
-[audits](2026-10-30-confidence-transfer/README.md#reproduce-from-the-repository-root)
-write only to `.runtime/confidence-transfer/` and likewise have none.
+The second checks 200 sealed files, runs finite arithmetic and policy
+certificates in disposable copies, audits 7,680 recorded rows and replays
+the predesignated replicate in each of 240 cells. It writes fresh evidence
+to the ignored `.runtime/` directory. It also checks source hashes and
+reruns exact calculations for three follow-up policies. Their Lean replays
+are separate.
 
-Seven recent packages are replayed from their own guides and are not
-part of the two commands above or of CI:
-[selection approximation](2026-11-06-selection-approximation/README.md#verification-performed),
-[$\Psi$ in closed form](2026-11-09-psi-closed-form/README.md#numerical-check),
-[RMS constants](2026-11-17-rms-constants/README.md#reproducing-the-formal-checks),
-[pilot feedback](2026-11-18-pilot-feedback/README.md#verification-scope-and-replay),
-[the upper-constant study](2026-11-18-upper-constant/README.md#reproduce),
-its [follow-up for the constant 12](2026-11-19-upper-constant-12/README.md#reproduce)
-and the [one-coin scoping](2026-11-19-one-coin-bounds/README.md#reproduce).
-For the [scheduled-update package](2026-11-18-scheduled-update/README.md#replay),
-`python tools/verify_population_research.py` checks the proof-source hashes
-and reruns the independent integer calculation; its Lean replay is in its
-guide.
-Three checkers of the RMS-constants package import SymPy, which
-`requirements.txt` does not list.
+- **Pilot experiments** · [Initial pilot](2026-11-18-pilot-feedback/README.md#verification-scope-and-replay) · [Scheduled update](2026-11-18-scheduled-update/README.md#replay) · [One stopping update](2026-11-18-stopping-update/README.md#lean-proof-and-replay) · [Two stopping updates](2026-11-18-two-stopping-updates/README.md#replay)
+- **Selection and transfer** · [Certified selection](2026-10-30-certified-selection/README.md#replay) · [Cap reduction](2026-10-30-hard-budget-rms/README.md#reproduction) · [Confidence](2026-10-30-confidence-transfer/README.md#reproduce-from-the-repository-root). All three write to `.runtime/`. Only the first compares with tracked evidence.
+- **November results** · [Selection approximation](2026-11-06-selection-approximation/README.md#verification-performed) · [Closed form](2026-11-09-psi-closed-form/README.md#numerical-check) · [RMS constants](2026-11-17-rms-constants/README.md#reproducing-the-formal-checks). Three RMS checkers require SymPy in addition to [requirements.txt](../requirements.txt).
+- **Numerical studies** · [Constant 512](2026-11-18-upper-constant/README.md#reproduce) · [Constant 12](2026-11-19-upper-constant-12/README.md#reproduce) · [One-coin estimates](2026-11-19-one-coin-bounds/README.md#reproduce)
