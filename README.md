@@ -35,6 +35,16 @@ this to $B^{1/14}$ and three to $B^{1/30}$. The draft gives matching
 rates for every number of rounds, a Python estimator and Lean proofs
 of the main algebraic steps. The full rate argument is written.
 
+**15 December 2026 · [When one decision is enough](research/2026-12-15-deep/README.md)**
+
+For $m=\lfloor B\rfloor\ge39$ and all absolute drifts at most
+$3/\sqrt m$, two labels and a single stay-or-switch decision beat the
+five-flip benchmark. Every allocation fixed in advance misses it on
+some such population. The five-flip window is worst over all budgets
+for this restricted problem. The separation combines written proofs and
+exact arithmetic. Lean checks the sign and product arguments and two
+lower bounds on the probability of a long visit.
+
 **15 December 2026 · [How often must a good estimator sample one coin?](research/2026-12-15-revisits/README.md)**
 
 With 256 flips, matching the five-flip benchmark requires allowing
