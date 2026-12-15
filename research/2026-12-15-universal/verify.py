@@ -90,5 +90,6 @@ def paths():
 if __name__ == "__main__":
     weight_checks()
     paths()
-    for name in ("short.py", "middle.py", "point_mass.py", "uniform_point.py", "aged.py"):
+    for name in ("short.py", "middle.py", "point_mass.py", "uniform_point.py",
+                 "aged.py", "balance_barrier.py"):
         subprocess.run([sys.executable, "-OO", str(Path(__file__).with_name(name))], check=True)

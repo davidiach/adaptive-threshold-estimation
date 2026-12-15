@@ -50,6 +50,21 @@ A [finite-budget argument](uniform-point.md) shows a strict loss as
 soon as $B>4$ and a coefficient above $0.50022328$ at every $B\ge6$.
 If that single gap is supplied, the worst coefficient is exactly $1/2$.
 
+## Why a new sampling policy is needed
+
+The [balance-walk lower bound](balance-barrier.md) shows that the
+sampling policy used at large budgets cannot reach the five-flip
+coefficient. Every common rule using fresh balance walks with caps
+chosen before each call has worst coefficient **above 0.5033 at every
+$B\ge4096$**. This includes caps adapted to previous calls and arbitrary
+estimates using the full transcript, even the unfinished call.
+
+The hard example mixes nearly fair coins with a 10% share of coins
+at gap $2/\sqrt m$. Natural balance stopping tends to end a call when
+the evidence for a drift is strongest. A rule that changes when to
+leave the current coin based on its flips, or returns to earlier coins,
+can fall outside the proof. The unrestricted lower bound remains $U$.
+
 ## What changes in the proof
 
 The previous balance argument allowed an entire call to go unused.
@@ -77,8 +92,9 @@ python -OO verify.py
 ```
 
 The check runs [216,216 quadratic tests](short.py) and
-[2,405,812 triple tests](middle.py), the [renewal certificate](aged.py)
-and both [asymptotic](point_mass.py) and [finite](uniform_point.py) point-mass checks. The written arguments
+[2,405,812 triple tests](middle.py), the [renewal certificate](aged.py),
+the [balance-walk obstruction](balance_barrier.py) and both
+[asymptotic](point_mass.py) and [finite](uniform_point.py) point-mass checks. The written arguments
 explain the reductions. These new results have no Lean audit or
 independent specialist review.
 
