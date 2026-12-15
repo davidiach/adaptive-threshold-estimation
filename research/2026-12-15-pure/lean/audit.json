@@ -1,0 +1,45 @@
+{
+  "definitions": {
+    "ThresholdHC.Pure.D": "4492441409891286651:3130590542798142496",
+    "ThresholdHC.Pure.P": "4179594114320068645:1675970471198709232",
+    "ThresholdHC.Pure.Q": "4179594114320068645:8572478581723306874",
+    "ThresholdHC.Pure.W": "4492441409891286651:10760617448358692280",
+    "ThresholdHC.Pure.dotD": "4492441409891286651:12366808961945977856",
+    "ThresholdHC.Pure.dotDotD": "4492441409891286651:10603866955983996526",
+    "ThresholdHC.Pure.dotDotN": "4492441409891286651:3754870017607707249",
+    "ThresholdHC.Pure.dotN": "4492441409891286651:8074088196160320909",
+    "ThresholdHC.Pure.dotP": "4179594114320068645:10233929491391114067",
+    "ThresholdHC.Pure.dotW": "4492441409891286651:6016749422873007191",
+    "ThresholdHC.Pure.n": "4492441409891286651:487746126998670906",
+    "_private.ThresholdHC.Pure.Kernel.0.ThresholdHC.Pure.lowerP": "4492441409891286651:17475675216415483876",
+    "_private.ThresholdHC.Pure.Kernel.0.ThresholdHC.Pure.lowerQ": "4492441409891286651:5441664251443022630"
+  },
+  "instances": [],
+  "modules": [
+    "ThresholdHC.Pure.Crossing",
+    "ThresholdHC.Pure.Kernel",
+    "ThresholdHC.Pure.Maximum"
+  ],
+  "report": {
+    "constants": 44,
+    "modules": 3,
+    "theorems": 31,
+    "used": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "sha256": {
+    "lean/lake-manifest.json": "a7058b14db1034b58735d82f1cf9a82a938855e93decc1960ca7d21e786fdfe2",
+    "lean/lakefile.toml": "273cfe4674e97219b22f7de1428bdadfb45379c7fa582882c59624ab7fbc3189",
+    "lean/lean-toolchain": "d581a24b57a4ae9e0b2132ca8ac7cc3ac336a9fc2751fe6b29414e2d434d54c4",
+    "research/2026-12-15-pure/lean/Statements.lean": "0d7097e14b1d2f1ceaafd37fa2ed4aa7c0b5537c27257ecf3879583165d33983",
+    "research/2026-12-15-pure/lean/ThresholdHC/Pure/Crossing.lean": "3e69970bebc622430663f96c215c048a3be4e6e1a792fafd3240d9bc045f27e8",
+    "research/2026-12-15-pure/lean/ThresholdHC/Pure/Kernel.lean": "0ef143caafaa892694cbc199a4cf6592a75eb47c90fb458a2b6269172a7dc3bf",
+    "research/2026-12-15-pure/lean/ThresholdHC/Pure/Maximum.lean": "c1ee841d1c9eefe0ae01e81117166cf123a4f9d987585d8cd13c03ce149cb902",
+    "research/2026-12-15-pure/lean/verify_lean.py": "1a22484adb780f44c9f007cc562cc997911bf7bf7039744bb0f0c1c00ca70aad",
+    "tools/verify_blind_upper_components.py": "5fb27cc33abb6ec24f44e77ab95bd5508c17cbeb059f9a26d845f9c7f8dc3d1a",
+    "tools/verify_project_axioms.py": "6b736fc96bad4a3bd82c2e6afa5551aa987f438de1a2cebb4daee6fe7f900b3d"
+  }
+}

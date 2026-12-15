@@ -197,6 +197,17 @@ transfers the expected-budget lower bound to the historical infinite-tape
 model. The reverse inequality is a written proof. There has been no
 independent specialist review.
 
+**One unknown signed drift (research draft, 15 December 2026).**
+When all labels share the same unknown signed drift, the
+[minimax hard-budget coefficient](../research/2026-12-15-pure/README.md)
+tends to a value in $(0.500395465,0.500395467)$ from below. A posterior
+mean on the final sum is exactly optimal for all sufficiently large
+budgets. The argument gives no effective cutoff. The lower limit also
+bounds the unrestricted common-rule problem from below. The upper bound
+requires identical signs as well as identical gaps. The proof uses
+interval arithmetic and [Lean components](../research/2026-12-15-pure/lean/README.md)
+for the Gaussian maximum argument.
+
 **Allocation rounds (research draft, 15 December 2026).**
 With $R$ rounds of allocations and at most $\lfloor B\rfloor$ flips on
 each path, the optimal worst-case RMS coefficient is of order
